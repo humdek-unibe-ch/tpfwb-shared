@@ -3,7 +3,7 @@
 #
 # Shared package test gate (Slice 5).
 #
-# The test-tier gate for @selfhelp/shared (complements plugin-sdk-check.yml,
+# The test-tier gate for @tpfwb/shared (complements plugin-sdk-check.yml,
 # which is the SDK build/contract gate). On every PR to main it runs:
 #   1. Type-check (tsc --noEmit).
 #   2. Vitest unit tests for the runtime helpers (interpolation, condition,
@@ -17,10 +17,10 @@
 # SIBLING REF RESOLUTION (same-branch-or-main): coordinated cross-repo work
 # happens on equally named feature branches. The backend sibling is checked
 # out at the branch with the SAME NAME as this PR/push when it exists in
-# sh-selfhelp_backend, falling back to `main`. This keeps the parity gate
+# tpfwb-backend, falling back to `main`. This keeps the parity gate
 # meaningful on feature branches (new backend schemas live on the feature
 # branch, not on main yet) without weakening the main-vs-main gate.
-# See sh-selfhelp_backend/docs/developer/branch-merge-order.md.
+# See tpfwb-backend/docs/developer/branch-merge-order.md.
 #
 # Referenced by branch protection on `main` (Slice 10).
 
@@ -50,7 +50,7 @@ jobs:
       - name: Checkout shared package
         uses: actions/checkout@v4
         with:
-          path: sh-selfhelp_shared
+          path: tpfwb-shared
 
       - name: Resolve backend ref (same branch as this build, else main)
         id: backend-ref
@@ -62,41 +62,41 @@ jobs:
           REF="main"
           if [ -n "$BRANCH" ] && [ "$BRANCH" != "main" ] && \
              git ls-remote --exit-code --heads \
-               "https://x-access-token:${GH_TOKEN}@github.com/humdek-unibe-ch/sh-selfhelp_backend.git" \
+               "https://x-access-token:${GH_TOKEN}@github.com/humdek-unibe-ch/tpfwb-backend.git" \
                "refs/heads/${BRANCH}" > /dev/null 2>&1; then
             REF="$BRANCH"
           fi
           echo "ref=${REF}" >> "$GITHUB_OUTPUT"
-          echo "Resolved sh-selfhelp_backend ref: ${REF} (build branch: ${BRANCH})"
+          echo "Resolved tpfwb-backend ref: ${REF} (build branch: ${BRANCH})"
 
       - name: Checkout backend (for JSON schemas)
         uses: actions/checkout@v4
         with:
-          repository: humdek-unibe-ch/sh-selfhelp_backend
+          repository: humdek-unibe-ch/tpfwb-backend
           ref: ${{ steps.backend-ref.outputs.ref }}
-          path: sh-selfhelp_backend
+          path: tpfwb-backend
 
       - name: Set up Node 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: sh-selfhelp_shared/package-lock.json
+          cache-dependency-path: tpfwb-shared/package-lock.json
 
       - name: Install dependencies
-        working-directory: sh-selfhelp_shared
+        working-directory: tpfwb-shared
         run: npm ci
 
       - name: Type-check
-        working-directory: sh-selfhelp_shared
+        working-directory: tpfwb-shared
         run: npm run typecheck
 
       - name: Vitest unit tests + coverage gate (blocking)
-        working-directory: sh-selfhelp_shared
+        working-directory: tpfwb-shared
         # `--coverage` runs every test AND fails the job if the runtime-helper
         # bundle drops below the 60% threshold in vitest.config.ts.
         run: npm run test:coverage
 
       - name: Schema parity (TS types vs backend JSON schemas)
-        working-directory: sh-selfhelp_shared
+        working-directory: tpfwb-shared
         run: npm run check:schemas
