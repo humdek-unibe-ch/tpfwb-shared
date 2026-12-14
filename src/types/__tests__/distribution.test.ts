@@ -141,7 +141,7 @@ describe('distribution contracts compile and are usable', () => {
             schemaVersion: '1.0',
             advisories: [
                 {
-                    id: 'SH-2026-0001',
+                    id: 'TPFWB-2026-0001',
                     severity: 'high',
                     affected: [{ kind: 'core', versions: '<0.1.1' }],
                     fixed: [{ kind: 'core', version: '0.1.1' }],
