@@ -82,7 +82,7 @@
   "devDependencies": {
     "@eslint/js": "^9.18.0",
     "@types/json-logic-js": "^2.0.8",
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.2.15",
     "@vitest/coverage-istanbul": "^2.1.9",
     "eslint": "^9.18.0",
@@ -99,7 +99,7 @@
     "access": "public"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=26"
   },
   "sideEffects": false,
   "license": "MPL-2.0"
