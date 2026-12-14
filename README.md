@@ -3,9 +3,9 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 -->
 
-# @selfhelp/shared
+# @tpfwb/shared
 
-The shared TypeScript foundation for the SelfHelp ecosystem. It is the single source of truth that keeps the web frontend (`sh-selfhelp_frontend`) and mobile app (`sh-selfhelp_mobile`) aligned on:
+The shared TypeScript foundation for the TPF Workbench ecosystem. It is the single source of truth that keeps the web frontend (`tpfwb-frontend`) and mobile app (`tpfwb-mobile`) aligned on:
 
 - CMS page and style types
 - API request/response contracts
@@ -17,24 +17,24 @@ The shared TypeScript foundation for the SelfHelp ecosystem. It is the single so
 ## Install
 
 ```bash
-npm install @selfhelp/shared
+npm install @tpfwb/shared
 ```
 
 For local development against sibling repositories you can use a file dependency:
 
 ```json
-{ "dependencies": { "@selfhelp/shared": "file:../sh-selfhelp_shared" } }
+{ "dependencies": { "@tpfwb/shared": "file:../tpfwb-shared" } }
 ```
 
 ## Quick usage
 
 ```ts
-import { ENDPOINTS, replaceCalcedValues, resolveAssetUrl, resolveOptions } from '@selfhelp/shared';
-import type { IPageContent, IUserDataResponse } from '@selfhelp/shared';
+import { ENDPOINTS, replaceCalcedValues, resolveAssetUrl, resolveOptions } from '@tpfwb/shared';
+import type { IPageContent, IUserDataResponse } from '@tpfwb/shared';
 
-import { BASE_STYLE_REGISTRY } from '@selfhelp/shared/registry';
-import { THEME_TOKENS } from '@selfhelp/shared/theme';
-import tailwindPreset from '@selfhelp/shared/tailwind';
+import { BASE_STYLE_REGISTRY } from '@tpfwb/shared/registry';
+import { THEME_TOKENS } from '@tpfwb/shared/theme';
+import tailwindPreset from '@tpfwb/shared/tailwind';
 ```
 
 The package exposes a root export plus the `registry`, `theme`, `tailwind`, `plugin-sdk`, and `testing` subpaths.
