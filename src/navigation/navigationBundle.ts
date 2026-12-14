@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * `selfhelp/navigation-bundle` v3.0 — the only supported navigation bundle
+ * `tpfwb/navigation-bundle` v3.0 — the only supported navigation bundle
  * schema. Bundles are an authoring/transfer format: optional keys mean "not
  * set" (unlike the strict runtime payload where every key is present).
  *
@@ -18,7 +18,7 @@ import type {
     TNavigationMenuKey,
 } from './navigationPayload';
 
-export const NAVIGATION_BUNDLE_FORMAT = 'selfhelp/navigation-bundle';
+export const NAVIGATION_BUNDLE_FORMAT = 'tpfwb/navigation-bundle';
 export const NAVIGATION_BUNDLE_VERSION = '3.0';
 
 export interface INavigationBundleItemTranslation {
@@ -73,7 +73,7 @@ export interface INavigationBundle {
     export_mode?: TNavigationBundleExportMode;
     import_hints?: INavigationBundleImportHints;
     menus: Partial<Record<TNavigationMenuKey, INavigationBundleMenu>>;
-    /** Optional embedded `selfhelp/page-bundle` pages payload. */
+    /** Optional embedded `tpfwb/page-bundle` pages payload. */
     pages?: unknown[];
 }
 

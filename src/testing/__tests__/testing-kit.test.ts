@@ -20,12 +20,12 @@ import {
 /** A minimal but valid `official` manifest modelled on the SurveyJS plugin. */
 function validManifest(): IPluginManifest {
     return {
-        id: 'sh2-shp-survey-js',
+        id: 'tpfwb-pl-survey_js',
         name: 'SurveyJS',
         version: '0.2.20',
         pluginApiVersion: '1.1',
         compatibility: {
-            selfhelp: '>=8.0.0-dev <9.0.0',
+            tpfwb: '>=8.0.0-dev <9.0.0',
             php: '^8.4',
             node: '^22',
             react: '^19',
@@ -44,7 +44,7 @@ function validManifest(): IPluginManifest {
             ],
         },
         backend: {
-            package: 'humdek/sh2-shp-survey-js',
+            package: 'humdek/tpfwb-pl-survey_js',
             bundleClass: 'Humdek\\SurveyJsBundle\\HumdekSurveyJsBundle',
             migrationsNamespace: 'Humdek\\SurveyJsBundle\\Migrations',
         },
@@ -53,7 +53,7 @@ function validManifest(): IPluginManifest {
         styles: [{ name: 'surveyjs', description: 'survey', canHaveChildren: false }],
         dataAccess: {
             ownedTables: ['surveys', 'survey_runs', 'survey_versions'],
-            ownedDataTablePrefix: 'sh2_surveyjs_',
+            ownedDataTablePrefix: 'tpfwb_surveyjs_',
             read: ['data_tables', 'lookups'],
             write: ['data_tables', 'data_cells'],
         },
@@ -82,8 +82,8 @@ describe('plugin certification kit (contract)', () => {
     });
 
     it('definePluginCertification returns a suite that runs against a manifest', () => {
-        const suite = definePluginCertification({ pluginId: 'sh2-shp-survey-js' });
-        expect(suite.pluginId).toBe('sh2-shp-survey-js');
+        const suite = definePluginCertification({ pluginId: 'tpfwb-pl-survey_js' });
+        expect(suite.pluginId).toBe('tpfwb-pl-survey_js');
         expect(suite.kitVersion).toBe(CERTIFICATION_KIT_VERSION);
         expect(suite.checks).toEqual(CERTIFICATION_CHECKS);
 
@@ -108,6 +108,16 @@ describe('certification checks produce real, specific findings', () => {
         expect(result.passed).toBe(false);
         expect(result.errors.some((e) => e.includes('id is required'))).toBe(true);
         expect(result.errors.some((e) => e.includes('not valid semver'))).toBe(true);
+    });
+
+    it('manifest-valid accepts an id with underscore and refuses upper case or a leading hyphen', () => {
+        expect(checkManifestValid({ ...validManifest(), id: 'tpfwb-pl-survey_js' }).passed).toBe(true);
+        const upper = checkManifestValid({ ...validManifest(), id: 'Tpfwb' });
+        expect(upper.passed).toBe(false);
+        expect(upper.errors.some((e) => e.includes('must match'))).toBe(true);
+        const leading = checkManifestValid({ ...validManifest(), id: '-x' });
+        expect(leading.passed).toBe(false);
+        expect(leading.errors.some((e) => e.includes('must match'))).toBe(true);
     });
 
     it('capabilities-vs-trust-level rejects an untrusted plugin shipping a bundle', () => {
@@ -149,7 +159,7 @@ describe('certification checks produce real, specific findings', () => {
         const result = checkCompatibilityShape({
             ...manifest,
             compatibility: {
-                selfhelp: { backend: '^8.0', shared: '^8.0' },
+                tpfwb: { backend: '^8.0', shared: '^8.0' },
             } as unknown as IPluginManifest['compatibility'],
         });
         expect(result.passed).toBe(false);
@@ -191,16 +201,16 @@ describe('certification checks produce real, specific findings', () => {
 describe('mockMercureHub', () => {
     it('records published topics + payloads and supports counting/reset (no polling)', () => {
         const hub = mockMercureHub();
-        hub.publish('plugin/sh2-shp-survey-js/progress', { pct: 10 });
-        hub.publish('plugin/sh2-shp-survey-js/progress', { pct: 100 });
-        hub.publish('plugin/sh2-shp-survey-js/done');
+        hub.publish('plugin/tpfwb-pl-survey_js/progress', { pct: 10 });
+        hub.publish('plugin/tpfwb-pl-survey_js/progress', { pct: 100 });
+        hub.publish('plugin/tpfwb-pl-survey_js/done');
 
         expect(hub.updates).toHaveLength(3);
         expect(hub.publishedTopics()).toEqual([
-            'plugin/sh2-shp-survey-js/progress',
-            'plugin/sh2-shp-survey-js/done',
+            'plugin/tpfwb-pl-survey_js/progress',
+            'plugin/tpfwb-pl-survey_js/done',
         ]);
-        expect(hub.countForTopic('plugin/sh2-shp-survey-js/progress')).toBe(2);
+        expect(hub.countForTopic('plugin/tpfwb-pl-survey_js/progress')).toBe(2);
 
         hub.reset();
         expect(hub.updates).toHaveLength(0);
@@ -211,13 +221,13 @@ describe('seedFromLockFile', () => {
     it('extracts plugin id + version pairs from a lock document', () => {
         const seed = seedFromLockFile({
             plugins: {
-                'sh2-shp-survey-js': { version: '1.1.0' },
-                'sh2-shp-llm': { version: '2.0.1' },
+                'tpfwb-pl-survey_js': { version: '1.1.0' },
+                'tpfwb-pl-llm': { version: '2.0.1' },
             },
         });
         expect(seed.plugins).toEqual([
-            { pluginId: 'sh2-shp-survey-js', version: '1.1.0' },
-            { pluginId: 'sh2-shp-llm', version: '2.0.1' },
+            { pluginId: 'tpfwb-pl-survey_js', version: '1.1.0' },
+            { pluginId: 'tpfwb-pl-llm', version: '2.0.1' },
         ]);
     });
 

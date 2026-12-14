@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Plugins ship as native ESM bundles that import bare specifiers like
  * `react`, `@mantine/core`, `@tanstack/react-query`, and
- * `@selfhelp/shared/plugin-sdk`. The browser cannot resolve those
+ * `@tpfwb/shared/plugin-sdk`. The browser cannot resolve those
  * without help, and the host explicitly does NOT want each plugin to
  * bundle its own copy of those packages — a duplicate React breaks
  * hooks, a duplicate `@tanstack/react-query` shadows the host's
@@ -16,7 +16,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Resolution strategy is a single contract shared across:
  *
- *   1. The host frontend (`sh-selfhelp_frontend`) which:
+ *   1. The host frontend (`tpfwb-frontend`) which:
  *      - renders `<script type="importmap">` with the entries from
  *        {@link PLUGIN_RUNTIME_IMPORT_MAP},
  *      - serves a tiny per-module shim at
@@ -51,9 +51,9 @@ export type TPluginRuntimeShimSpecifier =
     | '@mantine/hooks'
     | '@mantine/notifications'
     | '@tanstack/react-query'
-    | '@selfhelp/shared'
-    | '@selfhelp/shared/plugin-sdk'
-    | '@selfhelp/shared/registry';
+    | '@tpfwb/shared'
+    | '@tpfwb/shared/plugin-sdk'
+    | '@tpfwb/shared/registry';
 
 /**
  * Canonical list of bare specifiers the host supports for plugin
@@ -79,9 +79,9 @@ export const PLUGIN_RUNTIME_SHIM_SPECIFIERS: readonly TPluginRuntimeShimSpecifie
     '@mantine/hooks',
     '@mantine/notifications',
     '@tanstack/react-query',
-    '@selfhelp/shared',
-    '@selfhelp/shared/plugin-sdk',
-    '@selfhelp/shared/registry',
+    '@tpfwb/shared',
+    '@tpfwb/shared/plugin-sdk',
+    '@tpfwb/shared/registry',
 ] as const;
 
 /**
@@ -99,7 +99,7 @@ export const PLUGIN_RUNTIME_SHIM_BASE_PATH = '/api/plugins/runtime-shim/' as con
  * time, so identity is preserved between the host shell and every
  * plugin without any extra serialization.
  */
-export const PLUGIN_RUNTIME_GLOBAL_KEY = '__SELFHELP_RUNTIME__' as const;
+export const PLUGIN_RUNTIME_GLOBAL_KEY = '__TPFWB_RUNTIME__' as const;
 
 /**
  * Build the host-relative URL the import map (and the plugin's Vite

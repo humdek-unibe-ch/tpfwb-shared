@@ -13,11 +13,11 @@
 
 /** The bundle kinds. Another format answers `400 bundle_format`. */
 export type TBundleFormat =
-    | 'selfhelp/page-bundle'
-    | 'selfhelp/section-bundle'
-    | 'selfhelp/navigation-bundle'
-    | 'selfhelp/asset-bundle'
-    | 'selfhelp/action-bundle';
+    | 'tpfwb/page-bundle'
+    | 'tpfwb/section-bundle'
+    | 'tpfwb/navigation-bundle'
+    | 'tpfwb/asset-bundle'
+    | 'tpfwb/action-bundle';
 
 /** The members every bundle starts with. Another version answers `400 bundle_version`. */
 export interface IBundleEnvelope<TFormat extends TBundleFormat> {
@@ -81,7 +81,7 @@ export interface ISectionBundleNode {
 }
 
 /** A section bundle (`GET /admin/pages/{page_id}/sections/export`, `…/sections/{section_id}/export`). */
-export interface ISectionBundle extends IBundleEnvelope<'selfhelp/section-bundle'> {
+export interface ISectionBundle extends IBundleEnvelope<'tpfwb/section-bundle'> {
     /** The exported sections. */
     sections: ISectionBundleNode[];
 }
@@ -109,7 +109,7 @@ export interface IAssetBundleAsset {
 }
 
 /** The `manifest.json` of an asset bundle ZIP (`POST /admin/assets/export`). */
-export interface IAssetBundle extends IBundleEnvelope<'selfhelp/asset-bundle'> {
+export interface IAssetBundle extends IBundleEnvelope<'tpfwb/asset-bundle'> {
     /** The exported assets. */
     assets: IAssetBundleAsset[];
 }
@@ -137,7 +137,7 @@ export interface IActionBundleAction {
 }
 
 /** An action bundle (`GET /admin/actions/export?ids=`). */
-export interface IActionBundle extends IBundleEnvelope<'selfhelp/action-bundle'> {
+export interface IActionBundle extends IBundleEnvelope<'tpfwb/action-bundle'> {
     /** The exported actions. */
     actions: IActionBundleAction[];
 }

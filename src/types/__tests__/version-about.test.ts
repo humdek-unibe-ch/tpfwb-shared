@@ -16,7 +16,7 @@ import type { IAboutItem, IPlatformAbout, IVersionStyle } from '../index';
 describe('version style about contract', () => {
     const guest: IPlatformAbout = {
         detail: false,
-        product: { name: 'SelfHelp', version: '0.1.43' },
+        product: { name: 'TPF Workbench', version: '0.1.43' },
         frameworks: [{ name: 'PHP', version: null, license: 'PHP-3.01' }],
         plugins: [],
         libraries: [{ name: 'doctrine/orm', version: null, license: 'MIT' }],

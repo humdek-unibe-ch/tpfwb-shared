@@ -62,7 +62,7 @@ const refusedLogin: IApiError = {
 };
 
 const sectionBundle: ISectionBundle = {
-    format: 'selfhelp/section-bundle',
+    format: 'tpfwb/section-bundle',
     version: '3.0',
     exported_at: '2026-12-09T10:00:00+00:00',
     core_version: '0.1.44',
@@ -97,7 +97,7 @@ const versionRefusal: IBundleFormatRefusal = {
 };
 
 const actionBundle: IActionBundle = {
-    format: 'selfhelp/action-bundle',
+    format: 'tpfwb/action-bundle',
     version: '3.0',
     exported_at: '2026-12-09T10:00:00+00:00',
     core_version: '0.2.0',
@@ -120,7 +120,7 @@ const actionBundle: IActionBundle = {
 const actionImport: IActionBundleImportResult = { imported: 1, actions: [{ id: 112, name: 'qa_cc2_welcome' }], warnings: [] };
 
 const assetBundle: IAssetBundle = {
-    format: 'selfhelp/asset-bundle',
+    format: 'tpfwb/asset-bundle',
     version: '3.0',
     exported_at: '2026-12-09T10:00:00+00:00',
     core_version: '0.2.0',

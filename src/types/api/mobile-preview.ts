@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  * web image).
  *
  * Flow: the CMS admin mints a SHORT-LIVED, SINGLE-USE preview code (bound to the
- * admin user + an optional scope). The `selfhelp-mobile-preview` web image
+ * admin user + an optional scope). The `tpfwb-mobile-preview` web image
  * exchanges that one-time code for an in-memory, scoped JWT
  * (`purpose: 'mobile_preview'`) used for read-only `/cms-api` calls. The admin
  * JWT is never exposed to the preview iframe.

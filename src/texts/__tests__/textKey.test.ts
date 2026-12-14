@@ -19,7 +19,7 @@ import {
  * `tests/Unit/Text/TextKeyTest.php`, so the PHP and the TypeScript encoder cannot drift. The file lives in the
  * backend checkout next to this one (CI checks it out as a sibling, like the schema parity check).
  */
-const FIXTURE = join(__dirname, '..', '..', '..', '..', 'sh-selfhelp_backend', 'tests', 'fixtures', 'text-store', 'key-encoding.json');
+const FIXTURE = join(__dirname, '..', '..', '..', '..', 'tpfwb-backend', 'tests', 'fixtures', 'text-store', 'key-encoding.json');
 
 interface ISegmentCase { name: string; input: string; expected: string }
 interface IItemCase { name: string; property: string; itemId: string; member: string | null; expected: string }

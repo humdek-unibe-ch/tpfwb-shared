@@ -33,7 +33,7 @@ import {
 
 /**
  * Contract coverage for the instance-scoped system maintenance / update flow
- * (SelfHelp Manager <-> CMS <-> admin UI). The hard cross-repo invariant under
+ * (TPF Workbench Manager <-> CMS <-> admin UI). The hard cross-repo invariant under
  * test: an update request carries NO `instance_id` — the backend derives and
  * verifies the instance identity server-side, so the browser can never target a
  * different instance.
@@ -66,10 +66,10 @@ describe('system maintenance contracts', () => {
                 {
                     id: 'SHSA-2026-0001',
                     severity: 'high',
-                    recommended_action: 'Update SelfHelp core.',
+                    recommended_action: 'Update TPF Workbench core.',
                     blocked: true,
                     details_url: 'https://example.test/advisory',
-                    affected: [{ kind: 'core', id: 'selfhelp-core', installed_version: '0.1.0' }],
+                    affected: [{ kind: 'core', id: 'tpfwb-core', installed_version: '0.1.0' }],
                     fixed_versions: ['0.1.1'],
                 },
             ],
@@ -93,8 +93,8 @@ describe('system maintenance contracts', () => {
             blocked: false,
             details_url: null,
             affected: [
-                { kind: 'frontend', id: 'selfhelp-frontend', installed_version: '0.1.0' },
-                { kind: 'plugin', id: 'sh2-shp-survey-js', installed_version: '0.2.20' },
+                { kind: 'frontend', id: 'tpfwb-frontend', installed_version: '0.1.0' },
+                { kind: 'plugin', id: 'tpfwb-pl-survey_js', installed_version: '0.2.20' },
             ],
             fixed_versions: [],
         };
@@ -112,7 +112,7 @@ describe('system maintenance contracts', () => {
             safe_mode: false,
             maintenance_mode: true,
             version: {
-                selfhelp: '0.1.0',
+                tpfwb: '0.1.0',
                 backend: '0.1.0',
                 frontend: '0.1.0',
                 plugin_api: '0.1.0',
@@ -160,7 +160,7 @@ describe('system maintenance contracts', () => {
     it('models the version, preflight and status shapes consumed by the admin UI', () => {
         const version: ISystemVersion = {
             instance_id: 'inst-a',
-            selfhelp_version: '1.4.0',
+            tpfwb_version: '1.4.0',
             backend_version: '1.4.0',
             frontend_version: '1.4.0',
             mobile_preview_version: '0.2.0',
@@ -168,7 +168,7 @@ describe('system maintenance contracts', () => {
             database_migration_version: 'Version20260605081254',
             safe_mode: false,
             maintenance_mode: false,
-            installed_plugins: [{ id: 'sh2-shp-survey-js', version: '0.2.20', compatible: true }],
+            installed_plugins: [{ id: 'tpfwb-pl-survey_js', version: '0.2.20', compatible: true }],
             // The admin route always carries exact versions (it needs admin.system.read).
             frameworks: [
                 { name: 'PHP', version: '8.4.1', license: 'PHP-3.01' },
@@ -227,9 +227,9 @@ describe('system maintenance contracts', () => {
                     code: 'plugin_compatibility',
                     severity: 'error',
                     message:
-                        'Plugin sh2-shp-survey-js requires SelfHelp >=0.1.0 <0.2.0 and is not compatible with target version 0.2.0 (current 0.1.0).',
+                        'Plugin tpfwb-pl-survey_js requires TPF Workbench >=0.1.0 <0.2.0 and is not compatible with target version 0.2.0 (current 0.1.0).',
                     component: 'plugin',
-                    component_id: 'sh2-shp-survey-js',
+                    component_id: 'tpfwb-pl-survey_js',
                     current_version: '0.1.0',
                     target_version: '0.2.0',
                     required_range: '>=0.1.0 <0.2.0',
@@ -245,7 +245,7 @@ describe('system maintenance contracts', () => {
         const check = blocked.checks[0];
         expect(blocked.status).toBe('blocked');
         expect(check.component).toBe('plugin');
-        expect(check.component_id).toBe('sh2-shp-survey-js');
+        expect(check.component_id).toBe('tpfwb-pl-survey_js');
         expect(check.required_range).toBe('>=0.1.0 <0.2.0');
         expect(check.current_version).toBe('0.1.0');
         expect(check.target_version).toBe('0.2.0');
@@ -254,7 +254,7 @@ describe('system maintenance contracts', () => {
     });
 
     it('covers the manager-driven terminal lifecycle states', () => {
-        // The states the SelfHelp Manager writes back as an operation finishes.
+        // The states the TPF Workbench Manager writes back as an operation finishes.
         const terminal: TUpdateOperationStatus[] = ['succeeded', 'failed', 'rolled_back', 'rollback_failed', 'rejected'];
         for (const s of terminal) {
             const status: IUpdateStatus = {
@@ -350,7 +350,7 @@ describe('system maintenance contracts', () => {
             current_version: '0.1.5',
             target_version: '0.1.7',
             checks: [{ code: 'resource', severity: 'info', message: 'Manager performs the authoritative checks.' }],
-            options: [{ type: 'frontend', version: '0.1.7', label: 'SelfHelp frontend 0.1.7' }],
+            options: [{ type: 'frontend', version: '0.1.7', label: 'TPF Workbench frontend 0.1.7' }],
             // The frontend is stateless: a swap is never destructive and needs no backup.
             database: { destructive: false, requires_backup: false, manual_confirmation_required: false },
             rollback: { automatic_before_migrations: true, automatic_after_destructive_migrations: true },
@@ -441,7 +441,7 @@ describe('system maintenance contracts', () => {
                     component: 'mobile-preview',
                 },
             ],
-            options: [{ type: 'mobile-preview', version: '0.2.1', label: 'SelfHelp mobile preview 0.2.1' }],
+            options: [{ type: 'mobile-preview', version: '0.2.1', label: 'TPF Workbench mobile preview 0.2.1' }],
             // The preview image is stateless: a swap is never destructive.
             database: { destructive: false, requires_backup: false, manual_confirmation_required: false },
             rollback: { automatic_before_migrations: true, automatic_after_destructive_migrations: true },

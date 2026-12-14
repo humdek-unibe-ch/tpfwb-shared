@@ -9,7 +9,7 @@
  * or the key of the text of an item of a structured property (`options.<id>`, `cards.<id>.<member>`). The part of a key
  * that comes from a person's value (an option's `value`) is percent-encoded so it stays ASCII and holds no dot; the
  * dots of a key always separate segments. Both encoders run the cases of
- * `sh-selfhelp_backend/tests/fixtures/text-store/key-encoding.json`, so PHP and TypeScript cannot drift.
+ * `tpfwb-backend/tests/fixtures/text-store/key-encoding.json`, so PHP and TypeScript cannot drift.
  */
 
 /** The width of `texts.text_key` in bytes. */

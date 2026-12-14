@@ -12,7 +12,7 @@ SPDX-License-Identifier: MPL-2.0
  *   - minor (1.0.x -> 1.1.0) — additive SDK feature.
  *   - major (1.x   -> 2.0)   — breaking SDK change.
  *
- * Independent from the npm `version` of `@selfhelp/shared`.
+ * Independent from the npm `version` of `@tpfwb/shared`.
  *
  * `0.2.0` adds resource tags, the plugin sync map, manifest keys for settings /
  * rate limits / JSON Logic / cache categories / action-plannable jobs, and the
@@ -37,7 +37,7 @@ SPDX-License-Identifier: MPL-2.0
  * header instead of in the URL (decided 2026-12-04).
  *
  * `0.5.0` (task `2026-12-04-sh1-leftovers`): manifest aliases removed. Routes
- * use `permissions` (array) only; `compatibility.selfhelp` and top-level
+ * use `permissions` (array) only; `compatibility.tpfwb` and top-level
  * `pluginApiVersion` only (no `compatibility.core` / `compatibility.pluginApi`
  * or route `permission` string); `archive` is required where the schema says so.
  *
@@ -47,7 +47,7 @@ SPDX-License-Identifier: MPL-2.0
  * `ServiceException` with a code (an error answer carries a stable code in
  * `error` and the text to show in `message`).
  */
-export const PLUGIN_API_VERSION = '0.6.0' as const;
+export const PLUGIN_API_VERSION = '0.1.0' as const;
 
 /**
  * Mobile renderer contract version. This is the SECOND, mobile-only
@@ -56,10 +56,10 @@ export const PLUGIN_API_VERSION = '0.6.0' as const;
  * / `TPluginStyleImplMap`, and the mobile host SDK primitives — that a plugin's
  * mobile npm package compiles against.
  *
- * The mobile app and the `selfhelp-mobile-preview` image advertise this value
+ * The mobile app and the `tpfwb-mobile-preview` image advertise this value
  * (in `version.json` + the signed `mobile-preview-release.json`). A plugin
  * declares the range it supports in `plugin.json` under `compatibility.mobile`;
- * the SelfHelp Manager gates the plugin against the selected preview image's
+ * the TPF Workbench Manager gates the plugin against the selected preview image's
  * advertised `mobileRendererVersion` using {@see isMobileRendererCompatible}.
  *
  * Bump rules mirror the SDK contract: patch = additive fix, minor = additive
@@ -270,7 +270,7 @@ export function assertPluginApiVersion(required: string): void {
 /**
  * Non-throwing satisfaction check for the mobile-renderer axis: returns true
  * when the host's `mobileRendererVersion` falls inside the plugin's declared
- * `compatibility.mobile` range. Used by the SelfHelp Manager preflight to gate
+ * `compatibility.mobile` range. Used by the TPF Workbench Manager preflight to gate
  * an enabled plugin's mobile package against the selected preview image, and by
  * the mobile/preview runtime to skip an incompatible plugin instead of crashing.
  * An empty/undefined range is treated as "no mobile support declared" → false.

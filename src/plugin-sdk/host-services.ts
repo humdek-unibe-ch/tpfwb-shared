@@ -80,7 +80,7 @@ export interface IMobileHostRequest {
 }
 
 /**
- * Result of a host request. `data` is the parsed response body (the SelfHelp
+ * Result of a host request. `data` is the parsed response body (the TPF Workbench
  * API envelope `{ status, message, data, ... }` for API routes), so the
  * plugin reads `response.data.data` for the inner payload. `reason` mirrors
  * the backend error discriminator (e.g. `already_submitted_once`) so the

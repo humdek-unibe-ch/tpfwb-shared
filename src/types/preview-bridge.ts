@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Live Preview bridge contract — the `postMessage` protocol between the CMS
  * **Live Preview** shell (the admin page that embeds the previews) and the two
- * embedded preview frames (the web frontend and the `selfhelp-mobile-preview`
+ * embedded preview frames (the web frontend and the `tpfwb-mobile-preview`
  * web image).
  *
  * The shell owns the canonical preview page. Each frame runs a small bridge that
@@ -65,23 +65,23 @@ export const PREVIEW_SHELL_PARAM = 'previewShell';
 export const PREVIEW_PARENT_ORIGIN_PARAM = 'parentOrigin';
 
 /**
- * Message `type` discriminators. Namespaced (`selfhelp-preview:`) so they never
+ * Message `type` discriminators. Namespaced (`tpfwb-preview:`) so they never
  * collide with other `postMessage` traffic (HMR, analytics, embeds).
  */
 export const PREVIEW_BRIDGE_MESSAGE = {
     /** frame → shell: the bridge mounted and is ready to sync. */
-    READY: 'selfhelp-preview:ready',
+    READY: 'tpfwb-preview:ready',
     /** frame → shell: the frame navigated to a new in-app location. */
-    NAVIGATED: 'selfhelp-preview:navigated',
+    NAVIGATED: 'tpfwb-preview:navigated',
     /** shell → frame: navigate the frame to a CMS keyword (soft, no reload). */
-    NAVIGATE: 'selfhelp-preview:navigate',
+    NAVIGATE: 'tpfwb-preview:navigate',
     /**
      * shell → frame: apply the shared colour-scheme + language preferences (no
      * reload), so the web pane and the mobile frame stay in the same theme/locale.
      */
-    SET_PREFERENCES: 'selfhelp-preview:set-preferences',
+    SET_PREFERENCES: 'tpfwb-preview:set-preferences',
     /** frame → shell: the user changed the colour scheme / language in the frame. */
-    PREFERENCES_CHANGED: 'selfhelp-preview:preferences-changed',
+    PREFERENCES_CHANGED: 'tpfwb-preview:preferences-changed',
 } as const;
 
 export type TPreviewBridgeMessageType =

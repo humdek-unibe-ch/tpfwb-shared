@@ -68,7 +68,7 @@ export interface IAboutItem {
  * `detail` depends on the caller: it is `true` only when the caller holds
  * `admin.system.read`. A client never decides this; it draws what it receives.
  *
- * - `product.version` (the SelfHelp version) is always set.
+ * - `product.version` (the TPF Workbench version) is always set.
  * - `frameworks` are the server-side parts (PHP, Symfony, MySQL, Redis),
  *   `plugins` the installed and enabled plugins, `libraries` the backend's
  *   direct production dependencies.

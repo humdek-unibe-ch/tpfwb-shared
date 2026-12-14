@@ -16,10 +16,10 @@ import type {
 } from '../distribution';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-// In the SelfHelp multi-repo dev layout the manager is a sibling checkout. Its
+// In the TPF Workbench multi-repo dev layout the manager is a sibling checkout. Its
 // example fixtures are the authoritative source for the distribution contracts,
 // so we assert the shared types stay in parity against them.
-const managerExamples = path.resolve(here, '../../../../sh-manager/packages/schemas/examples');
+const managerExamples = path.resolve(here, '../../../../tpfwb-manager/packages/schemas/examples');
 const hasManager = existsSync(managerExamples);
 
 function readExample(name: string): Record<string, unknown> {
@@ -33,22 +33,22 @@ const SPEC: Record<string, { required: string[]; optional?: string[]; kind?: str
         optional: ['advisoriesUrl', 'compatibilityUrl', 'trustedKeysUrl'],
     },
     'core-release.json': {
-        kind: 'selfhelp-core-release',
+        kind: 'tpfwb-core-release',
         required: ['kind', 'id', 'version', 'channel', 'releasedAt', 'minimumDirectUpgradeFrom', 'pluginApiVersion', 'backend', 'worker', 'scheduler', 'frontendCompatibility', 'database', 'security'],
         optional: ['runtime', 'artifacts', 'blocked'],
     },
     'frontend-release.json': {
-        kind: 'selfhelp-frontend-release',
+        kind: 'tpfwb-frontend-release',
         required: ['kind', 'id', 'version', 'channel', 'image', 'digest', 'backendCompatibility', 'security'],
         optional: ['builtFrom', 'blocked'],
     },
     'scheduler-release.json': {
-        kind: 'selfhelp-scheduler-release',
+        kind: 'tpfwb-scheduler-release',
         required: ['kind', 'id', 'version', 'channel', 'image', 'digest', 'backendCompatibility', 'security'],
         optional: ['builtFrom', 'blocked'],
     },
     'worker-release.json': {
-        kind: 'selfhelp-worker-release',
+        kind: 'tpfwb-worker-release',
         required: ['kind', 'id', 'version', 'channel', 'image', 'digest', 'backendCompatibility', 'security'],
         optional: ['builtFrom', 'blocked'],
     },
@@ -64,7 +64,7 @@ const SPEC: Record<string, { required: string[]; optional?: string[]; kind?: str
         required: ['inventoryVersion', 'serverId', 'manager', 'proxy', 'instances'],
     },
     'backup-manifest.json': {
-        required: ['backupManifestVersion', 'backupId', 'instanceId', 'createdAt', 'mode', 'origin', 'selfhelpVersion', 'migrationVersion', 'plugins', 'includedAreas', 'files'],
+        required: ['backupManifestVersion', 'backupId', 'instanceId', 'createdAt', 'mode', 'origin', 'tpfwbVersion', 'migrationVersion', 'plugins', 'includedAreas', 'files'],
     },
     'update-preflight.json': {
         required: ['preflightVersion', 'status', 'instanceId', 'currentVersion', 'targetVersion', 'checks', 'options', 'database', 'rollback'],
@@ -98,8 +98,8 @@ describe('distribution contracts compile and are usable', () => {
             requiresManager: '>=0.1.0',
             publishedAt: '2026-06-05T12:00:00Z',
             baseUrl: 'https://example/',
-            publisher: { name: 'SelfHelp', url: 'https://example/' },
-            core: [{ id: 'selfhelp-core-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/core/x.json' }],
+            publisher: { name: 'TPF Workbench', url: 'https://example/' },
+            core: [{ id: 'tpfwb-core-0.1.0', version: '0.1.0', channel: 'stable', releaseUrl: 'releases/core/x.json' }],
             frontend: [],
             scheduler: [],
             worker: [],
@@ -107,8 +107,8 @@ describe('distribution contracts compile and are usable', () => {
             plugins: [],
         };
         const core: CoreRelease = {
-            kind: 'selfhelp-core-release',
-            id: 'selfhelp-core-0.1.0',
+            kind: 'tpfwb-core-release',
+            id: 'tpfwb-core-0.1.0',
             version: '0.1.0',
             channel: 'stable',
             releasedAt: '2026-06-01T00:00:00Z',
@@ -119,23 +119,23 @@ describe('distribution contracts compile and are usable', () => {
             scheduler: { image: 's', digest: 'sha256:3' },
             frontendCompatibility: { requiredFrontendRange: '>=0.1.0 <0.2.0' },
             database: { migrationRange: 'A..B', destructive: false, requiresBackup: true, manualConfirmationRequired: false },
-            security: { signature: 'sig', keyId: 'selfhelp-dev-fixture' },
+            security: { signature: 'sig', keyId: 'tpfwb-dev-fixture' },
         };
         expect(index.core[0]?.version).toBe('0.1.0');
-        expect(core.kind).toBe('selfhelp-core-release');
+        expect(core.kind).toBe('tpfwb-core-release');
         // Plan invariant: no automatic rollback is promised after destructive migrations.
     });
 
     it('types a plugin release, advisory feed, and compatibility rules (no manager fixture)', () => {
         const plugin: PluginRelease = {
-            kind: 'selfhelp-plugin-release',
+            kind: 'tpfwb-plugin-release',
             id: 'surveyjs',
             version: '0.1.0',
             channel: 'stable',
             official: true,
             compatibility: { core: '>=0.1.0 <0.2.0', pluginApi: '0.1.0' },
             artifacts: { manifestUrl: 'm', archiveUrl: 'a', sha256: 'sha256:0' },
-            security: { signature: 'sig', keyId: 'selfhelp-dev-fixture' },
+            security: { signature: 'sig', keyId: 'tpfwb-dev-fixture' },
         };
         const advisories: AdvisoryFeed = {
             schemaVersion: '1.0',
@@ -154,7 +154,7 @@ describe('distribution contracts compile and are usable', () => {
             schemaVersion: '1.0',
             rules: [
                 {
-                    selfhelp: '>=0.1.0 <0.2.0',
+                    tpfwb: '>=0.1.0 <0.2.0',
                     runtime: {
                         mysql: { supportedVersions: '8.x', recommendedImage: 'mysql:8.4' },
                         redis: { supportedVersions: '7.x', recommendedImage: 'redis:7.2' },
@@ -170,23 +170,23 @@ describe('distribution contracts compile and are usable', () => {
 
     it('types a mobile-preview release with bundled plugins + renderer version', () => {
         const preview: MobilePreviewRelease = {
-            kind: 'selfhelp-mobile-preview-release',
-            id: 'selfhelp-mobile-preview-0.2.0',
+            kind: 'tpfwb-mobile-preview-release',
+            id: 'tpfwb-mobile-preview-0.2.0',
             version: '0.2.0',
             channel: 'stable',
-            image: 'ghcr.io/humdek-unibe-ch/selfhelp-mobile-preview:0.2.0',
+            image: 'ghcr.io/humdek-unibe-ch/tpfwb-mobile-preview:0.2.0',
             digest: 'sha256:abc',
             backendCompatibility: { requiredCoreRange: '>=0.1.0 <0.2.0', requiredApiVersion: '0.1.0' },
             mobileRendererVersion: '0.1.0',
             bundledPlugins: [
                 {
-                    id: 'sh2-shp-survey-js',
+                    id: 'tpfwb-pl-survey_js',
                     version: '0.2.23',
-                    mobilePackage: '@humdek/sh2-shp-survey-js-mobile',
+                    mobilePackage: '@tpfwb/pl-survey_js-mobile',
                     mobilePackageVersion: '0.2.23',
                 },
             ],
-            security: { signature: 'sig', keyId: 'selfhelp-dev-fixture' },
+            security: { signature: 'sig', keyId: 'tpfwb-dev-fixture' },
         };
         // Index can carry the additive mobilePreview ref array; a plugin can
         // declare the additive compatibility.mobile axis.
@@ -195,7 +195,7 @@ describe('distribution contracts compile and are usable', () => {
             requiresManager: '>=0.1.0',
             publishedAt: '2026-06-23T12:00:00Z',
             baseUrl: 'https://example/',
-            publisher: { name: 'SelfHelp', url: 'https://example/' },
+            publisher: { name: 'TPF Workbench', url: 'https://example/' },
             core: [],
             frontend: [],
             scheduler: [],
@@ -206,16 +206,16 @@ describe('distribution contracts compile and are usable', () => {
             ],
         };
         const plugin: PluginRelease = {
-            kind: 'selfhelp-plugin-release',
-            id: 'sh2-shp-survey-js',
+            kind: 'tpfwb-plugin-release',
+            id: 'tpfwb-pl-survey_js',
             version: '0.2.23',
             channel: 'stable',
             official: true,
             compatibility: { core: '>=0.1.0 <0.2.0', pluginApi: '0.1.0', mobile: '>=0.1.0 <0.2.0' },
             artifacts: { manifestUrl: 'm', archiveUrl: 'a', sha256: 'sha256:0' },
-            security: { signature: 'sig', keyId: 'selfhelp-dev-fixture' },
+            security: { signature: 'sig', keyId: 'tpfwb-dev-fixture' },
         };
-        expect(preview.bundledPlugins[0]?.mobilePackage).toBe('@humdek/sh2-shp-survey-js-mobile');
+        expect(preview.bundledPlugins[0]?.mobilePackage).toBe('@tpfwb/pl-survey_js-mobile');
         expect(preview.mobileRendererVersion).toBe('0.1.0');
         expect(index.mobilePreview?.[0]?.version).toBe('0.2.0');
         expect(plugin.compatibility.mobile).toBe('>=0.1.0 <0.2.0');

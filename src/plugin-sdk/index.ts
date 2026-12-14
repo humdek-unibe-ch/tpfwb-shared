@@ -3,11 +3,11 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * `@selfhelp/shared/plugin-sdk` — public SDK consumed by every SelfHelp
+ * `@tpfwb/shared/plugin-sdk` — public SDK consumed by every TPF Workbench
  * plugin's frontend and mobile package.
  *
  * Plugins import from this subpath ONLY. Importing from other internal
- * paths of `@selfhelp/shared` is not supported.
+ * paths of `@tpfwb/shared` is not supported.
  *
  * The SDK has its own `pluginApiVersion` (see `version.ts`). Plugins
  * declare which `pluginApiVersion` they target in `plugin.json`; the

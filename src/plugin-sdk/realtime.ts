@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  * infrastructure & no-polling policy":
  *
  *   const { data, isOnline, lastEventAt, error } = usePluginRealtime<TPayload>({
- *       pluginId: 'sh2-shp-survey-js',
+ *       pluginId: 'tpfwb-pl-survey_js',
  *       topic: 'surveys/{surveyId}/responses',
  *       topicParams: { surveyId: 42 },
  *   });

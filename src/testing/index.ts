@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * `@selfhelp/shared/testing` — the plugin certification kit.
+ * `@tpfwb/shared/testing` — the plugin certification kit.
  *
  * Every plugin's certification suite imports from this subpath so the
  * "standard suite every plugin must pass" stays identical across plugins
@@ -67,7 +67,7 @@ export interface IPluginCertificationReport {
 // ---------------------------------------------------------------------------
 
 export interface IPluginCertificationConfig {
-    /** Plugin id under test, e.g. `sh2-shp-survey-js`. */
+    /** Plugin id under test, e.g. `tpfwb-pl-survey_js`. */
     pluginId: string;
     /** Path to the plugin's `plugin.json` manifest (for reporter context). */
     manifestPath?: string;
@@ -140,10 +140,10 @@ const UNTRUSTED_FORBIDDEN_CAPABILITIES: readonly string[] = [
     'externalNetworkAccess',
 ];
 
-const COMPATIBILITY_KEYS: readonly string[] = ['selfhelp', 'php', 'node', 'react', 'reactNative', 'expoSdk'];
+const COMPATIBILITY_KEYS: readonly string[] = ['tpfwb', 'php', 'node', 'react', 'reactNative', 'expoSdk'];
 const OWNED_TABLE_PATTERN = /^[a-z][a-z0-9_]*$/;
 const OWNED_PREFIX_PATTERN = /^[a-z][a-z0-9_]*_$/;
-const PLUGIN_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
+const PLUGIN_ID_PATTERN = /^[a-z][a-z0-9_-]*$/;
 /** Bare plugin API floor: `major.minor` or full `major.minor.patch` (F332). */
 const PLUGIN_API_VERSION_PATTERN = /^\d+\.\d+(\.\d+)?$/;
 
@@ -285,7 +285,7 @@ export function checkCapabilitiesVsTrustLevel(manifest: IPluginManifest): ICerti
 
 /**
  * compatibility-shape: the adopted single-range compatibility shape —
- * `compatibility.selfhelp` is a SemVer **range string** (not the rejected
+ * `compatibility.tpfwb` is a SemVer **range string** (not the rejected
  * per-surface object), with optional platform ranges, and no unknown keys.
  */
 export function checkCompatibilityShape(manifest: IPluginManifest): ICertificationCheckResult {
@@ -296,13 +296,13 @@ export function checkCompatibilityShape(manifest: IPluginManifest): ICertificati
         return makeResult('compatibility-shape', ['compatibility is required.']);
     }
 
-    const selfhelp = compatibility.selfhelp;
-    if (typeof selfhelp !== 'string') {
+    const tpfwb = compatibility.tpfwb;
+    if (typeof tpfwb !== 'string') {
         errors.push(
-            'compatibility.selfhelp must be a SemVer range string (single-range shape), not an object or missing.',
+            'compatibility.tpfwb must be a SemVer range string (single-range shape), not an object or missing.',
         );
-    } else if (selfhelp.trim() === '' || !isValidRange(selfhelp)) {
-        errors.push(`compatibility.selfhelp '${selfhelp}' is not a valid SemVer range.`);
+    } else if (tpfwb.trim() === '' || !isValidRange(tpfwb)) {
+        errors.push(`compatibility.tpfwb '${tpfwb}' is not a valid SemVer range.`);
     }
 
     for (const key of Object.keys(compatibility)) {
@@ -310,7 +310,7 @@ export function checkCompatibilityShape(manifest: IPluginManifest): ICertificati
             errors.push(`compatibility has unknown key '${key}'.`);
             continue;
         }
-        if (key === 'selfhelp') {
+        if (key === 'tpfwb') {
             continue;
         }
         const value = compatibility[key];
@@ -465,7 +465,7 @@ export interface ILockFileSeed {
 }
 
 /**
- * Parse the `plugins` map of a `selfhelp.plugins.lock.json` document into a
+ * Parse the `plugins` map of a `tpfwb.plugins.lock.json` document into a
  * deterministic seed list. Tolerant of partial documents.
  */
 export function seedFromLockFile(lockJson: unknown): ILockFileSeed {

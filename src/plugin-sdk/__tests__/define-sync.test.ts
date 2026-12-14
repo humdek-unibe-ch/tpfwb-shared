@@ -9,12 +9,12 @@ import { PLUGIN_API_VERSION } from '../version';
 
 describe('definePlugin sync map and PLUGIN_API_VERSION (C2, C10)', () => {
     it('accepts a sync map on definePlugin and reports the current PLUGIN_API_VERSION', () => {
-        expect(PLUGIN_API_VERSION).toBe('0.6.0');
+        expect(PLUGIN_API_VERSION).toBe('0.1.0');
 
         const registration = definePlugin({
-            id: 'sh2-shp-qa-hooks',
+            id: 'tpfwb-pl-qa-hooks',
             version: '0.1.0',
-            pluginApiVersion: '0.2.0',
+            pluginApiVersion: '0.1.0',
             sync: [
                 { tags: ['acl'], queryKey: ['qa', 'bootstrap'] },
                 { tags: ['res:qa_item:*'], queryKey: ['qa', 'items'] },
@@ -22,16 +22,16 @@ describe('definePlugin sync map and PLUGIN_API_VERSION (C2, C10)', () => {
         });
 
         expect(registration.sync).toHaveLength(2);
-        expect(registration.pluginApiVersion).toBe('0.2.0');
+        expect(registration.pluginApiVersion).toBe('0.1.0');
     });
 
     it('typechecks a manifest object that carries every C2 key', () => {
         const manifest: IPluginManifest = {
-            id: 'sh2-shp-r-serve',
+            id: 'tpfwb-pl-r-serve',
             name: 'R serve',
             version: '0.1.0',
-            pluginApiVersion: '0.2.0',
-            compatibility: { selfhelp: '>=0.1.51' },
+            pluginApiVersion: '0.1.0',
+            compatibility: { tpfwb: '>=0.1.0' },
             security: {
                 trustLevel: 'official',
                 capabilities: ['scheduledJobs', 'frontendStyles', 'secretAccess'],

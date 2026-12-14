@@ -8,17 +8,17 @@ SPDX-License-Identifier: MPL-2.0
  *
  * The public mobile app renders CMS styles through these `Mobile*` capability
  * interfaces only, never directly against a UI library, so the build can swap
- * the implementation behind the `@selfhelp/mobile-pro-ui` specifier:
+ * the implementation behind the `@tpfwb/mobile_pro_ui` specifier:
  *   - OSS tier -> the public app's in-repo adapters on open `heroui-native` +
  *     React Native primitives.
- *   - Pro tier -> the private `@selfhelp/mobile-pro-ui` package built on paid
+ *   - Pro tier -> the private `@tpfwb/mobile_pro_ui` package built on paid
  *     HeroUI Pro components.
  *
  * It lives here (not copied into each consumer) so the public app and the Pro
  * package consume ONE contract and cannot silently drift. This module is
  * type-only: it imports `react` types and the shared semantic scales, and
  * pulls in NO React Native runtime dependency, which is why it belongs in
- * `@selfhelp/shared` rather than a separate contract package (plan 8.3).
+ * `@tpfwb/shared` rather than a separate contract package (plan 8.3).
  *
  * Props are normalized + renderer-agnostic (driven by the shared semantic
  * mapper in this package), NOT raw library props, so both tiers share one

@@ -17,9 +17,9 @@ import {
     isPluginApiCompatible,
 } from '../version';
 
-describe('PLUGIN_API_VERSION 0.6.0', () => {
-    it('advertises 0.6.0', () => {
-        expect(PLUGIN_API_VERSION).toBe('0.6.0');
+describe('PLUGIN_API_VERSION 0.1.0', () => {
+    it('advertises 0.1.0', () => {
+        expect(PLUGIN_API_VERSION).toBe('0.1.0');
     });
 });
 
@@ -61,17 +61,13 @@ describe('isPluginApiCompatible — bare version is a minimum including the patc
 
 describe('assertPluginApiVersion', () => {
     it('accepts a plugin that needs at most the host version', () => {
-        expect(() => assertPluginApiVersion('0.6.0')).not.toThrow();
-        expect(() => assertPluginApiVersion('0.5.0')).not.toThrow();
-        expect(() => assertPluginApiVersion('0.4.0')).not.toThrow();
-        expect(() => assertPluginApiVersion('0.3.0')).not.toThrow();
-        expect(() => assertPluginApiVersion('0.2.0')).not.toThrow();
-        expect(() => assertPluginApiVersion('0.2.9')).not.toThrow();
+        expect(() => assertPluginApiVersion('0.1.0')).not.toThrow();
+        expect(() => assertPluginApiVersion('0.0.9')).not.toThrow();
     });
 
-    it('refuses a plugin that needs a higher patch or minor (0.6.1 on host 0.6.0)', () => {
-        expect(() => assertPluginApiVersion('0.6.1')).toThrow(/host SDK too old/);
-        expect(() => assertPluginApiVersion('0.7.0')).toThrow(/host SDK too old/);
+    it('refuses a plugin that needs a higher patch or minor (0.1.1 on host 0.1.0)', () => {
+        expect(() => assertPluginApiVersion('0.1.1')).toThrow(/host SDK too old/);
+        expect(() => assertPluginApiVersion('0.2.0')).toThrow(/host SDK too old/);
     });
 
     it('refuses a different major', () => {

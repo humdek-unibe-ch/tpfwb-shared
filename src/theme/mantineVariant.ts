@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
  *
  * This is the single, cross-repo source of truth for turning a Mantine
  * palette `color` + `variant` pair into concrete background / foreground /
- * border values. It lives in `@selfhelp/shared` so neither the web frontend
+ * border values. It lives in `@tpfwb/shared` so neither the web frontend
  * nor the mobile app re-implements the variant ladder.
  *
  * SCOPE — this is NOT the semantic mapper (`semantic.ts`). The two have
