@@ -2,11 +2,11 @@
 
 Audience: Developers consuming the shared package.
 Status: active.
-Applies to: `@selfhelp/shared` 1.38.0.
-Last verified: 2026-12-10 (text store 1.38.0: system text catalogue and `resolveSystemText`, text and bundle API types, `meta.message_key`, sync tag `texts`, all Translations kinds, plugin API 0.6.0, `IMobileHostServices.text`); 2026-12-09 (text store slice: option catalogue items carry `label`, the key encoder in `src/texts/`, `IPageField.translatable`, the language-independent sentinel removed, the Translations kind `section`); 2026-12-04 (plugin API 0.5.0, SH1 leftover cleanup); 2026-12-04 (plugin API 0.4.0, manifest `security.requestHeaders`); 2026-12-03 (mobile version check nested `texts`, fix-1); 2026-12-03 (translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
+Applies to: `@tpfwb/shared` 0.1.0.
+Last verified: 2026-12-12 (rebrand to TPF Workbench / `@tpfwb/shared` 0.1.0, plugin API 0.1.0, `BRAND`); 2026-12-10 (text store: system text catalogue and `resolveSystemText`, text and bundle API types, `meta.message_key`, sync tag `texts`, all Translations kinds, `IMobileHostServices.text`); 2026-12-09 (text store slice: option catalogue items carry `label`, the key encoder in `src/texts/`, `IPageField.translatable`, the language-independent sentinel removed, the Translations kind `section`); 2026-12-04 (SH1 leftover cleanup; manifest `security.requestHeaders`); 2026-12-03 (mobile version check nested `texts`, translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
 Source of truth: `package.json` `exports`, `src/index.ts`, and the modules under `src/`.
 
-`@selfhelp/shared` is the single source of truth shared by `sh-selfhelp_frontend` and `sh-selfhelp_mobile` for CMS/page/style types, API contracts, theme tokens, and small runtime helpers that mirror backend behavior.
+`@tpfwb/shared` is the single source of truth shared by `tpfwb-frontend` and `tpfwb-mobile` for CMS/page/style types, API contracts, theme tokens, and small runtime helpers that mirror backend behavior.
 
 ## Entry points
 
@@ -14,14 +14,14 @@ The package exposes one root export plus typed subpath exports (from `package.js
 
 | Import specifier | Provides |
 | --- | --- |
-| `@selfhelp/shared` | Aggregated root surface (re-exports every module below). |
-| `@selfhelp/shared/registry` | The typed `BASE_STYLE_REGISTRY` and `FORM_SECTION_STYLE_NAMES`. |
-| `@selfhelp/shared/theme` | Theme token tables. |
-| `@selfhelp/shared/tailwind` | Tailwind preset export. |
-| `@selfhelp/shared/plugin-sdk` | Plugin runtime-shim specifier contract. |
-| `@selfhelp/shared/testing` | Shared test helpers. |
+| `@tpfwb/shared` | Aggregated root surface (re-exports every module below). |
+| `@tpfwb/shared/registry` | The typed `BASE_STYLE_REGISTRY` and `FORM_SECTION_STYLE_NAMES`. |
+| `@tpfwb/shared/theme` | Theme token tables. |
+| `@tpfwb/shared/tailwind` | Tailwind preset export. |
+| `@tpfwb/shared/plugin-sdk` | Plugin runtime-shim specifier contract. |
+| `@tpfwb/shared/testing` | Shared test helpers. |
 
-The root export (`src/index.ts`) re-exports: `types`, `registry`, `api`, `theme`, `interpolation`, `condition`, `cms-classes`, `assets`, `content`, `navigation`, `sync`, `texts`, and `utils`.
+The root export (`src/index.ts`) re-exports: `types`, `registry`, `api`, `theme`, `interpolation`, `condition`, `cms-classes`, `assets`, `content`, `navigation`, `sync`, `texts`, `utils`, and `brand` (`BRAND`: product name `TPF Workbench` and id `tpfwb`).
 
 ## Source folder guide
 
@@ -57,17 +57,17 @@ import {
   replaceCalcedValues,
   resolveAssetUrl,
   transformPageData,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
-import type { IPageContent, IUserDataResponse } from '@selfhelp/shared';
+import type { IPageContent, IUserDataResponse } from '@tpfwb/shared';
 ```
 
 Subpath imports:
 
 ```ts
-import { FORM_SECTION_STYLE_NAMES, BASE_STYLE_REGISTRY } from '@selfhelp/shared/registry';
-import { THEME_TOKENS } from '@selfhelp/shared/theme';
-import tailwindPreset from '@selfhelp/shared/tailwind';
+import { FORM_SECTION_STYLE_NAMES, BASE_STYLE_REGISTRY } from '@tpfwb/shared/registry';
+import { THEME_TOKENS } from '@tpfwb/shared/theme';
+import tailwindPreset from '@tpfwb/shared/tailwind';
 ```
 
 `FORM_SECTION_STYLE_NAMES` is the closed list of styles that act as a form
@@ -106,7 +106,7 @@ import {
   formListQueryString,
   parseFormListQuery,
   pickFormListQuery,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 // The visitor's URL state of the list "tasks", refused early when it is malformed.
 const parsed = parseFormListQuery(window.location.search, 'tasks', {
@@ -147,7 +147,7 @@ import {
   pageDependsOn,
   pageFromPayload,
   syncRefetchDelayMs,
-} from '@selfhelp/shared';
+} from '@tpfwb/shared';
 
 const page = pageFromPayload(response.data); // attaches payload.sync onto the page
 const message = parseSyncMessageJson(event.data); // null for a higher version or no known tag
@@ -182,7 +182,7 @@ if (message && pageDependsOn(page?.sync, message.tags)) {
   `CLIENT_UPDATE_REQUIRED_ERROR` (`client_update_required`), `ENDPOINTS.CLIENT_VERSION`
   (`GET /cms-api/v1/client-version`), types `IClientVersionInfo`
   (`minimum_version`, `recommended_version`, `texts`) and `IClientUpdateTexts`
-  (nine labels from `sh-mobile-config`), and `getClientUpdateRequired(error)`
+  (nine labels from `tpfwb-mobile-config`), and `getClientUpdateRequired(error)`
   (returns the 426 body `data` when both versions and all nine texts are
   strings, else `null`).
 - `IPagePayload` / `pageFromPayload`: unwrap `{ page, sync? }` so the sync block travels with the
@@ -214,24 +214,24 @@ server filled in and never pick a language themselves.
 
 ## Plugin runtime-shim contract
 
-Plugin builds and the host frontend share one list of bare specifiers that resolve through the host's runtime-shim BFF route. Read the contract from `@selfhelp/shared/plugin-sdk` instead of duplicating the list in plugin `vite.config.ts` files or the host `runtime-globals.ts`:
+Plugin builds and the host frontend share one list of bare specifiers that resolve through the host's runtime-shim BFF route. Read the contract from `@tpfwb/shared/plugin-sdk` instead of duplicating the list in plugin `vite.config.ts` files or the host `runtime-globals.ts`:
 
 ```ts
 import {
   PLUGIN_RUNTIME_SHIM_SPECIFIERS,
   PLUGIN_RUNTIME_IMPORT_MAP,
   buildPluginRuntimeShimPath,
-} from '@selfhelp/shared/plugin-sdk';
+} from '@tpfwb/shared/plugin-sdk';
 ```
 
-This contract guarantees `react`, `@mantine/core`, `@tanstack/react-query`, and `@selfhelp/shared` (plus their documented subpaths) stay single-instance across the host shell and every loaded plugin.
+This contract guarantees `react`, `@mantine/core`, `@tanstack/react-query`, and `@tpfwb/shared` (plus their documented subpaths) stay single-instance across the host shell and every loaded plugin.
 
 ## Plugin SDK: what a style receives and the host limits
 
-`@selfhelp/shared/plugin-sdk` also carries the contract between the hosts and plugin style components. `PLUGIN_API_VERSION` (the web and backend plugin API, `0.6.0`; `0.6.0` adds manifest `texts[]` (`IPluginManifestText`), `settings[].translatable` and `audience`, and `IPluginApi.text(key, params?)`; `0.5.0` removed manifest aliases — routes use `permissions` only; `0.4.0` added `security.requestHeaders`) and `MOBILE_RENDERER_VERSION` (the mobile renderer contract, `0.5.0`: the typed `page` and `host.ui`) are separate axes.
+`@tpfwb/shared/plugin-sdk` also carries the contract between the hosts and plugin style components. `PLUGIN_API_VERSION` (the web and backend plugin API, `0.1.0`; includes manifest `texts[]` (`IPluginManifestText`), `settings[].translatable` and `audience`, `IPluginApi.text(key, params?)`, routes with `permissions` only, and `security.requestHeaders`) and `MOBILE_RENDERER_VERSION` (the mobile renderer contract, `0.5.0`: the typed `page` and `host.ui`) are separate axes.
 
 - `IPluginStylePage` is the typed `page` both hosts pass to a plugin style: `id`, `languageId`, `locale` (the language code, `de-CH`, null while unknown), `colorScheme` (`TPluginColorScheme`: `'light'` or `'dark'`), `preview` and `routeParams`.
 - `IPluginStyleProps` are the web style props (they include `page` and `pageModal`). `IMobilePluginStyleProps` are the mobile style props: `section`, `values` (the core styles' map, not part of the plugin API) and `page`.
 - `PLUGIN_UPLOAD_MAX_BYTES` (25 MB) and `PLUGIN_STORAGE_MAX_BYTES` (256 KB) are the limits the app enforces for `host.upload` and the device storage, so a plugin refuses a large file before reading it.
 - `IMobileHostServices.ui` (optional, C35) is the app's `IMobileUiAdapters` (`MobileButton`, `MobileText`, `MobileCard`, ...), so a mobile plugin draws native chrome in the app's HeroUI look and light/dark mode. The adapter types are exported from `plugin-sdk`; a plugin feature-detects `host.ui` and keeps a plain fallback.
-- `IMobileHostServices.text(key, params?)` (optional, plugin API 0.6.0) is the mobile counterpart of `IPluginApi.text`: the app answers from the system texts it loaded (`GET /texts/mobile`, which carries the `texts[]` of enabled plugins with `audience: mobile`). The host services are shared by all plugins, so the plugin passes its full key `<pluginId>.<key>`; an unknown or not yet loaded key returns the key. A plugin feature-detects it (`host.text?.(key) ?? fallback`).
+- `IMobileHostServices.text(key, params?)` (optional, plugin API 0.1.0) is the mobile counterpart of `IPluginApi.text`: the app answers from the system texts it loaded (`GET /texts/mobile`, which carries the `texts[]` of enabled plugins with `audience: mobile`). The host services are shared by all plugins, so the plugin passes its full key `<pluginId>.<key>`; an unknown or not yet loaded key returns the key. A plugin feature-detects it (`host.text?.(key) ?? fallback`).

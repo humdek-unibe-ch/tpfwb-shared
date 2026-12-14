@@ -3,12 +3,12 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 -->
 
-# @selfhelp/shared Documentation
+# @tpfwb/shared Documentation
 
 Audience: Developers consuming or maintaining the shared package.
 Status: active.
-Applies to: `@selfhelp/shared` (SelfHelp2 shared TypeScript package).
-Last verified: 2026-12-04.
+Applies to: `@tpfwb/shared` (TPF Workbench shared TypeScript package).
+Last verified: 2026-12-12.
 Source of truth: `src/`, `package.json` exports, `tsup` build config, `vitest.config.ts`, and `scripts/`.
 
 Navigation entrypoint for the shared-package docs, organized by audience and purpose per the Documentation Rules in `AGENTS.md`. The root [../README.md](../README.md) is the short overview; detailed material lives here.

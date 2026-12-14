@@ -2,8 +2,8 @@
 
 Audience: Maintainers of the shared package.
 Status: active.
-Applies to: `@selfhelp/shared`.
-Last verified: 2026-12-10 (the system text catalogue copy in `check:schemas`, `generate:texts`); 2026-12-07.
+Applies to: `@tpfwb/shared`.
+Last verified: 2026-12-12 (rebrand); 2026-12-10 (the system text catalogue copy in `check:schemas`, `generate:texts`); 2026-12-07.
 Source of truth: `package.json` scripts, `vitest.config.ts`, `scripts/check-schema-parity.mjs`, and `scripts/generate-system-texts.mjs`.
 
 ## Commands
@@ -53,7 +53,7 @@ It also checks style child-flag parity (F539) against the sibling backend checko
 
 ## System text catalogue copy
 
-`src/texts/systemTexts.generated.ts` is generated from the backend file `docs/reference/system-texts.json` (the `web` and `mobile` texts and their English defaults). `scripts/generate-system-texts.mjs` reads it from `../sh-selfhelp_backend` or from `SELFHELP_BACKEND_DIR`:
+`src/texts/systemTexts.generated.ts` is generated from the backend file `docs/reference/system-texts.json` (the `web` and `mobile` texts and their English defaults). `scripts/generate-system-texts.mjs` reads it from `../tpfwb-backend` or from `TPFWB_BACKEND_DIR`:
 
 - `npm run generate:texts` rewrites the copy; without the backend file it exits 2.
 - `--check` (part of `check:schemas`) exits 1 with `system texts are stale: run npm run generate:texts` when the copy differs, 0 with `OK: system texts are up to date.`, and 0 with a `SKIP:` line when the backend file is missing (the publish job has no backend checkout).

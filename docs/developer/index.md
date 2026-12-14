@@ -1,9 +1,9 @@
-# @selfhelp/shared Developer Documentation
+# @tpfwb/shared Developer Documentation
 
 Audience: Maintainers of the shared package.
 Status: active.
-Applies to: `@selfhelp/shared`.
-Last verified: 2026-06-03.
+Applies to: `@tpfwb/shared`.
+Last verified: 2026-12-12.
 Source of truth: `package.json` scripts, `tsup` build config, `vitest.config.ts`, `scripts/`, and `src/`.
 
 Maintainer workflow for the shared package. See [../README.md](../README.md) for the docs map and [../reference/exports.md](../reference/exports.md) for the public surface.
@@ -15,7 +15,7 @@ Maintainer workflow for the shared package. See [../README.md](../README.md) for
 ## Build
 
 ```bash
-cd sh-selfhelp_shared
+cd tpfwb-shared
 npm install
 npm run build
 ```
