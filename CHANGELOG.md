@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 - 2026-12-14
+
+- Brand icon master files `brand/icon.svg` and `brand/icon-negative.svg`, shipped in the package and exported as `@tpfwb/shared/brand/icon.svg` and `@tpfwb/shared/brand/icon-negative.svg` (D297).
+- Node 26 in CI (`node-version: '26'`) and `engines.node` `>=26`; `@types/node` `^26.6.12` (D294).
+
 ## 0.1.0 - 2026-12-12
 
 First version as TPF Workbench (`@tpfwb/shared`). The entries of the earlier versions follow below, under "Before TPF Workbench".

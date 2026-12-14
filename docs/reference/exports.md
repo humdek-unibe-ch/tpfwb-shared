@@ -2,8 +2,8 @@
 
 Audience: Developers consuming the shared package.
 Status: active.
-Applies to: `@tpfwb/shared` 0.1.0.
-Last verified: 2026-12-12 (rebrand to TPF Workbench / `@tpfwb/shared` 0.1.0, plugin API 0.1.0, `BRAND`); 2026-12-10 (text store: system text catalogue and `resolveSystemText`, text and bundle API types, `meta.message_key`, sync tag `texts`, all Translations kinds, `IMobileHostServices.text`); 2026-12-09 (text store slice: option catalogue items carry `label`, the key encoder in `src/texts/`, `IPageField.translatable`, the language-independent sentinel removed, the Translations kind `section`); 2026-12-04 (SH1 leftover cleanup; manifest `security.requestHeaders`); 2026-12-03 (mobile version check nested `texts`, translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
+Applies to: `@tpfwb/shared` 0.1.1.
+Last verified: 2026-12-14 (brand icon files and exports, D297); 2026-12-12 (rebrand to TPF Workbench / `@tpfwb/shared` 0.1.0, plugin API 0.1.0, `BRAND`); 2026-12-10 (text store: system text catalogue and `resolveSystemText`, text and bundle API types, `meta.message_key`, sync tag `texts`, all Translations kinds, `IMobileHostServices.text`); 2026-12-09 (text store slice: option catalogue items carry `label`, the key encoder in `src/texts/`, `IPageField.translatable`, the language-independent sentinel removed, the Translations kind `section`); 2026-12-04 (SH1 leftover cleanup; manifest `security.requestHeaders`); 2026-12-03 (mobile version check nested `texts`, translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
 Source of truth: `package.json` `exports`, `src/index.ts`, and the modules under `src/`.
 
 `@tpfwb/shared` is the single source of truth shared by `tpfwb-frontend` and `tpfwb-mobile` for CMS/page/style types, API contracts, theme tokens, and small runtime helpers that mirror backend behavior.
@@ -22,6 +22,17 @@ The package exposes one root export plus typed subpath exports (from `package.js
 | `@tpfwb/shared/testing` | Shared test helpers. |
 
 The root export (`src/index.ts`) re-exports: `types`, `registry`, `api`, `theme`, `interpolation`, `condition`, `cms-classes`, `assets`, `content`, `navigation`, `sync`, `texts`, `utils`, and `brand` (`BRAND`: product name `TPF Workbench` and id `tpfwb`).
+
+## Brand files
+
+These package `exports` keys resolve to SVG files on disk (not JavaScript modules). Clients copy them with `npm run brand:sync` (web: `public/brand/`; mobile: rendered PNGs under `assets/brand/`).
+
+| Export key | File | What it is |
+| --- | --- | --- |
+| `./brand/icon.svg` | `brand/icon.svg` | Master brand icon for light backgrounds, favicon, and the mobile app icon source |
+| `./brand/icon-negative.svg` | `brand/icon-negative.svg` | Master brand icon for dark backgrounds (white outline) |
+
+Resolve with `require.resolve('@tpfwb/shared/brand/icon.svg')` (and the same for `icon-negative.svg`).
 
 ## Source folder guide
 
