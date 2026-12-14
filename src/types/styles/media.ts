@@ -57,11 +57,8 @@ export interface IFigureStyle extends IBaseStyle {
 
 export interface ICarouselStyle extends IStyleWithSpacing {
     style_name: 'carousel';
-    id_prefix?: IContentField<string>;
     has_controls?: IContentField<string>;
     has_indicators?: IContentField<string>;
-    has_crossfade?: IContentField<string>;
-    sources?: IContentField<unknown[]>;
     web_height?: IContentField<string>;
     web_carousel_slide_size?: IContentField<string>;
     web_carousel_slide_gap?: IContentField<string>;

@@ -8,8 +8,22 @@ SPDX-License-Identifier: MPL-2.0
  * Field names are snake_case wire names from the admin API.
  */
 
-/** Kind of a translation unit (C2). */
-export type TTranslationKind = 'page' | 'action' | 'navigation_item' | 'record';
+/**
+ * Kind of a translation unit (C2), equal to the backend `TranslationKind::ALL`. `section` is a text of a section (one
+ * unit however many pages show the section), `navigation_settings` the logo alt, `global` a global value, `system` a
+ * system text, `resource` a text of a plugin item (task `2026-12-04-text-store`). The unit id is opaque: never parse it.
+ */
+export type TTranslationKind =
+    | 'action'
+    | 'asset'
+    | 'global'
+    | 'navigation_item'
+    | 'navigation_settings'
+    | 'page'
+    | 'record'
+    | 'resource'
+    | 'section'
+    | 'system';
 
 /**
  * How the unit's value is stored (K1a, redesign fix 1). Decided by the server;
@@ -101,6 +115,16 @@ export interface ITranslationEntry {
     target_hash: string;
     missing: boolean;
     can_update: boolean;
+    /**
+     * The page the unit is listed under: the page itself for a `page` unit, the lowest page the caller may read that
+     * shows the section for a `section` unit; null for the other kinds.
+     */
+    page_id: number | null;
+    /**
+     * `section` units: the pages that show the section and that the caller may update, lowest first. A save goes
+     * through one of them (`ITranslationSaveEntry.context_page_id`). Empty for the other kinds.
+     */
+    context_page_ids: number[];
     locked_by: ITranslationLockedBy | null;
     /** Record version for `record` units; null otherwise. */
     expected_version: number | null;
@@ -156,6 +180,12 @@ export interface ITranslationSaveEntry {
     source_hash: string;
     seen_target_hash: string;
     expected_version: number | null;
+    /**
+     * `section` units: the page the write goes through, one of `ITranslationEntry.context_page_ids`; its edit lock
+     * and draft version are checked and its draft version is raised. Left out, the server takes the first page the
+     * caller may update.
+     */
+    context_page_id?: number | null;
 }
 
 /** Body of `PUT /admin/translations/entries` (C5). */

@@ -11,7 +11,7 @@ SPDX-License-Identifier: MPL-2.0
  * merely below the recommended floor, replies carry `X-Client-Update: available`.
  * Clients draw from these answers; they never decide the floor themselves.
  *
- * Screen and hint labels live on the `sh-mobile-config` settings page and travel
+ * Screen and hint labels live on the `tpfwb-mobile-config` settings page and travel
  * in `texts` (426 body and `GET /client-version`).
  */
 
@@ -23,7 +23,7 @@ export const CLIENT_UPDATE_AVAILABLE = 'available';
 
 /**
  * All user-visible strings for the update-required screen and the update hint.
- * Keys match the `mobile_*` fields of `sh-mobile-config` without the prefix.
+ * Keys match the `mobile_*` fields of `tpfwb-mobile-config` without the prefix.
  * All keys required; none nullable.
  */
 export interface IClientUpdateTexts {

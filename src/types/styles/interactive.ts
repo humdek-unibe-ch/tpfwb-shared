@@ -36,7 +36,8 @@ export interface IButtonStyle extends IStyleWithSpacing {
     full_width?: IContentField<string>;
     web_compact?: IContentField<string>;
     web_auto_contrast?: IContentField<string>;
-    is_link?: IContentField<string>;    disabled?: IContentField<string>;
+    is_link?: IContentField<string>;
+    disabled?: IContentField<string>;
     open_in_new_tab?: IContentField<string>;
     page_keyword?: IContentField<string>;
     url?: IContentField<string>;
@@ -126,15 +127,13 @@ export interface IChipStyle extends IStyleWithSpacing {
     size?: IContentField<TSharedSize>;
     radius?: IContentField<TSharedRadius>;
     color?: IContentField<TMantineColor>;
-    web_chip_checked?: IContentField<string>;
-    web_chip_multiple?: IContentField<string>;
-    disabled?: IContentField<string>;    web_left_icon?: IContentField<string>;
+    disabled?: IContentField<string>;
+    web_left_icon?: IContentField<string>;
     web_icon_size?: IContentField<TMantineIconSize>;
     name?: IContentField<string>;
     value?: IContentField<string>;
-    web_chip_on_value?: IContentField<string>;
-    web_chip_off_value?: IContentField<string>;
     is_required?: IContentField<string>;
+    /** Linked by no style: the web renderer still reads it, so it always gets its default. */
     tooltip?: IContentField<string>;
     web_tooltip_position?: IContentField<string>;
     chip_on_value?: IContentField<string>;
@@ -160,7 +159,8 @@ export interface IThemeIconStyle extends IStyleWithSpacing {
     web_variant?: IContentField<TMantineThemeIconVariant>;
     size?: IContentField<TSharedSize>;
     radius?: IContentField<TSharedRadius>;
-    color?: IContentField<TMantineColor>;    web_left_icon?: IContentField<string>;
+    color?: IContentField<TMantineColor>;
+    web_left_icon?: IContentField<string>;
 }
 
 export interface INotificationStyle extends IStyleWithSpacing {

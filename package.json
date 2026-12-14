@@ -1,14 +1,14 @@
 {
-  "name": "@selfhelp/shared",
-  "version": "1.37.0",
-  "description": "Shared TypeScript package for SelfHelp web frontend and mobile app: style registry, types, API contracts, Mantine theme tokens, condition + interpolation engines, CMS class allow-list.",
+  "name": "@tpfwb/shared",
+  "version": "0.1.0",
+  "description": "Shared TypeScript package for TPF Workbench web frontend and mobile app: style registry, types, API contracts, Mantine theme tokens, condition + interpolation engines, CMS class allow-list.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/humdek-unibe-ch/sh-selfhelp_shared.git"
+    "url": "git+https://github.com/humdek-unibe-ch/tpfwb-shared.git"
   },
-  "homepage": "https://github.com/humdek-unibe-ch/sh-selfhelp_shared#readme",
+  "homepage": "https://github.com/humdek-unibe-ch/tpfwb-shared#readme",
   "bugs": {
-    "url": "https://github.com/humdek-unibe-ch/sh-selfhelp_shared/issues"
+    "url": "https://github.com/humdek-unibe-ch/tpfwb-shared/issues"
   },
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -61,7 +61,8 @@
     "test:coverage": "vitest run --coverage",
     "test:changed": "vitest run --changed --passWithNoTests",
     "test:release": "npm run headers:check && npm run typecheck && npm run test:coverage && npm run build",
-    "check:schemas": "node scripts/check-schema-parity.mjs",
+    "check:schemas": "node scripts/check-schema-parity.mjs && node scripts/generate-system-texts.mjs --check",
+    "generate:texts": "node scripts/generate-system-texts.mjs",
     "prepublishOnly": "npm run build",
     "headers:check": "license-check-and-add check -f license-check-and-add-config.json",
     "headers:add": "license-check-and-add add -f license-check-and-add-config.json",

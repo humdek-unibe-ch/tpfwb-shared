@@ -36,7 +36,7 @@ describe('ENDPOINTS.AUTH password recovery', () => {
     });
 
     it('models the request DTOs with the backend-required fields', () => {
-        const forgot: IForgotPasswordRequest = { email: 'qa.user@selfhelp.test' };
+        const forgot: IForgotPasswordRequest = { email: 'qa.user@tpfwb.test' };
         const reset: IResetPasswordRequest = {
             id_users: 1,
             token: 'qa-token',

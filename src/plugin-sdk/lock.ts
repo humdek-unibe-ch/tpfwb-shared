@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * TypeScript mirror of `selfhelp.plugins.lock.json`. This file lives at
+ * TypeScript mirror of `tpfwb.plugins.lock.json`. This file lives at
  * the project root of the backend deployment and is the deterministic
  * source of truth for which plugin versions are installed, what migrations
  * ran, which checksums are pinned, and what mobile packages each EAS
@@ -90,7 +90,7 @@ export interface IPluginLockEntry {
 }
 
 /**
- * Root document of `selfhelp.plugins.lock.json`.
+ * Root document of `tpfwb.plugins.lock.json`.
  *
  * Mirrors `plugin-lock.schema.json`. The schema requires
  * `lockfileVersion`, `generatedAt`, `sdk`, and `plugins`. The schema
@@ -105,7 +105,7 @@ export interface IPluginLock {
     generatedAt: string;
     /** SDK contract pin captured at write time. */
     sdk: {
-        /** SemVer of the `@selfhelp/shared` package that wrote this file. */
+        /** SemVer of the `@tpfwb/shared` package that wrote this file. */
         version: string;
         /** Plugin API version the host honors at write time. */
         pluginApiVersion: string;

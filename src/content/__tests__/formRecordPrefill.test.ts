@@ -14,8 +14,8 @@ describe('the record version of a prefill', () => {
     it('is read from the rows and never becomes a form field', () => {
         const result = parseFormRecordPrefill({
             section_data: [
-                { record_id: 12, id_languages: 1, _version: 4, title: 'Hello' },
-                { record_id: 12, id_languages: 3, _version: 4, title: 'Hello' },
+                { record_id: 12, id_languages: null, _version: 4, title: 'Hello' },
+                { record_id: 12, id_languages: 2, _version: 4, title: 'Hello' },
             ],
             children: [{ name: { content: 'title' }, translatable: { content: '0' } }],
         });
@@ -26,8 +26,8 @@ describe('the record version of a prefill', () => {
     it('is the version of the record the prefill is for, not of another one', () => {
         const result = parseFormRecordPrefill({
             section_data: [
-                { record_id: 1, id_languages: 1, _version: 2, title: 'first' },
-                { record_id: 2, id_languages: 1, _version: 9, title: 'second' },
+                { record_id: 1, id_languages: null, _version: 2, title: 'first' },
+                { record_id: 2, id_languages: null, _version: 9, title: 'second' },
             ],
             children: [{ name: { content: 'title' }, translatable: { content: '0' } }],
         });
@@ -36,9 +36,9 @@ describe('the record version of a prefill', () => {
     });
 
     it('is absent when the page offered none, and a malformed one is not trusted', () => {
-        expect(parseFormRecordPrefill({ section_data: [{ record_id: 3, id_languages: 1, title: 'x' }] })).not.toHaveProperty('version');
+        expect(parseFormRecordPrefill({ section_data: [{ record_id: 3, id_languages: null, title: 'x' }] })).not.toHaveProperty('version');
         for (const bad of [0, -1, 1.5, '0', '01', 'x', '', null, true, {}]) {
-            expect(parseFormRecordPrefill({ section_data: [{ record_id: 3, id_languages: 1, _version: bad }] })).not.toHaveProperty('version');
+            expect(parseFormRecordPrefill({ section_data: [{ record_id: 3, id_languages: null, _version: bad }] })).not.toHaveProperty('version');
         }
     });
 
@@ -74,7 +74,7 @@ describe('parseFormRecordPrefill', () => {
                     record_id: 12,
                     id_users: 3,
                     user_name: 'qa.user',
-                    id_languages: 1,
+                    id_languages: null,
                     title: 'Hello',
                     body: 'World',
                 },
@@ -101,9 +101,9 @@ describe('parseFormRecordPrefill', () => {
                     id_action_trigger_types: 73,
                     id_actionTriggerTypes: 73,
                     triggerType: 'updated',
-                    id_languages: 1,
-                    language_locale: 'all',
-                    language_name: 'Independent',
+                    id_languages: null,
+                    language_locale: null,
+                    language_name: null,
                     title: 'Hello',
                 },
             ],
@@ -115,17 +115,25 @@ describe('parseFormRecordPrefill', () => {
     it('accumulates per-language values for translatable fields', () => {
         const result = parseFormRecordPrefill({
             section_data: [
-                { record_id: 5, id_languages: 1, bio: 'Independent seed' },
-                { record_id: 5, id_languages: 2, bio: 'DE bio' },
-                { record_id: 5, id_languages: 3, bio: 'EN bio' },
+                { record_id: 5, id_languages: null, bio: 'Seed without a language' },
+                { record_id: 5, id_languages: 1, bio: 'DE bio' },
+                { record_id: 5, id_languages: 2, bio: 'EN bio' },
             ],
             children: [{ name: { content: 'bio' }, translatable: { content: '1' } }],
         });
         expect(result.recordId).toBe(5);
         expect(result.values.bio).toEqual([
-            { language_id: 2, value: 'DE bio' },
-            { language_id: 3, value: 'EN bio' },
+            { language_id: 1, value: 'DE bio' },
+            { language_id: 2, value: 'EN bio' },
         ]);
+    });
+
+    it('keeps the value of the row without a language when no language row follows', () => {
+        const result = parseFormRecordPrefill({
+            section_data: [{ record_id: 6, id_languages: null, bio: 'Only without a language' }],
+            children: [{ name: { content: 'bio' }, translatable: { content: '1' } }],
+        });
+        expect(result.values.bio).toBe('Only without a language');
     });
 
     it('ignores malformed rows and nested non-scalar field values', () => {
@@ -134,7 +142,7 @@ describe('parseFormRecordPrefill', () => {
                 null,
                 'skip',
                 { record_id: 'nope', title: 'x' },
-                { record_id: 9, id_languages: 1, title: 'ok', nested: { a: 1 }, list: [1, 2] },
+                { record_id: 9, id_languages: null, title: 'ok', nested: { a: 1 }, list: [1, 2] },
             ],
             children: [{ name: { content: 'title' }, translatable: { content: '0' } }],
         });
@@ -143,7 +151,7 @@ describe('parseFormRecordPrefill', () => {
 
     it('accepts numeric string record_id from JSON payloads', () => {
         const result = parseFormRecordPrefill({
-            section_data: [{ record_id: '42', id_languages: 1, name: 'Ada' }],
+            section_data: [{ record_id: '42', id_languages: null, name: 'Ada' }],
             children: [{ name: { content: 'name' }, translatable: { content: '0' } }],
         });
         expect(result).toEqual({ recordId: 42, values: { name: 'Ada' } });
@@ -151,15 +159,15 @@ describe('parseFormRecordPrefill', () => {
 });
 
 describe('flattenFormRecordPrefillValues', () => {
-    it('prefers the requested language, else first public language', () => {
+    it('prefers the requested language, else the first language', () => {
         const values = {
             bio: [
-                { language_id: 2, value: 'DE' },
-                { language_id: 3, value: 'EN' },
+                { language_id: 1, value: 'DE' },
+                { language_id: 2, value: 'EN' },
             ],
             title: 'plain',
         };
-        expect(flattenFormRecordPrefillValues(values, 3)).toEqual({
+        expect(flattenFormRecordPrefillValues(values, 2)).toEqual({
             bio: 'EN',
             title: 'plain',
         });
@@ -187,7 +195,7 @@ describe('file-input prefill (contract 4)', () => {
             section_data: [
                 {
                     record_id: 9,
-                    id_languages: 1,
+                    id_languages: null,
                     _version: 2,
                     title: 'Photo',
                     portrait: {

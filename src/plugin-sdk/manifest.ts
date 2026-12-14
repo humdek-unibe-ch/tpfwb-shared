@@ -4,9 +4,9 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * TypeScript mirror of `plugin.json` (the schema lives in
- * `sh-selfhelp_backend/docs/plugins/plugin-manifest.schema.json`). When
+ * `tpfwb-backend/docs/plugins/plugin-manifest.schema.json`). When
  * the JSON Schema changes, update these types and bump the
- * `@selfhelp/shared` minor version.
+ * `@tpfwb/shared` minor version.
  */
 
 export type IPluginManifestTrustLevel = 'official' | 'reviewed' | 'untrusted';
@@ -34,8 +34,8 @@ export type IPluginManifestCapability =
     | 'lookupOwnGroup';
 
 export interface IPluginManifestCompatibility {
-    /** SemVer range for the SelfHelp CMS version (e.g. `^2.0`). */
-    selfhelp: string;
+    /** SemVer range for the TPF Workbench CMS version (e.g. `^2.0`). */
+    tpfwb: string;
     /** SemVer range for PHP runtime. */
     php?: string;
     /** SemVer range for Node runtime. */
@@ -49,8 +49,8 @@ export interface IPluginManifestCompatibility {
     /**
      * SemVer range for the host mobile renderer contract
      * (`MOBILE_RENDERER_VERSION`) the plugin's mobile package supports. The
-     * SelfHelp Manager gates a plugin's mobile package against the selected
-     * `selfhelp-mobile-preview` image's advertised `mobileRendererVersion`.
+     * TPF Workbench Manager gates a plugin's mobile package against the selected
+     * `tpfwb-mobile-preview` image's advertised `mobileRendererVersion`.
      * Absent for web-only plugins.
      */
     mobile?: string;
@@ -325,6 +325,33 @@ export interface IPluginManifestSetting {
     default?: string | number | boolean;
     /** `^[A-Z][A-Z0-9_]{2,63}$`, unique across enabled plugins. */
     envOverride?: string;
+    /**
+     * Default false. The value is a text per language. Only with `type: 'string'`, not with `secret` or `envOverride`;
+     * needs `audience` and a non-empty `default` (the English text). Needs `pluginApiVersion` 0.6.0.
+     */
+    translatable?: boolean;
+    /** Where a translatable value is shown. Needs `pluginApiVersion` 0.6.0. */
+    audience?: 'web' | 'mobile' | 'mail' | 'server';
+}
+
+/**
+ * A system text a plugin declares (`texts[]`). The host stores it as `<plugin id>.<key>` in the system text catalogue;
+ * admins override it per language on the System texts screen. Needs `pluginApiVersion` 0.6.0.
+ */
+export interface IPluginManifestText {
+    /** The key without the plugin prefix. */
+    key: string;
+    /** The English text. */
+    default: string;
+    format: 'text' | 'markdown' | 'html';
+    /** Who shows the text: `web` and `mobile` texts are sent to that client with the core texts. */
+    audience: 'web' | 'mobile' | 'mail' | 'server';
+    /** Group on the System texts screen. */
+    group?: string;
+    /** The `{{variables}}` the text may use. */
+    placeholders?: string[];
+    /** The `{{variables}}` every translation must keep. */
+    required_placeholders?: string[];
 }
 
 /** Rate limit declared by a plugin (C15). */
@@ -396,7 +423,7 @@ export interface IPluginManifestMobile {
  * Full `plugin.json` shape.
  */
 export interface IPluginManifest {
-    /** Plugin identifier, e.g. `sh2-shp-survey-js`. */
+    /** Plugin identifier, e.g. `tpfwb-pl-survey_js`. */
     id: string;
     /** Human-readable display name. */
     name: string;
@@ -490,6 +517,9 @@ export interface IPluginManifest {
      * `pluginApiVersion` >= 0.2.0.
      */
     settings?: IPluginManifestSetting[];
+
+    /** System texts of the plugin. Needs `pluginApiVersion` 0.6.0. */
+    texts?: IPluginManifestText[];
 
     /**
      * Rate limits the host builds for this plugin (C15). Needs

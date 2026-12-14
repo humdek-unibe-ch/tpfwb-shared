@@ -28,7 +28,7 @@ import { assertPluginApiVersion } from './version';
  *
  * Example:
  *   export const register = definePlugin({
- *       id: 'sh2-shp-survey-js',
+ *       id: 'tpfwb-pl-survey_js',
  *       version: '1.0.0',
  *       pluginApiVersion: '1.0',
  *       styles: [{ name: 'surveyjs', component: SurveyJsStyle, ... }],

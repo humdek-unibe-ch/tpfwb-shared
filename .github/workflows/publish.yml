@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 # SPDX-License-Identifier: MPL-2.0
 #
-# Automated npm publish for @selfhelp/shared via npm Trusted Publishing
+# Automated npm publish for @tpfwb/shared via npm Trusted Publishing
 # (GitHub OIDC). Fires ONLY on version tag pushes (`v*`). No npm token is
 # stored in the repo or in GitHub secrets: npm exchanges this workflow's
 # OIDC id-token for a short-lived publish credential, which also produces
@@ -10,7 +10,7 @@
 # One-time setup on npmjs.com (Package -> Settings -> Trusted Publisher ->
 # GitHub Actions), done once by a package owner before the first run:
 #   - Organization:   humdek-unibe-ch
-#   - Repository:     sh-selfhelp_shared
+#   - Repository:     tpfwb-shared
 #   - Workflow file:  publish.yml
 #   - Environment:    (leave blank)
 #

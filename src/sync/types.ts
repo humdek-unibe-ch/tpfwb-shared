@@ -26,6 +26,7 @@ export const SYNC_MESSAGE_VERSION = 1 as const;
  * | `acl` | Access of this audience changed (re-bootstrap the stream, refetch user data) |
  * | `navigation` | A menu or the visible page set changed |
  * | `global_values` | Global values changed |
+ * | `texts` | System texts changed |
  * | `page:<id>` | The published page changed |
  * | `page_draft:<id>` | The draft of the page changed (editors) |
  * | `page_lock:<id>` | The edit lock of the page changed (editors) |
@@ -38,6 +39,7 @@ export type TSyncTag =
     | 'acl'
     | 'navigation'
     | 'global_values'
+    | 'texts'
     | `page:${number}`
     | `page_draft:${number}`
     | `page_lock:${number}`
@@ -48,7 +50,7 @@ export type TSyncTag =
 
 /** Mirror of the backend tag pattern (C1). Anchored, so the whole tag must match. */
 export const SYNC_TAG_PATTERN =
-    /^(acl|navigation|global_values|page:\d+|page_draft:\d+|page_lock:\d+|table:\d+|section:\d+|asset:\d+|res:[a-z][a-z0-9_]{1,63}:\d+)$/;
+    /^(acl|navigation|global_values|texts|page:\d+|page_draft:\d+|page_lock:\d+|table:\d+|section:\d+|asset:\d+|res:[a-z][a-z0-9_]{1,63}:\d+)$/;
 
 /** Data of one `changed` event (C1). */
 export interface ISyncChangeMessage {

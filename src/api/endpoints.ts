@@ -6,6 +6,7 @@ SPDX-License-Identifier: MPL-2.0
  * Frontend-only subset of /cms-api/v1/* endpoints. The web frontend keeps
  * its admin endpoints local. The mobile app consumes only what's here.
  */
+import type { TSystemTextAudience } from '../types/api/texts';
 
 export const API_VERSION_PREFIX = '/cms-api/v1';
 
@@ -57,6 +58,8 @@ export const ENDPOINTS = {
         PAGES: `${API_VERSION_PREFIX}/search/pages`,
     },
     LANGUAGES: `${API_VERSION_PREFIX}/languages`,
+    /** Public system texts of one audience in the request language; answers `ISystemTextsResponse` in the envelope. */
+    TEXTS: (audience: TSystemTextAudience): string => `${API_VERSION_PREFIX}/texts/${audience}`,
     /**
      * Public mobile version info (F424). Answers `IClientVersionInfo` in the
      * envelope; a mobile request is still checked like every other.

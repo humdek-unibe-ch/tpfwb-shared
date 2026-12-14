@@ -3,18 +3,18 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Cross-repo SelfHelp distribution contracts: registry index + release metadata
+ * Cross-repo TPF Workbench distribution contracts: registry index + release metadata
  * (core / frontend / scheduler / worker / plugin), security advisories,
  * compatibility rules, signed trusted keys, the per-instance manifest + lock +
  * inventory, update preflight, backup manifest, and support-bundle metadata.
  *
- * `@selfhelp/shared` is the cross-repo contract SOURCE for these shapes so the
+ * `@tpfwb/shared` is the cross-repo contract SOURCE for these shapes so the
  * web frontend, mobile app, and plugins can consume them without importing the
- * manager. The SelfHelp Manager (`sh-manager/packages/schemas`) keeps the
+ * manager. The TPF Workbench Manager (`tpfwb-manager/packages/schemas`) keeps the
  * runtime Zod validators + JSON schemas; both MUST stay in parity (verified by
  * `src/types/__tests__/distribution.test.ts` against the manager's example
  * fixtures). The shapes mirror
- * `sh-selfhelp_backend/docs/archive/core-installation-and-distribution-plan.md`.
+ * `tpfwb-backend/docs/archive/core-installation-and-distribution-plan.md`.
  *
  * These files are written by the manager as camelCase JSON, so (unlike the
  * snake_case CMS API contracts in `./api/system`) these contracts are camelCase.
@@ -22,8 +22,8 @@ SPDX-License-Identifier: MPL-2.0
 
 /**
  * Canonical release channels, shared verbatim across the registry wire schema
- * (`sh2-plugin-registry/registry.schema.json`), the SelfHelp Manager
- * (`@shm/schemas`), and the backend (`RegistryReleaseRef::CHANNELS`). `test` is
+ * (`tpfwb-registry/registry.schema.json`), the TPF Workbench Manager
+ * (`@tpfwb/manager-schemas`), and the backend (`RegistryReleaseRef::CHANNELS`). `test` is
  * the staging/rehearsal channel used to dry-run a publish→install→update before
  * promoting to `stable`. Kept as a runtime tuple so cross-repo parity can be
  * asserted (see `__tests__/channel-parity.test.ts`).
@@ -43,7 +43,7 @@ export interface SignatureBlock {
 }
 
 // ---------------------------------------------------------------------------
-// Server inventory (/opt/selfhelp/selfhelp.server.json)
+// Server inventory (/opt/tpfwb/tpfwb.server.json)
 // ---------------------------------------------------------------------------
 
 export type InstanceStatus =
@@ -79,11 +79,11 @@ export interface ServerInventory {
 }
 
 // ---------------------------------------------------------------------------
-// Instance manifest (selfhelp.instance.json)
+// Instance manifest (tpfwb.instance.json)
 // ---------------------------------------------------------------------------
 
 export interface InstanceVersions {
-    selfhelp: string;
+    tpfwb: string;
     backend: string;
     frontend: string;
     scheduler: string;
@@ -128,7 +128,7 @@ export interface InstanceResourceConfig {
 /**
  * GFS (grandfather-father-son) retention numbers for SCHEDULED backups.
  * Mirrors the manager's authoritative `BackupRetentionPolicy`
- * (sh-manager/packages/schemas/src/types.ts).
+ * (tpfwb-manager/packages/schemas/src/types.ts).
  */
 export interface BackupRetentionPolicy {
     daily: number;
@@ -177,7 +177,7 @@ export interface InstanceManifest {
 }
 
 // ---------------------------------------------------------------------------
-// Instance lock file (selfhelp.lock.json)
+// Instance lock file (tpfwb.lock.json)
 // ---------------------------------------------------------------------------
 
 export interface LockServiceEntry {
@@ -294,7 +294,7 @@ export interface RuntimeServicePolicy {
 }
 
 export interface CoreRelease {
-    kind: 'selfhelp-core-release';
+    kind: 'tpfwb-core-release';
     id: string;
     version: string;
     channel: ReleaseChannel;
@@ -313,7 +313,7 @@ export interface CoreRelease {
 }
 
 export interface FrontendRelease {
-    kind: 'selfhelp-frontend-release';
+    kind: 'tpfwb-frontend-release';
     id: string;
     version: string;
     channel: ReleaseChannel;
@@ -333,7 +333,7 @@ export interface ServiceBackendCompatibility {
 
 /** Scheduled-jobs runner release, resolved/pinned as a first-class artifact. */
 export interface SchedulerRelease {
-    kind: 'selfhelp-scheduler-release';
+    kind: 'tpfwb-scheduler-release';
     id: string;
     version: string;
     channel: ReleaseChannel;
@@ -347,7 +347,7 @@ export interface SchedulerRelease {
 
 /** Messenger worker release, resolved/pinned as a first-class artifact. */
 export interface WorkerRelease {
-    kind: 'selfhelp-worker-release';
+    kind: 'tpfwb-worker-release';
     id: string;
     version: string;
     channel: ReleaseChannel;
@@ -382,7 +382,7 @@ export interface BundledPluginRef {
  * `bundledPlugins` is the curated official-plugin set baked into the image.
  */
 export interface MobilePreviewRelease {
-    kind: 'selfhelp-mobile-preview-release';
+    kind: 'tpfwb-mobile-preview-release';
     id: string;
     version: string;
     channel: ReleaseChannel;
@@ -394,7 +394,7 @@ export interface MobilePreviewRelease {
     mobileRendererVersion: string;
     /**
      * React Native version the preview image was built with. Top-level canonical
-     * value the SelfHelp Manager gates a plugin's `compatibility.reactNative`
+     * value the TPF Workbench Manager gates a plugin's `compatibility.reactNative`
      * range against (the `builtFrom.reactNative` provenance field mirrors it).
      */
     reactNativeVersion?: string;
@@ -410,7 +410,7 @@ export interface MobilePreviewRelease {
 }
 
 export interface PluginRelease {
-    kind: 'selfhelp-plugin-release';
+    kind: 'tpfwb-plugin-release';
     id: string;
     version: string;
     channel: ReleaseChannel;
@@ -420,7 +420,7 @@ export interface PluginRelease {
      * mobile-renderer axis: the range of host `mobileRendererVersion` the
      * plugin's mobile package supports (parallel to `pluginApi`). `reactNative`
      * and `expoSdk` (additive) are gated against the resolved
-     * `selfhelp-mobile-preview` image's `reactNativeVersion` / `expoSdkVersion`.
+     * `tpfwb-mobile-preview` image's `reactNativeVersion` / `expoSdkVersion`.
      * All three are absent for web-only plugins.
      */
     compatibility: { core: string; pluginApi: string; mobile?: string; reactNative?: string; expoSdk?: string };
@@ -437,7 +437,7 @@ export interface PluginRelease {
 export interface CompatibilityRules {
     schemaVersion: string;
     rules: {
-        selfhelp: string;
+        tpfwb: string;
         runtime: RuntimeServicePolicy;
     }[];
 }
@@ -532,7 +532,7 @@ export interface BackupManifest {
     mode: 'maintenance' | 'online';
     /** Why the backup was taken; required (no default). */
     origin: BackupOrigin;
-    selfhelpVersion: string;
+    tpfwbVersion: string;
     migrationVersion: string;
     plugins: InstalledPlugin[];
     includedAreas: string[];

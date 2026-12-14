@@ -6,7 +6,7 @@
 import { defineConfig } from 'vitest/config';
 
 /**
- * Vitest configuration for @selfhelp/shared.
+ * Vitest configuration for @tpfwb/shared.
  *
  * `npm test` keeps Vitest's default test discovery. `npm run test:coverage`
  * additionally enforces a BLOCKING coverage gate (canonical Testing Rule 20,
@@ -45,6 +45,8 @@ export default defineConfig({
                 'src/api/rateLimit.ts',
                 'src/api/formListErrors.ts',
                 'src/content/formListState.ts',
+                'src/content/optionLabels.ts',
+                'src/texts/**/*.ts',
                 'src/sync/**/*.ts',
             ],
             exclude: ['**/__tests__/**', '**/index.ts'],

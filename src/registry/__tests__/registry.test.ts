@@ -32,7 +32,7 @@ const ALLOWED_CATEGORIES = new Set<IStyleRegistryEntry['category']>([
     'auth', 'layout', 'typography', 'media', 'interactive', 'forms', 'composite', 'plugin',
 ]);
 
-const PLUGIN_ID = 'qa-shp-registry-test';
+const PLUGIN_ID = 'qa-tpfwb-pl-registry-test';
 const pluginEntry: IStyleRegistryEntry = {
     description: 'QA plugin style for registry tests',
     category: 'plugin',

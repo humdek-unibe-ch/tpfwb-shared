@@ -3,14 +3,14 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * System maintenance / update contracts (SelfHelp Manager <-> CMS <-> admin UI).
+ * System maintenance / update contracts (TPF Workbench Manager <-> CMS <-> admin UI).
  *
  * Hard rule: the CMS admin update flow is scoped to the CURRENT instance only.
  * The browser MUST NOT send an arbitrary `instance_id` for update execution; the
  * backend derives and verifies the instance identity server-side. That is why
  * {@link IUpdateRequest} intentionally has no `instance_id` field.
  *
- * These mirror the manager's `@shm/schemas` shapes and the backend JSON schemas
+ * These mirror the manager's `@tpfwb/manager-schemas` shapes and the backend JSON schemas
  * under `config/schemas/api/v1/{responses,requests}/admin/`.
  */
 import type { IAboutItem } from '../styles/error';
@@ -36,13 +36,13 @@ export const SYSTEM_ENDPOINTS = {
     UPDATE_FRONTEND_RELEASES: `${SYSTEM_PREFIX}/update/frontend/releases`,
     UPDATE_FRONTEND_PREFLIGHT: `${SYSTEM_PREFIX}/update/frontend/preflight`,
     UPDATE_FRONTEND_REQUEST: `${SYSTEM_PREFIX}/update/frontend/request`,
-    // Mobile-preview update flow. The `selfhelp-mobile-preview` web image is
+    // Mobile-preview update flow. The `tpfwb-mobile-preview` web image is
     // provisioned with every install and ships independently of the core (like
     // the frontend), so an instance can move it to a newer compatible version on
     // its own. These reuse the core preflight/releases response shapes; the
     // request body omits `accepted_migration_risk` (a preview swap is stateless).
     // Requesting one onto an instance that never had it doubles as the
-    // enable/bootstrap path (the SelfHelp Manager provisions it).
+    // enable/bootstrap path (the TPF Workbench Manager provisions it).
     UPDATE_MOBILE_PREVIEW_RELEASES: `${SYSTEM_PREFIX}/update/mobile-preview/releases`,
     UPDATE_MOBILE_PREVIEW_PREFLIGHT: `${SYSTEM_PREFIX}/update/mobile-preview/preflight`,
     UPDATE_MOBILE_PREVIEW_REQUEST: `${SYSTEM_PREFIX}/update/mobile-preview/request`,
@@ -51,8 +51,8 @@ export const SYSTEM_ENDPOINTS = {
 /**
  * Discriminates a core (full-stack) update from the stateless component-only
  * swaps. `frontend` swaps the Next.js image; `mobile-preview` swaps the
- * `selfhelp-mobile-preview` web image. Both are lightweight (no DB migration,
- * no backup) and performed by the SelfHelp Manager.
+ * `tpfwb-mobile-preview` web image. Both are lightweight (no DB migration,
+ * no backup) and performed by the TPF Workbench Manager.
  */
 export type TUpdateKind = 'core' | 'frontend' | 'mobile-preview';
 
@@ -64,7 +64,7 @@ export interface ISystemInstalledPlugin {
 
 /**
  * How the backend runtime is deployed. `docker` = the production image
- * published by docker-release.yml (SELFHELP_DEPLOYMENT is baked into the
+ * published by docker-release.yml (TPFWB_DEPLOYMENT is baked into the
  * image); `source` = composer dev / bare checkout (the default).
  */
 export type TSystemDeployment = 'docker' | 'source';
@@ -72,12 +72,12 @@ export type TSystemDeployment = 'docker' | 'source';
 /** GET /admin/system/version — current instance version summary. */
 export interface ISystemVersion {
     instance_id: string;
-    selfhelp_version: string;
+    tpfwb_version: string;
     backend_version: string;
     frontend_version: string;
     /**
-     * The provisioned `selfhelp-mobile-preview` web image version reported by the
-     * backend (set by the SelfHelp Manager via `SELFHELP_MOBILE_PREVIEW_VERSION`
+     * The provisioned `tpfwb-mobile-preview` web image version reported by the
+     * backend (set by the TPF Workbench Manager via `TPFWB_MOBILE_PREVIEW_VERSION`
      * when it provisions/updates the service). `unknown` until the manager stamps
      * it; `not_installed` when no preview service is provisioned for this
      * instance (e.g. an instance that predates default provisioning, or a dev
@@ -131,7 +131,7 @@ export interface ISystemHealth {
     safe_mode: boolean;
     maintenance_mode: boolean;
     version: {
-        selfhelp: string;
+        tpfwb: string;
         backend: string;
         frontend: string;
         plugin_api: string;
@@ -181,7 +181,7 @@ export type ISystemAdvisoriesResponse = IBaseApiResponse<ISystemAdvisories>;
 /**
  * GET /admin/system/maintenance — current maintenance-mode state for THIS
  * instance. `forced_by_env` means the env hard switch
- * (SELFHELP_MAINTENANCE_MODE) is on and the CMS cannot disable it. Never
+ * (TPFWB_MAINTENANCE_MODE) is on and the CMS cannot disable it. Never
  * contains secrets — only an operator note + the acting user id.
  */
 export interface ISystemMaintenance {
@@ -240,7 +240,7 @@ export interface IUpdatePreflightCheck {
  *
  * Canonical cross-repo contract (the field set MUST match on every side):
  *   - backend `App\Plugin\Registry\Unified\CompatibilityError::toArray()`,
- *   - SelfHelp Manager `@shm/resolver` `CompatibilityError`,
+ *   - TPF Workbench Manager `@tpfwb/manager-resolver` `CompatibilityError`,
  *   - frontend `IPluginCompatibilityError`.
  *
  * The compatibility fields embedded in {@link IUpdatePreflightCheck} mirror this
@@ -320,7 +320,7 @@ export interface IUpdateRequest {
 /**
  * Update operation lifecycle. `idle` is the synthetic state for an instance that
  * has never run an update (no operation row) — the backend returns it instead of
- * a misleading `succeeded`/100%. The CMS records `requested`; the SelfHelp
+ * a misleading `succeeded`/100%. The CMS records `requested`; the TPF Workbench
  * Manager writes the granular execution states back through the manager loop.
  */
 export type TUpdateOperationStatus =
@@ -351,7 +351,7 @@ export interface IUpdateStep {
  * whether this instance has a manager token (empty token = loop disabled);
  * `last_seen_at` is the last authenticated manager poll (null = never);
  * `requested_stale` is true when the latest operation has sat in `requested`
- * too long without the manager claiming it — the UI warns that the SelfHelp
+ * too long without the manager claiming it — the UI warns that the TPF Workbench
  * Manager may not be running.
  */
 export interface IUpdateStatusManager {
@@ -403,7 +403,7 @@ export type IUpdateRequestResponse = IBaseApiResponse<{
  * for THIS instance. Like {@link IUpdateRequest} it carries no `instance_id`
  * (the backend derives + verifies it), but it also omits
  * `accepted_migration_risk`/`typed_confirmation`: a frontend swap is stateless,
- * so there is no destructive migration to confirm. The SelfHelp Manager
+ * so there is no destructive migration to confirm. The TPF Workbench Manager
  * re-resolves the signed frontend release and is the final authority on
  * compatibility before it swaps the container.
  */
@@ -428,7 +428,7 @@ export type IFrontendUpdateReleasesResponse = IUpdateReleasesResponse;
  * stateless so `database.destructive`/`requires_backup` are always false. The
  * frontend ⇄ core compatibility rule IS evaluated here (as a
  * `frontend_compatibility` check) against the same signed registry metadata the
- * SelfHelp Manager resolves, so the CMS verdict matches the manager's instead of
+ * TPF Workbench Manager resolves, so the CMS verdict matches the manager's instead of
  * always reporting "OK"; the manager still re-verifies signatures + image
  * digests at execution and remains the final authority (it also enforces the
  * running core's range from the instance lock when the core release has left the
@@ -452,7 +452,7 @@ export type IFrontendUpdateRequestResponse = IBaseApiResponse<{
  * `instance_id` (the backend derives + verifies it) and no
  * `accepted_migration_risk` (a preview swap is stateless). Requesting it onto an
  * instance that has no preview yet is also the enable/bootstrap path: the
- * SelfHelp Manager provisions the `selfhelp-mobile-preview` service. The manager
+ * TPF Workbench Manager provisions the `tpfwb-mobile-preview` service. The manager
  * re-resolves the signed release and is the final authority on compatibility +
  * signatures + image digests before it swaps the container.
  */
@@ -477,7 +477,7 @@ export type IMobilePreviewUpdateReleasesResponse = IUpdateReleasesResponse;
  * stateless so `database.destructive`/`requires_backup` are always false. The
  * preview ⇄ core compatibility rule IS evaluated here (as a
  * `mobile_preview_compatibility` check) against the same signed registry
- * metadata the SelfHelp Manager resolves — the running core must satisfy the
+ * metadata the TPF Workbench Manager resolves — the running core must satisfy the
  * target preview's `backendCompatibility.requiredCoreRange` — so the CMS verdict
  * matches the manager's instead of always reporting "OK". The manager still
  * re-verifies signatures + image digests and re-runs the per-plugin RN/Expo

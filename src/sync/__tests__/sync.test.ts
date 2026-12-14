@@ -43,6 +43,10 @@ describe('parseSyncMessage (C1)', () => {
         expect(parseSyncMessage({ v: 1, tags })?.tags).toEqual(tags);
     });
 
+    it('accepts the texts tag', () => {
+        expect(parseSyncMessage({ v: 1, tags: ['texts'] })).toEqual({ v: 1, tags: ['texts'] });
+    });
+
     it('keeps only well-formed res: tags (C1)', () => {
         expect(
             parseSyncMessage({

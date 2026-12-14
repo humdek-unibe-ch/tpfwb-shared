@@ -80,7 +80,7 @@ export interface IMobileHostRequest {
 }
 
 /**
- * Result of a host request. `data` is the parsed response body (the SelfHelp
+ * Result of a host request. `data` is the parsed response body (the TPF Workbench
  * API envelope `{ status, message, data, ... }` for API routes), so the
  * plugin reads `response.data.data` for the inner payload. `reason` mirrors
  * the backend error discriminator (e.g. `already_submitted_once`) so the
@@ -279,6 +279,21 @@ export interface IMobileHostServices {
      * an older app.
      */
     ui?: IMobileUiAdapters;
+    /**
+     * A system text in the visitor's language (plugin API 0.6.0), the mobile
+     * counterpart of `IPluginApi.text`. The host answers from the texts
+     * it loaded for the app (`GET /cms-api/v1/texts/mobile`: the core `mobile.*`
+     * texts and the `texts[]` of every enabled plugin with `audience: mobile`,
+     * admin overrides included), so the plugin passes its FULL key
+     * `<pluginId>.<key>` (the host services are shared by all plugins and
+     * cannot prefix). `{{name}}` placeholders are filled from `params`. A key
+     * the host does not know (or not yet: before the texts arrive) returns
+     * the key itself, so a plugin keeps the section's own text first.
+     *
+     * Optional: an older app omits it, so a plugin MUST feature-detect
+     * (`host.text?.(key) ?? fallback`).
+     */
+    text?(key: string, params?: Readonly<Record<string, string | number>>): string;
 }
 
 /**

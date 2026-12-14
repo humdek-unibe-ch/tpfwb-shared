@@ -109,7 +109,7 @@ describe('isPreviewBridgeMessage', () => {
 
     it('rejects foreign / malformed messages so cross-frame noise is ignored', () => {
         expect(isPreviewBridgeMessage(null)).toBe(false);
-        expect(isPreviewBridgeMessage('selfhelp-preview:navigate')).toBe(false);
+        expect(isPreviewBridgeMessage('tpfwb-preview:navigate')).toBe(false);
         expect(isPreviewBridgeMessage({ type: 'webpack:hot-update' })).toBe(false);
         // wrong source
         expect(

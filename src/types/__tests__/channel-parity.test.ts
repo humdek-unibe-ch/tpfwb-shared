@@ -3,12 +3,12 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Release-channel enum parity across the SelfHelp distribution stack.
+ * Release-channel enum parity across the TPF Workbench distribution stack.
  *
  * The `channel` field of a registry release ref is a cross-repo contract: it is
- * defined by the registry wire schema (`sh2-plugin-registry/registry.schema.json`),
- * validated by the SelfHelp Manager (`@shm/schemas`), consumed by the backend
- * (`RegistryReleaseRef::CHANNELS`), and mirrored here in `@selfhelp/shared` for
+ * defined by the registry wire schema (`tpfwb-registry/registry.schema.json`),
+ * validated by the TPF Workbench Manager (`@tpfwb/manager-schemas`), consumed by the backend
+ * (`RegistryReleaseRef::CHANNELS`), and mirrored here in `@tpfwb/shared` for
  * the frontend/mobile/plugin consumers. They MUST all agree. This test pins the
  * canonical set and — when the sibling repos are checked out in the dev layout —
  * asserts the registry schema and the manager schema enumerate exactly the same
@@ -52,7 +52,7 @@ describe('release-channel enum parity', () => {
         expect([...PLUGIN_REGISTRY_CHANNELS]).toEqual([...RELEASE_CHANNELS]);
     });
 
-    const registrySchemaPath = path.join(repoParent, 'plugins', 'sh2-plugin-registry', 'registry.schema.json');
+    const registrySchemaPath = path.join(repoParent, 'plugins', 'tpfwb-registry', 'registry.schema.json');
     it.runIf(existsSync(registrySchemaPath))('matches the registry wire schema channel enum', () => {
         const schema = JSON.parse(readFileSync(registrySchemaPath, 'utf8')) as unknown;
         const enums: string[][] = [];
@@ -61,8 +61,8 @@ describe('release-channel enum parity', () => {
         for (const e of enums) expect([...e].sort()).toEqual([...CANONICAL].sort());
     });
 
-    const managerSchemasPath = path.join(repoParent, 'sh-manager', 'packages', 'schemas', 'src', 'json-schemas.ts');
-    it.runIf(existsSync(managerSchemasPath))('matches the SelfHelp Manager schema channel enum', () => {
+    const managerSchemasPath = path.join(repoParent, 'tpfwb-manager', 'packages', 'schemas', 'src', 'json-schemas.ts');
+    it.runIf(existsSync(managerSchemasPath))('matches the TPF Workbench Manager schema channel enum', () => {
         const src = readFileSync(managerSchemasPath, 'utf8');
         const matches = [...src.matchAll(/channel:\s*\{\s*enum:\s*(\[[^\]]*\])/g)];
         expect(matches.length).toBeGreaterThan(0);

@@ -78,6 +78,8 @@ export function parseSyncMessageJson(raw: string): ISyncChangeMessage | null {
  *   invalidates all page queries and the navigation (it does not ask each page).
  * - `page_lock:<id>`, `section:<id>` and `asset:<id>` are editor-side tags;
  *   the admin screens that show them refetch their own queries.
+ * - `texts` (system texts, on the public topic) is read by the client's system text
+ *   provider, which refetches `GET /texts/{audience}`; page payloads never list it.
  *
  * A page without a `sync` block (older server, error payload) never matches.
  */

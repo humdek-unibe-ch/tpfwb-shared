@@ -3,15 +3,15 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * @selfhelp/shared — public surface.
+ * @tpfwb/shared — public surface.
  *
  * Each subpath also has its own export:
- *   - `@selfhelp/shared/registry`
- *   - `@selfhelp/shared/theme`
- *   - `@selfhelp/shared/tailwind`
+ *   - `@tpfwb/shared/registry`
+ *   - `@tpfwb/shared/theme`
+ *   - `@tpfwb/shared/tailwind`
  *
  * The default export aggregates everything so consumers can do:
- *   import { BASE_STYLE_REGISTRY, replaceCalcedValues, ENDPOINTS } from '@selfhelp/shared';
+ *   import { BASE_STYLE_REGISTRY, replaceCalcedValues, ENDPOINTS } from '@tpfwb/shared';
  */
 
 export * from './types';
@@ -25,4 +25,6 @@ export * from './assets';
 export * from './content';
 export * from './navigation';
 export * from './sync';
+export * from './texts';
 export * from './utils';
+export * from './brand';

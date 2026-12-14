@@ -2,9 +2,9 @@
 
 Audience: Maintainers of the shared package.
 Status: active.
-Applies to: `@selfhelp/shared`.
-Last verified: 2026-12-07.
-Source of truth: `package.json` scripts, `vitest.config.ts`, and `scripts/check-schema-parity.mjs`.
+Applies to: `@tpfwb/shared`.
+Last verified: 2026-12-12 (rebrand); 2026-12-10 (the system text catalogue copy in `check:schemas`, `generate:texts`); 2026-12-07.
+Source of truth: `package.json` scripts, `vitest.config.ts`, `scripts/check-schema-parity.mjs`, and `scripts/generate-system-texts.mjs`.
 
 ## Commands
 
@@ -13,7 +13,8 @@ Source of truth: `package.json` scripts, `vitest.config.ts`, and `scripts/check-
 | `npm test` | Run the Vitest suite (`vitest run --passWithNoTests`). |
 | `npm run test:changed` | Run only tests affected by changed files. |
 | `npm run test:coverage` | Run the suite with the blocking coverage gate. |
-| `npm run check:schemas` | Run `scripts/check-schema-parity.mjs` (TS-mirror + style child-flag parity). |
+| `npm run check:schemas` | Run `scripts/check-schema-parity.mjs` (TS-mirror + style child-flag parity), then `scripts/generate-system-texts.mjs --check` (the system text catalogue copy). |
+| `npm run generate:texts` | Rewrite `src/texts/systemTexts.generated.ts` from the backend catalogue. |
 | `npm run test:release` | Full gate: `headers:check`, `typecheck`, `check:schemas`, `test:coverage`, `build`. |
 
 ## Coverage gate (blocking)
@@ -30,6 +31,9 @@ Source of truth: `package.json` scripts, `vitest.config.ts`, and `scripts/check-
   - `src/utils/transformPageData.ts`
   - `src/api/rateLimit.ts`
   - `src/api/formListErrors.ts` (recognizes the 409 `stale_version`, the 422 `restore_blocked`, the 422 `invalid_form_data` and any list or write refusal by `data.reason`)
+  - `src/content/optionLabels.ts` (the option catalogue `[{ value, label? }]` helpers)
+  - `src/texts/**/*.ts` (the text key encoder and `resolveSystemText`; `src/texts/__tests__/textKey.test.ts` runs the cases of the backend file `tests/fixtures/text-store/key-encoding.json` from the sibling backend checkout, the file `TextKeyTest` reads, so the two encoders cannot drift; without that checkout the cases of the file are skipped and the inline cases still run)
+  - `src/sync/**/*.ts` (the change message parser and the tag pattern)
   - `src/content/formListState.ts` (the URL grammar of entry lists and data views; its tests reuse the vectors of the backend `FormListUrlStateParserTest`, so a drift between the server parser and the client helper fails here)
 - Excluded: `**/__tests__/**` and `**/index.ts`. Type-only and data/registry modules are intentionally out of scope because line coverage on declarations is noise.
 
@@ -46,3 +50,13 @@ It also checks style child-flag parity (F539) against the sibling backend checko
 - A seed row the check cannot read (a line that starts with `(` but does not match the INSERT row shape, including the last row that ends in `);`) prints an `ERROR:` line and fails the check; it never passes on input it skipped.
 - Seed style names still written in pre-kebab camelCase are compared after the same rename map as backend migration `Version20260618120000`.
 - Registry styles that are not in the seed file (added by later migrations) are `SKIP`, not drift. Seed styles absent from the registry are drift. Plugin styles live outside `BASE_STYLE_REGISTRY` and are not checked.
+
+## System text catalogue copy
+
+`src/texts/systemTexts.generated.ts` is generated from the backend file `docs/reference/system-texts.json` (the `web` and `mobile` texts and their English defaults). `scripts/generate-system-texts.mjs` reads it from `../tpfwb-backend` or from `TPFWB_BACKEND_DIR`:
+
+- `npm run generate:texts` rewrites the copy; without the backend file it exits 2.
+- `--check` (part of `check:schemas`) exits 1 with `system texts are stale: run npm run generate:texts` when the copy differs, 0 with `OK: system texts are up to date.`, and 0 with a `SKIP:` line when the backend file is missing (the publish job has no backend checkout).
+- `scripts/__tests__/generate-system-texts.test.ts` proves the three cases on a copy of the catalogue, one default changed for the stale case.
+
+`npm run typecheck` (`tsconfig.json`) leaves `*.test.ts` out; `npx tsc -p tsconfig.eslint.json` also compiles the tests, which is the check that the typed examples in `src/types/api/__tests__/textStoreShapes.test.ts` match their types.

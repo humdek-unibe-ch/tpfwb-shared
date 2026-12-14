@@ -2,8 +2,8 @@
 
 Audience: Maintainers of the shared package.
 Status: active.
-Applies to: `@selfhelp/shared`.
-Last verified: 2026-06-03.
+Applies to: `@tpfwb/shared`.
+Last verified: 2026-12-12.
 Source of truth: `src/registry/styles.registry.ts`, `src/types/styles/`, and `src/index.ts`.
 
 ## Adding a new style
@@ -12,7 +12,7 @@ Source of truth: `src/registry/styles.registry.ts`, `src/types/styles/`, and `sr
 2. Add the style entry to `src/registry/styles.registry.ts`.
 3. Re-export any new public surface from `src/index.ts` if needed.
 4. Run `npm run build`.
-5. Update both consumers (`sh-selfhelp_frontend`, `sh-selfhelp_mobile`) so the new style has a real implementation.
+5. Update both consumers (`tpfwb-frontend`, `tpfwb-mobile`) so the new style has a real implementation.
 
 The registry is intentionally strict: TypeScript should catch missing wiring when a new style is introduced.
 

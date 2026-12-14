@@ -14,8 +14,6 @@ import type {
     TSharedRadius,
 } from '../mantine/common';
 import type { TMantineWidth, TMantineHeight } from './layout';
-import type { TMantineLineClamp } from './typography';
-
 export type TMantineAccordionMultiple = '0' | '1';
 export type TMantineAccordionChevronPosition = 'left' | 'right';
 export type TMantineAccordionDisableChevronRotation = '0' | '1';
@@ -65,7 +63,11 @@ export interface IAccordionItemStyle extends IStyleWithSpacing {
 export interface ITabsStyle extends IStyleWithSpacing {
     style_name: 'tabs';
     web_tabs_variant?: IContentField<TMantineTabsVariant>;
+    orientation?: IContentField<TMantineOrientation>;
+    radius?: IContentField<TMantineRadius>;
+    /** Linked by no style: the web renderer still reads it, so it always gets its default. */
     web_tabs_orientation?: IContentField<TMantineOrientation>;
+    /** Linked by no style: the web renderer still reads it, so it always gets its default. */
     web_tabs_radius?: IContentField<TMantineRadius>;
     color?: IContentField<TMantineColor>;
     // Capability pass (2026-06-22): list layout + panel mount behaviour.
@@ -91,7 +93,6 @@ export interface ITimelineStyle extends IStyleWithSpacing {
     web_timeline_line_width?: IContentField<string>;
     web_timeline_active?: IContentField<string>;
     web_timeline_align?: IContentField<TMantineTimelineAlign>;
-    web_timeline_line_variant?: IContentField<TMantineTimelineLineVariant>;
     color?: IContentField<TMantineColor>;}
 
 /**
@@ -108,10 +109,12 @@ export interface ITimelineItemStyle extends IBaseStyle {
 export interface IListStyle extends IStyleWithSpacing {
     style_name: 'list';
     web_list_type?: IContentField<TMantineListType>;
-    size?: IContentField<TSharedSize>;    web_list_list_style_type?: IContentField<TMantineListStyleType>;
+    size?: IContentField<TSharedSize>;
+    web_list_list_style_type?: IContentField<TMantineListStyleType>;
     web_list_with_padding?: IContentField<TMantineListWithPadding>;
     web_list_center?: IContentField<TMantineListCenter>;
     web_list_icon?: IContentField<string>;
+    web_list_spacing?: IContentField<string>;
 }
 
 export interface IListItemStyle extends IStyleWithSpacing {
@@ -121,7 +124,6 @@ export interface IListItemStyle extends IStyleWithSpacing {
 
 export interface IEntryListStyle extends IBaseStyle {
     style_name: 'entry-list';
-    line_clamp?: IContentField<TMantineLineClamp>;
     data_table?: IContentField<string>;
     own_entries_only?: IContentField<string>;
     filter?: IContentField<string>;
@@ -164,9 +166,11 @@ export interface IEntryRecordDeleteStyle extends IBaseStyle {
     confirmation_message?: IContentField<string>;
     confirmation_continue?: IContentField<string>;
     confirmation_cancel?: IContentField<string>;
+    own_entries_only?: IContentField<string>;
 }
 
 export interface ILoopStyle extends IBaseStyle {
     style_name: 'loop';
     loop?: IContentField<unknown[]>;
+    scope?: IContentField<string>;
 }

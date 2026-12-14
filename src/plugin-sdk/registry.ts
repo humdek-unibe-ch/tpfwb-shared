@@ -3,10 +3,10 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * TypeScript mirror of the UNIFIED `registry.json` served by a SelfHelp plugin
+ * TypeScript mirror of the UNIFIED `registry.json` served by a TPF Workbench plugin
  * registry.
  *
- * The registry is a single catalogue consumed by BOTH installers: the SelfHelp
+ * The registry is a single catalogue consumed by BOTH installers: the TPF Workbench
  * Manager (core/frontend/scheduler/worker Docker releases) and the CMS/backend
  * (plugin releases). Every component array is a list of release REFS
  * (`{id, version, channel, releaseUrl}`) pointing at standalone signed release
@@ -14,15 +14,15 @@ SPDX-License-Identifier: MPL-2.0
  * the host can resolve the newest COMPATIBLE version per plugin.
  *
  * Mirrors the backend JSON Schemas in the sibling repo
- * (`sh-selfhelp_backend/docs/plugins/plugin-registry.schema.json` +
- * `config/schemas/registry/plugin-release.schema.json`) and the SelfHelp Manager
+ * (`tpfwb-backend/docs/plugins/plugin-registry.schema.json` +
+ * `config/schemas/registry/plugin-release.schema.json`) and the TPF Workbench Manager
  * Zod schema. Keep all three in sync (see AGENTS.md).
  */
 
 /**
  * Registry channels, kept in parity with the canonical `ReleaseChannel` set
  * (`stable | beta | nightly | test`) used by the unified distribution registry
- * wire schema, the SelfHelp Manager, and the backend. Exposed as a runtime tuple
+ * wire schema, the TPF Workbench Manager, and the backend. Exposed as a runtime tuple
  * so the cross-repo parity test can assert the sets match.
  */
 export const PLUGIN_REGISTRY_CHANNELS = ['stable', 'beta', 'nightly', 'test'] as const;
@@ -35,7 +35,7 @@ export type TPluginRegistryChannel = (typeof PLUGIN_REGISTRY_CHANNELS)[number];
  * document validated by `plugin-release.schema.json` / `core-release.schema.json`.
  */
 export interface IRegistryReleaseRef {
-    /** Component id (e.g. `sh2-shp-survey-js`, `selfhelp-core`). */
+    /** Component id (e.g. `tpfwb-pl-survey_js`, `tpfwb-core`). */
     id: string;
     /** SemVer version of this release. */
     version: string;
@@ -64,12 +64,12 @@ export interface IRegistrySignatureBlock {
  *
  * Mirrors `plugin-release.schema.json`. The release expresses compatibility on
  * two axes (`compatibility.core` + `compatibility.pluginApi`); the author-facing
- * `plugin.json` manifest keeps `compatibility.selfhelp` + `pluginApiVersion`,
+ * `plugin.json` manifest keeps `compatibility.tpfwb` + `pluginApiVersion`,
  * which the publish tooling maps onto these ranges.
  */
 export interface IPluginRelease {
-    /** Discriminator — always `selfhelp-plugin-release`. */
-    kind: 'selfhelp-plugin-release';
+    /** Discriminator — always `tpfwb-plugin-release`. */
+    kind: 'tpfwb-plugin-release';
     /** Plugin id (matches the ref in the index). */
     id: string;
     /** SemVer version (matches the ref in the index). */
@@ -80,7 +80,7 @@ export interface IPluginRelease {
     official: boolean;
     /** Compatibility ranges the host must satisfy. */
     compatibility: {
-        /** Semver range of SelfHelp core versions this plugin runs on. */
+        /** Semver range of TPF Workbench core versions this plugin runs on. */
         core: string;
         /** Semver range of host plugin-API versions this plugin runs on. */
         pluginApi: string;
@@ -99,9 +99,9 @@ export interface IPluginRelease {
     artifacts: {
         /** URL of the full `plugin.json` snapshot. */
         manifestUrl: string;
-        /** URL of the signed `.shplugin` archive the backend downloads. */
+        /** URL of the signed `.tpfwbplugin` archive the backend downloads. */
         archiveUrl: string;
-        /** SHA-256 of the `.shplugin` (`sha256:` prefix allowed). */
+        /** SHA-256 of the `.tpfwbplugin` (`sha256:` prefix allowed). */
         sha256: string;
     };
     /** Ed25519 signature block. */
@@ -120,7 +120,7 @@ export interface IPluginRelease {
 export interface IPluginRegistry {
     /** Canonical registry schema version. */
     schemaVersion: string;
-    /** Semver range of SelfHelp Manager versions that can consume this registry. */
+    /** Semver range of TPF Workbench Manager versions that can consume this registry. */
     requiresManager: string;
     /** ISO timestamp this registry was published. */
     publishedAt?: string;
@@ -128,9 +128,9 @@ export interface IPluginRegistry {
     baseUrl: string;
     /** Publisher metadata shown in the admin UI. */
     publisher?: { name: string; url?: string };
-    /** SelfHelp core Docker release refs (Manager-installed). */
+    /** TPF Workbench core Docker release refs (Manager-installed). */
     core: IRegistryReleaseRef[];
-    /** SelfHelp frontend Docker release refs (Manager-installed). */
+    /** TPF Workbench frontend Docker release refs (Manager-installed). */
     frontend: IRegistryReleaseRef[];
     /** Scheduled-jobs-runner release refs (Manager-installed). */
     scheduler: IRegistryReleaseRef[];

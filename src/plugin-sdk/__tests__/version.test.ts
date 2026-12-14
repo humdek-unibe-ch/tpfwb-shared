@@ -30,9 +30,9 @@ describe('mobile renderer compatibility (compatibility.mobile axis)', () => {
         expect(isMobileRendererCompatible('<0.1.0', '0.1.0')).toBe(false);
     });
 
-    it('pins the renderer contract at 0.5.0 and the SDK contract at 0.5.0', () => {
+    it('pins the renderer contract at 0.5.0 and the SDK contract at 0.1.0', () => {
         expect(MOBILE_RENDERER_VERSION).toBe('0.5.0');
-        expect(PLUGIN_API_VERSION).toBe('0.5.0');
+        expect(PLUGIN_API_VERSION).toBe('0.1.0');
         // The SurveyJS manifest range still matches; a caret on 0.x does not span a minor.
         expect(isMobileRendererCompatible('>=0.2.0')).toBe(true);
         expect(isMobileRendererCompatible('^0.3.0')).toBe(false);

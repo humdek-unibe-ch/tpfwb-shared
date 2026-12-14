@@ -9,7 +9,7 @@ describe('IPluginManifestApiRoute', () => {
     it('accepts public: true on a route item (C3)', () => {
         const route: IPluginManifestApiRoute = {
             name: 'surveyjs_public_published',
-            path: '/cms-api/v1/plugins/sh2-shp-survey-js/surveys/{id}/published',
+            path: '/cms-api/v1/plugins/tpfwb-pl-survey_js/surveys/{id}/published',
             methods: ['GET'],
             public: true,
         };
@@ -20,7 +20,7 @@ describe('IPluginManifestApiRoute', () => {
     it('keeps permissions-only routes valid without public', () => {
         const route: IPluginManifestApiRoute = {
             name: 'surveyjs_admin_list',
-            path: '/cms-api/v1/plugins/sh2-shp-survey-js/surveys',
+            path: '/cms-api/v1/plugins/tpfwb-pl-survey_js/surveys',
             methods: ['GET'],
             permissions: ['surveyjs.surveys.manage'],
         };
@@ -32,7 +32,7 @@ describe('IPluginManifestApiRoute', () => {
         // @ts-expect-error route shorthand `permission` was removed in plugin API 0.5.0
         const route: IPluginManifestApiRoute = {
             name: 'surveyjs_admin_list',
-            path: '/cms-api/v1/plugins/sh2-shp-survey-js/surveys',
+            path: '/cms-api/v1/plugins/tpfwb-pl-survey_js/surveys',
             methods: ['GET'],
             permission: 'surveyjs.surveys.manage',
         };

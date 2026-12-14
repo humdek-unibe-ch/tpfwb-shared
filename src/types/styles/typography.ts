@@ -96,9 +96,9 @@ export interface ITypographyStyle extends IStyleWithSpacing {
 export interface IFieldsetStyle extends IStyleWithSpacing {
     style_name: 'fieldset';
     label?: IContentField<string>;
-    legend?: IContentField<string>;
     web_fieldset_variant?: IContentField<TMantineFieldsetVariant>;
-    radius?: IContentField<TMantineRadius>;    disabled?: IContentField<string>;
+    radius?: IContentField<TMantineRadius>;
+    disabled?: IContentField<string>;
 }
 
 export interface ISpoilerStyle extends IStyleWithSpacing {

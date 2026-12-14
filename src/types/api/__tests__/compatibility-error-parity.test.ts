@@ -3,13 +3,13 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Standardized compatibility-error SHAPE parity across the SelfHelp stack
+ * Standardized compatibility-error SHAPE parity across the TPF Workbench stack
  * (#51 / #53 / #49).
  *
  * `ICompatibilityError` is a cross-repo contract: the SAME object is emitted by
  * the backend (`CompatibilityError::toArray()`), consumed by the frontend
- * (`IPluginCompatibilityError`) and the SelfHelp Manager (`@shm/resolver`
- * `CompatibilityError`), and mirrored here in `@selfhelp/shared`. They MUST all
+ * (`IPluginCompatibilityError`) and the TPF Workbench Manager (`@tpfwb/manager-resolver`
+ * `CompatibilityError`), and mirrored here in `@tpfwb/shared`. They MUST all
  * enumerate the SAME fields so a core-update preflight and a plugin
  * install/update render identical compat info. This test pins the canonical set
  * and — when the sibling Manager repo is checked out in the dev layout —
@@ -34,7 +34,7 @@ const CANONICAL_KEYS = [
 ] as const;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-// here = sh-selfhelp_shared/src/types/api/__tests__ -> five up = the repo parent.
+// here = tpfwb-shared/src/types/api/__tests__ -> five up = the repo parent.
 const repoParent = path.resolve(here, '../../../../..');
 
 /** Extract the field names declared in a TS `export interface <name> { ... }` block. */
@@ -60,12 +60,12 @@ describe('compatibility-error shape parity', () => {
         // Typed literal: `tsc` rejects any added/renamed/removed field.
         const error: ICompatibilityError = {
             component: 'plugin',
-            component_id: 'sh2-shp-survey-js',
+            component_id: 'tpfwb-pl-survey_js',
             current_version: '0.1.0',
             target_version: '0.2.0',
             required_range: '>=0.1.0 <0.2.0',
             blocking: true,
-            message: 'Plugin sh2-shp-survey-js is not compatible with SelfHelp 0.2.0.',
+            message: 'Plugin tpfwb-pl-survey_js is not compatible with TPF Workbench 0.2.0.',
         };
         expect(Object.keys(error).sort()).toEqual([...CANONICAL_KEYS]);
     });
@@ -73,7 +73,7 @@ describe('compatibility-error shape parity', () => {
     it('an ICompatibilityError projects onto an IUpdatePreflightCheck (preflight mirrors the same fields)', () => {
         const error: ICompatibilityError = {
             component: 'plugin',
-            component_id: 'sh2-shp-survey-js',
+            component_id: 'tpfwb-pl-survey_js',
             current_version: '0.1.0',
             target_version: '0.2.0',
             required_range: '>=0.1.0 <0.2.0',
@@ -94,11 +94,11 @@ describe('compatibility-error shape parity', () => {
             blocking: error.blocking,
             message: error.message,
         };
-        expect(check.component_id).toBe('sh2-shp-survey-js');
+        expect(check.component_id).toBe('tpfwb-pl-survey_js');
     });
 
-    const managerResolver = path.join(repoParent, 'sh-manager', 'packages', 'resolver', 'src', 'plugins.ts');
-    it.runIf(existsSync(managerResolver))('matches the SelfHelp Manager CompatibilityError interface', () => {
+    const managerResolver = path.join(repoParent, 'tpfwb-manager', 'packages', 'resolver', 'src', 'plugins.ts');
+    it.runIf(existsSync(managerResolver))('matches the TPF Workbench Manager CompatibilityError interface', () => {
         const source = readFileSync(managerResolver, 'utf8');
         const fields = interfaceFields(source, 'CompatibilityError');
         expect(fields.length).toBeGreaterThan(0);

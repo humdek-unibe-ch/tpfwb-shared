@@ -25,6 +25,9 @@ export interface ILoginStyle extends IStyleWithSpacing {
 
 export interface IRegisterStyle extends IStyleWithSpacing {
     style_name: 'register';
+    /** Group a new account joins (the group id). */
+    group?: IContentField<string>;
+    color?: IContentField<TMantineColor>;
     label_user?: IContentField<string>;
     label_pw?: IContentField<string>;
     label_submit?: IContentField<string>;
@@ -98,7 +101,8 @@ export interface IResetPasswordStyle extends IStyleWithSpacing {
     alert_rate_limited?: IContentField<string>;
     label_pw_reset?: IContentField<string>;
     alert_success?: IContentField<string>;
-    placeholder?: IContentField<string>;    reset_title?: IContentField<string>;
+    placeholder?: IContentField<string>;
+    reset_title?: IContentField<string>;
     reset_label_pw?: IContentField<string>;
     reset_pw_placeholder?: IContentField<string>;
     reset_label_pw_confirm?: IContentField<string>;

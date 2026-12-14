@@ -258,7 +258,7 @@ export interface IPluginFeatureFlag {
 
 /**
  * Realtime topic declared by the plugin. Wraps Mercure topics under the
- * scoped path `selfhelp/plugin/{pluginId}/{topicKey}`. Plugins never
+ * scoped path `tpfwb/plugin/{pluginId}/{topicKey}`. Plugins never
  * talk to Mercure directly.
  */
 export interface IPluginRealtimeTopic<TPayload = unknown> {
@@ -393,6 +393,11 @@ export interface IPluginApi {
         get(): Promise<IPluginSettingsView>;
     };
     /**
+     * This plugin's system text in the visitor's language: the host prefixes `<pluginId>.`; an unknown key returns the
+     * key. `params` fill the `{{name}}` placeholders.
+     */
+    text(key: string, params?: Readonly<Record<string, string | number>>): string;
+    /**
      * Logger that respects the host's debug config. Avoid `console.log`
      * in plugin code; route everything through this.
      */
@@ -411,7 +416,7 @@ export interface IPluginApi {
  * `sanitizeHtml` on mobile. HTML rule for mobile plugins:
  *   - Native React Native text: `parseInlineRich` (inline formatting and
  *     links) and `stripHtmlToText` (plain text), both exported from
- *     `@selfhelp/shared/plugin-sdk`.
+ *     `@tpfwb/shared/plugin-sdk`.
  *   - HTML inside the plugin's own WebView: the plugin bundles a sanitizer into
  *     the WebView runtime and keeps a strict CSP. The host offers no sanitizer
  *     on mobile.

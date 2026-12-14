@@ -57,7 +57,7 @@ describe('style render-target targeting', () => {
             canHaveChildren: false,
             platforms: ['mobile'],
         };
-        extendStyleRegistry({ 'qa-fab': mobileOnly }, { pluginId: 'qa-shp-platform' });
+        extendStyleRegistry({ 'qa-fab': mobileOnly }, { pluginId: 'qa-tpfwb-pl-platform' });
 
         expect(getStylePlatforms('qa-fab')).toEqual(['mobile']);
         expect(isStyleSupportedOnPlatform('qa-fab', 'mobile')).toBe(true);
@@ -83,7 +83,7 @@ describe('style render-target targeting', () => {
             canHaveChildren: false,
             platforms: ['web'],
         };
-        extendStyleRegistry({ 'qa-web-widget': webOnly }, { pluginId: 'qa-shp-platform' });
+        extendStyleRegistry({ 'qa-web-widget': webOnly }, { pluginId: 'qa-tpfwb-pl-platform' });
 
         // A `both` page accepts everything.
         expect(isStyleAllowedOnPage('qa-web-widget', 'both')).toBe(true);
@@ -122,7 +122,7 @@ describe('style placement targeting', () => {
             canHaveChildren: false,
             placement: 'rootOnly',
         };
-        extendStyleRegistry({ 'qa-overlay': rootOnly }, { pluginId: 'qa-shp-platform' });
+        extendStyleRegistry({ 'qa-overlay': rootOnly }, { pluginId: 'qa-tpfwb-pl-platform' });
 
         expect(getStylePlacement('qa-overlay')).toBe('rootOnly');
         expect(isStylePlacementAllowed('qa-overlay', true)).toBe(true);
@@ -136,7 +136,7 @@ describe('style placement targeting', () => {
             canHaveChildren: false,
             placement: 'containerOnly',
         };
-        extendStyleRegistry({ 'qa-panel-item': childOnly }, { pluginId: 'qa-shp-platform' });
+        extendStyleRegistry({ 'qa-panel-item': childOnly }, { pluginId: 'qa-tpfwb-pl-platform' });
 
         expect(getStylePlacement('qa-panel-item')).toBe('containerOnly');
         expect(isStylePlacementAllowed('qa-panel-item', true)).toBe(false);

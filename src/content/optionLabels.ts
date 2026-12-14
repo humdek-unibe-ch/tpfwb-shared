@@ -5,25 +5,20 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Cross-platform helpers for user-owned option catalogs in CMS styles.
  *
- * The selected data row stores only stable option codes; labels are resolved
- * per language from translatable style config fields.
+ * The selected data row stores only stable option codes. A catalog item is `{ value, label? }`: the `value` is the
+ * code that names one answer for as long as it exists, the `label` is the text of the option in the visitor's
+ * language. The stored catalog holds no label (the text store does); the server fills `label` into every item when it
+ * renders a page, published or preview, along the translation chain. An item with no text carries no `label` and shows
+ * its code.
  */
 
 export interface IOptionCatalogEntry {
     value: string;
+    /** The text of the option in the visitor's language, filled by the server on render; absent when the option has none. */
+    label?: string;
     sort?: number;
     disabled?: boolean;
     meta?: Record<string, unknown>;
-    /**
-     * Compatibility-only label carried by legacy `{ value, text|label }`
-     * catalogs. New catalogs keep labels in the translatable `option_labels`
-     * field instead.
-     */
-    legacyLabel?: string;
-}
-
-export interface IOptionLabelMap {
-    [code: string]: string;
 }
 
 export interface IResolvedOption {
@@ -80,10 +75,8 @@ function toString(value: unknown): string | null {
 }
 
 /**
- * Parse option catalog from style field content.
- *
- * Supports both current legacy shape (`[{ value, text|label }]`) and the new
- * language-neutral base shape (`[{ value, sort, disabled, meta }]`).
+ * Parse an option catalog from style field content: `[{ value, label?, sort?, disabled?, meta? }]`.
+ * An item without a usable `value` is dropped.
  */
 export function parseOptionCatalog(raw: unknown): IOptionCatalogEntry[] {
     const parsed = parseJson(raw);
@@ -104,75 +97,36 @@ export function parseOptionCatalog(raw: unknown): IOptionCatalogEntry[] {
         const meta = legacyDescription && explicitMeta.description === undefined
             ? { ...explicitMeta, description: legacyDescription }
             : explicitMeta;
+        const label = toString(record.label);
         entries.push({
             value,
+            ...(label !== null ? { label } : {}),
             ...(typeof record.sort === 'number' ? { sort: record.sort } : {}),
             ...(typeof record.disabled === 'boolean' ? { disabled: record.disabled } : {}),
             ...(Object.keys(meta).length > 0 ? { meta } : {}),
-            ...(toString(record.label) ?? toString(record.text)
-                ? { legacyLabel: toString(record.label) ?? toString(record.text) ?? undefined }
-                : {}),
         });
     }
     return entries;
 }
 
-/**
- * Parse per-language labels map (`code -> label`) from a translatable style
- * field value.
- */
-export function parseOptionLabels(raw: unknown): IOptionLabelMap {
-    const parsed = parseJson(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        return {};
-    }
-    const labels: IOptionLabelMap = {};
-    for (const [key, value] of Object.entries(parsed)) {
-        if (!key || typeof value !== 'string') continue;
-        const trimmed = value.trim();
-        if (trimmed !== '') {
-            labels[key] = trimmed;
-        }
-    }
-    return labels;
-}
-
+/** The label of an option code in a catalog: its text, else the code itself. */
 export function resolveOptionLabel(
     code: string | null | undefined,
-    labels: IOptionLabelMap,
-    fallbackLabels: IOptionLabelMap = {},
-    legacyLabel?: string,
+    catalog: readonly IOptionCatalogEntry[],
 ): string {
     if (!code) return '';
-    return labels[code] ?? fallbackLabels[code] ?? legacyLabel ?? code;
+    return catalog.find((entry) => entry.value === code)?.label ?? code;
 }
 
-export function resolveOptions(
-    catalogRaw: unknown,
-    labelsRaw: unknown,
-    fallbackLabelsRaw?: unknown,
-): IResolvedOption[] {
-    const catalog = parseOptionCatalog(catalogRaw);
-    const labels = parseOptionLabels(labelsRaw);
-    const fallbackLabels = parseOptionLabels(fallbackLabelsRaw);
-
-    return catalog.map((entry) => ({
+/** The options of a catalog as the controls draw them: every item with its text, else its code. */
+export function resolveOptions(catalogRaw: unknown): IResolvedOption[] {
+    return parseOptionCatalog(catalogRaw).map((entry) => ({
         value: entry.value,
-        label: resolveOptionLabel(entry.value, labels, fallbackLabels, entry.legacyLabel),
+        label: entry.label ?? entry.value,
         ...(entry.sort !== undefined ? { sort: entry.sort } : {}),
         ...(entry.disabled !== undefined ? { disabled: entry.disabled } : {}),
         ...(entry.meta ? { meta: entry.meta } : {}),
     }));
-}
-
-export function resolveOptionCodesLabels(
-    codes: string[],
-    labels: IOptionLabelMap,
-    fallbackLabels: IOptionLabelMap = {},
-): string[] {
-    return codes
-        .map((code) => resolveOptionLabel(code, labels, fallbackLabels))
-        .filter((label) => label !== '');
 }
 
 /** Normalize a stored single value, comma-separated multi value, or array. */
@@ -187,14 +141,10 @@ export function parseOptionCodes(value: unknown): string[] {
         .filter((code) => code !== '');
 }
 
-export function resolveOptionValueLabels(
-    value: unknown,
-    labelsRaw: unknown,
-    fallbackLabelsRaw?: unknown,
-): string[] {
-    return resolveOptionCodesLabels(
-        parseOptionCodes(value),
-        parseOptionLabels(labelsRaw),
-        parseOptionLabels(fallbackLabelsRaw),
-    );
+/** The labels of the stored code or codes of an answer, in the order stored; a code no item names shows itself. */
+export function resolveOptionValueLabels(value: unknown, catalogRaw: unknown): string[] {
+    const catalog = parseOptionCatalog(catalogRaw);
+    return parseOptionCodes(value)
+        .map((code) => resolveOptionLabel(code, catalog))
+        .filter((label) => label !== '');
 }

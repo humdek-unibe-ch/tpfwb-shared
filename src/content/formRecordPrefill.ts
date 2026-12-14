@@ -12,7 +12,6 @@
  */
 
 import type { IFormListFilesCell, IFormListFileValue } from '../types/api/form-lists';
-import { isLanguageIndependent } from './languageIndependent';
 
 /** Per-language value for a translatable form field. */
 export interface IFormRecordPrefillTranslatedValue {
@@ -143,10 +142,10 @@ export function asFilesCell(value: unknown): TFormRecordPrefillFileValue | null 
  *
  * - Missing / empty / non-array `section_data` → empty create state.
  * - Rows without a numeric `record_id` are ignored.
- * - Translatable fields accumulate `{ language_id, value }[]` (the
- *   language-independent seed is kept only until a public-language row arrives).
- * - Non-translatable fields prefer the language-independent row, else the first
- *   seen value.
+ * - Translatable fields accumulate `{ language_id, value }[]` (the value of the
+ *   row without a language is kept only until a row of a language arrives).
+ * - Non-translatable fields prefer the row without a language (`id_languages`
+ *   null), else the first seen value.
  */
 export function parseFormRecordPrefill(section: IFormRecordPrefillSection): IFormRecordPrefill {
     const sectionDataArray = section?.section_data;
@@ -183,6 +182,7 @@ export function parseFormRecordPrefill(section: IFormRecordPrefillSection): IFor
             recordVersions[recordId] = version;
         }
 
+        // A row without `id_languages` holds the cells that have no language
         const languageId =
             typeof record.id_languages === 'number'
                 ? record.id_languages
@@ -190,13 +190,15 @@ export function parseFormRecordPrefill(section: IFormRecordPrefillSection): IFor
                   ? Number(record.id_languages)
                   : undefined;
 
+        const hasNoLanguage = languageId === undefined;
+
         for (const [fieldName, fieldValue] of Object.entries(record)) {
             if (FORM_RECORD_PREFILL_SKIP_FIELDS.has(fieldName)) {
                 continue;
             }
             const filesCell = asFilesCell(fieldValue);
             if (filesCell !== null) {
-                if (isLanguageIndependent(languageId) || !recordGroups[recordId][fieldName]) {
+                if (hasNoLanguage || !recordGroups[recordId][fieldName]) {
                     recordGroups[recordId][fieldName] = filesCell;
                 }
                 continue;
@@ -209,11 +211,11 @@ export function parseFormRecordPrefill(section: IFormRecordPrefillSection): IFor
             const translatable = isTranslatableChild(section.children, fieldName);
 
             if (translatable) {
-                if (isLanguageIndependent(languageId)) {
+                if (hasNoLanguage) {
                     if (!recordGroups[recordId][fieldName]) {
                         recordGroups[recordId][fieldName] = value;
                     }
-                } else if (typeof languageId === 'number') {
+                } else {
                     const current = recordGroups[recordId][fieldName];
                     if (typeof current === 'string' || Array.isArray(current) === false || !current) {
                         if (typeof current === 'object' && current !== null && 'files' in current) {
@@ -231,7 +233,7 @@ export function parseFormRecordPrefill(section: IFormRecordPrefillSection): IFor
                         }
                     }
                 }
-            } else if (isLanguageIndependent(languageId) || !recordGroups[recordId][fieldName]) {
+            } else if (hasNoLanguage || !recordGroups[recordId][fieldName]) {
                 recordGroups[recordId][fieldName] = value;
             }
         }
@@ -263,7 +265,7 @@ export function asRecordVersion(value: unknown): number | null {
 /**
  * Flatten rich prefill values to plain strings for clients that do not keep
  * per-language arrays (mobile). Prefers `languageId` when present, else the
- * first translated entry, else the Independent seed string.
+ * first translated entry; a value without a language is already a string.
  */
 export function flattenFormRecordPrefillValues(
     values: Record<string, TFormRecordPrefillFieldValue>,
@@ -289,8 +291,7 @@ export function flattenFormRecordPrefillValues(
                 continue;
             }
         }
-        const nonIndependent = value.find((entry) => !isLanguageIndependent(entry.language_id));
-        out[key] = (nonIndependent ?? value[0]).value;
+        out[key] = value[0].value;
     }
     return out;
 }

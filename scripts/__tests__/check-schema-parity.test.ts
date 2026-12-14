@@ -22,7 +22,7 @@ import {
  *   - no DRIFT / ERROR lines and a zero exit (the gate is green), and
  *   - a readable SUMMARY/RESULT footer.
  *
- * The backend schemas are read from a sibling `../sh-selfhelp_backend` checkout
+ * The backend schemas are read from a sibling `../tpfwb-backend` checkout
  * (present locally and in shared-tests.yml CI). When that sibling is absent the
  * script SKIPs cleanly and still exits 0, so the first two assertions hold in
  * every environment; the contract-specific assertions are guarded on the

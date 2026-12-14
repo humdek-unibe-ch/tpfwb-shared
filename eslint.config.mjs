@@ -4,10 +4,10 @@ SPDX-License-Identifier: MPL-2.0
 */
 
 /**
- * ESLint flat config for @selfhelp/shared.
+ * ESLint flat config for @tpfwb/shared.
  *
  * This is a published, framework-free TypeScript library consumed by the
- * SelfHelp web frontend and mobile app. The config is intentionally
+ * TPF Workbench web frontend and mobile app. The config is intentionally
  * type-aware (it needs a TS program for the promise/unsafe rules) and is
  * scoped so the strict rules apply to the package source while test
  * fixtures and Node-side tooling get sensible, narrow relaxations.

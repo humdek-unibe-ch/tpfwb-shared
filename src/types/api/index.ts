@@ -17,3 +17,5 @@ export * from './timeline';
 export * from './attention';
 export * from './managed-users';
 export * from './translations';
+export * from './texts';
+export * from './bundles';

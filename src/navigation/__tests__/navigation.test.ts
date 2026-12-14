@@ -571,5 +571,7 @@ describe('navigation bundle contract', () => {
         expect(isNavigationBundleVersionSupported(NAVIGATION_BUNDLE_VERSION)).toBe(true);
         expect(isNavigationBundleVersionSupported('1.0')).toBe(false);
         expect(isNavigationBundleVersionSupported(null)).toBe(false);
+        expect(NAVIGATION_BUNDLE_VERSION).toBe('3.0');
+        expect(isNavigationBundleVersionSupported('2.0')).toBe(false);
     });
 });

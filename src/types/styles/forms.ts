@@ -38,7 +38,8 @@ export interface IFormStyle extends IStyleWithSpacing {
     alert_success?: IContentField<string>;
     /** Translatable heading of the success alert (default "Success"). */
     alert_success_title?: IContentField<string>;
-    name?: IContentField<string>;    redirect_at_end?: IContentField<string>;
+    name?: IContentField<string>;
+    redirect_at_end?: IContentField<string>;
     btn_cancel_url?: IContentField<string>;
     btn_cancel_label?: IContentField<string>;
     alert_error?: IContentField<string>;
@@ -77,6 +78,7 @@ export interface IFormStyle extends IStyleWithSpacing {
 
 export interface IFormLogStyle extends IFormStyle {
     style_name: 'form-log';
+    data_table?: IContentField<string>;
 }
 
 export interface IFormRecordStyle extends IFormStyle {
@@ -110,6 +112,7 @@ export interface IEntryRecordFormStyle extends IFormStyle {
 export interface IInputStyle extends IBaseStyle {
     style_name: 'input';
     type_input?: IContentField<string>;
+    label?: IContentField<string>;
     placeholder?: IContentField<string>;
     is_required?: IContentField<string>;
     name?: IContentField<string>;
@@ -117,6 +120,12 @@ export interface IInputStyle extends IBaseStyle {
     min?: IContentField<string>;
     max?: IContentField<string>;
     disabled?: IContentField<string>;
+    locked_after_submit?: IContentField<string>;
+    size?: IContentField<TSharedSize>;
+    radius?: IContentField<TSharedRadius>;
+    web_left_icon?: IContentField<string>;
+    web_right_icon?: IContentField<string>;
+    web_variant?: IContentField<string>;
     translatable?: IContentField<TMantineTranslatable>;
 }
 
@@ -130,7 +139,8 @@ export interface ITextInputStyle extends IStyleWithSpacing {
     is_required?: IContentField<string>;
     disabled?: IContentField<string>;
     web_left_icon?: IContentField<string>;
-    web_right_icon?: IContentField<string>;    size?: IContentField<TSharedSize>;
+    web_right_icon?: IContentField<string>;
+    size?: IContentField<TSharedSize>;
     radius?: IContentField<TSharedRadius>;
     web_text_input_variant?: IContentField<TMantineTextInputVariant>;
     // Capability pass (2026-06-22): max length (web + mobile) + mobile keyboard knobs.
@@ -150,11 +160,11 @@ export interface ITextareaStyle extends IStyleWithSpacing {
     is_required?: IContentField<string>;
     name?: IContentField<string>;
     value?: IContentField<string>;
-    min?: IContentField<string>;
-    max?: IContentField<string>;
-    markdown_editor?: IContentField<string>;
     description?: IContentField<string>;
     disabled?: IContentField<string>;
+    locked_after_submit?: IContentField<string>;
+    rows?: IContentField<string>;
+    web_variant?: IContentField<string>;
     web_left_icon?: IContentField<string>;
     web_right_icon?: IContentField<string>;
     // RF-18: row sizing is portable (mobile maps to numberOfLines / auto-grow).
@@ -179,7 +189,6 @@ export interface IRichTextEditorStyle extends IStyleWithSpacing {
     label?: IContentField<string>;
     name?: IContentField<string>;
     value?: IContentField<string>;
-    placeholder?: IContentField<string>;
     description?: IContentField<string>;
     is_required?: IContentField<string>;
     disabled?: IContentField<string>;
@@ -187,7 +196,8 @@ export interface IRichTextEditorStyle extends IStyleWithSpacing {
     rich_text_editor_placeholder?: IContentField<string>;
     web_rich_text_editor_bubble_menu?: IContentField<string>;
     web_rich_text_editor_text_color?: IContentField<string>;
-    web_rich_text_editor_task_list?: IContentField<string>;    translatable?: IContentField<TMantineTranslatable>;
+    web_rich_text_editor_task_list?: IContentField<string>;
+    translatable?: IContentField<TMantineTranslatable>;
 }
 
 export interface ISelectStyle extends IBaseStyle {
@@ -197,9 +207,8 @@ export interface ISelectStyle extends IBaseStyle {
     name?: IContentField<string>;
     value?: IContentField<string>;
     placeholder?: IContentField<string>;
+    /** Option catalogue [{ value, label? }]: the server fills label (the text of the option in the visitor's language). */
     options?: IContentField<string>;
-    /** Translatable map: `code -> label` for active language. */
-    option_labels?: IContentField<string>;
     is_multiple?: IContentField<string>;
     max?: IContentField<string>;
     // RF-17: searchable/clearable are portable behaviour (was the stale
@@ -207,8 +216,10 @@ export interface ISelectStyle extends IBaseStyle {
     // clear affordance where the adapter supports it).
     searchable?: IContentField<string>;
     disabled?: IContentField<string>;
-    image_selector?: IContentField<string>;
     clearable?: IContentField<string>;
+    locked_after_submit?: IContentField<string>;
+    size?: IContentField<TSharedSize>;
+    radius?: IContentField<TSharedRadius>;
     // Mobile-only: how the option list opens (HeroUI Native Select.Content
     // presentation). Empty = renderer default (bottom-sheet).
     mobile_select_presentation?: IContentField<TMobileSelectPresentation>;
@@ -221,20 +232,19 @@ export interface IRadioStyle extends IStyleWithSpacing {
     name?: IContentField<string>;
     value?: IContentField<string>;
     is_required?: IContentField<string>;
-    items?: IContentField<unknown[]>;
-    is_inline?: IContentField<string>;
     orientation?: IContentField<string>;
     size?: IContentField<TSharedSize>;
     color?: IContentField<TMantineColor>;
+    /** Option catalogue [{ value, label? }]: the server fills label. */
     radio_options?: IContentField<string>;
-    /** Translatable map: `code -> label` for active language. */
-    option_labels?: IContentField<string>;
     web_radio_label_position?: IContentField<string>;
     web_radio_variant?: IContentField<string>;
     web_radio_card?: IContentField<string>;
     tooltip_label?: IContentField<string>;
     web_tooltip_position?: IContentField<string>;
-    disabled?: IContentField<string>;    web_use_input_wrapper?: IContentField<string>;
+    disabled?: IContentField<string>;
+    locked_after_submit?: IContentField<string>;
+    web_use_input_wrapper?: IContentField<string>;
 }
 
 export interface ICheckboxStyle extends IStyleWithSpacing {
@@ -251,9 +261,20 @@ export interface ICheckboxStyle extends IStyleWithSpacing {
     disabled?: IContentField<string>;
     size?: IContentField<TSharedSize>;
     radius?: IContentField<TSharedRadius>;
-    color?: IContentField<TMantineColor>;    web_use_input_wrapper?: IContentField<TMantineUseInputWrapper>;
+    color?: IContentField<TMantineColor>;
+    locked_after_submit?: IContentField<string>;
+    toggle_switch?: IContentField<string>;
+    web_checkbox_checked?: IContentField<string>;
+    web_checkbox_indeterminate?: IContentField<string>;
+    web_use_input_wrapper?: IContentField<TMantineUseInputWrapper>;
     // Mobile-only HeroUI Native checkbox variant (primary / secondary).
     mobile_checkbox_variant?: IContentField<TMobileFieldVariant>;
+}
+
+/** One mark of `slider_marks_values` / `range_slider_marks_values`. A mark without a text has no `label`. */
+export interface IStyleMark {
+    value: number;
+    label?: string;
 }
 
 export interface ISliderStyle extends IStyleWithSpacing {
@@ -268,10 +289,15 @@ export interface ISliderStyle extends IStyleWithSpacing {
     size?: IContentField<TSharedSize>;
     color?: IContentField<TMantineColor>;
     radius?: IContentField<TSharedRadius>;
-    disabled?: IContentField<string>;    slider_marks_values?: IContentField<string>;
+    disabled?: IContentField<string>;
+    is_required?: IContentField<string>;
+    locked_after_submit?: IContentField<string>;
+    /** JSON list of {@link IStyleMark} (a property); the server fills `label` in the visitor's language. */
+    slider_marks_values?: IContentField<string>;
     web_slider_show_label?: IContentField<string>;
     web_slider_labels_always_on?: IContentField<string>;
     web_slider_inverted?: IContentField<string>;
+    /** Linked by no style: the web renderer still reads it, so it always gets its default. */
     web_slider_thumb_size?: IContentField<string>;
     web_slider_required?: IContentField<string>;
     // Mobile-only: toggle the HeroUI Native Slider.Output value bubble.
@@ -287,6 +313,7 @@ export interface IRangeSliderStyle extends IStyleWithSpacing {
     web_numeric_min?: IContentField<string>;
     web_numeric_max?: IContentField<string>;
     web_numeric_step?: IContentField<string>;
+    /** JSON list of {@link IStyleMark} (a property); the server fills `label` in the visitor's language. */
     range_slider_marks_values?: IContentField<string>;
     web_range_slider_show_label?: IContentField<string>;
     web_range_slider_labels_always_on?: IContentField<string>;
@@ -327,8 +354,11 @@ export interface IDatePickerStyle extends IStyleWithSpacing {
     web_datepicker_date_format?: IContentField<string>;
     web_datepicker_time_grid_config?: IContentField<string>;
     web_datepicker_with_seconds?: IContentField<string>;
+    /** Linked by no style: the web renderer still reads it, so it always gets its default. */
     size?: IContentField<TSharedSize>;
-    radius?: IContentField<TSharedRadius>;}
+    /** Linked by no style: the web renderer still reads it, so it always gets its default. */
+    radius?: IContentField<TSharedRadius>;
+}
 
 export interface ISwitchStyle extends IStyleWithSpacing {
     style_name: 'switch';
@@ -339,12 +369,14 @@ export interface ISwitchStyle extends IStyleWithSpacing {
     size?: IContentField<TSharedSize>;
     color?: IContentField<TMantineColor>;
     radius?: IContentField<TSharedRadius>;
-    disabled?: IContentField<string>;    name?: IContentField<string>;
+    disabled?: IContentField<string>;
+    name?: IContentField<string>;
     is_required?: IContentField<string>;
     web_label_position?: IContentField<string>;
     value?: IContentField<string>;
     web_switch_on_value?: IContentField<string>;
     web_use_input_wrapper?: IContentField<string>;
+    /** Linked by no style: the web and mobile renderers still read it, so they always get the default `0`. */
     web_switch_off_value?: IContentField<string>;
     // Capability pass (2026-06-22): thumb indicator + optional thumb icon.
     web_switch_with_thumb_indicator?: IContentField<string>;
@@ -354,10 +386,10 @@ export interface ISwitchStyle extends IStyleWithSpacing {
 export interface IComboboxStyle extends IStyleWithSpacing {
     style_name: 'combobox';
     placeholder?: IContentField<string>;
+    /** Option catalogue [{ value, label? }]: the server fills label. */
     combobox_options?: IContentField<string>;
-    /** Translatable map: `code -> label` for active language. */
-    option_labels?: IContentField<string>;
-    disabled?: IContentField<string>;    label?: IContentField<string>;
+    disabled?: IContentField<string>;
+    label?: IContentField<string>;
     description?: IContentField<string>;
     name?: IContentField<string>;
     value?: IContentField<string>;
@@ -377,7 +409,6 @@ export interface IColorInputStyle extends IStyleWithSpacing {
     style_name: 'color-input';
     label?: IContentField<string>;
     web_color_format?: IContentField<string>;
-    web_color_input_swatches?: IContentField<string>;
     // Capability pass (2026-06-22): picker behaviour toggles.
     web_color_input_with_eye_dropper?: IContentField<string>;
     web_color_input_disallow_input?: IContentField<string>;
@@ -397,12 +428,9 @@ export interface IColorPickerStyle extends IStyleWithSpacing {
     web_color_format?: IContentField<string>;
     web_color_picker_swatches_per_row?: IContentField<string>;
     web_color_picker_swatches?: IContentField<string>;
-    web_color_picker_with_picker?: IContentField<string>;
     color_picker_saturation_label?: IContentField<string>;
     color_picker_hue_label?: IContentField<string>;
     color_picker_alpha_label?: IContentField<string>;
-    web_color_picker_as_button?: IContentField<string>;
-    web_color_picker_button_label?: IContentField<string>;
     size?: IContentField<TSharedSize>;
     full_width?: IContentField<string>;
     name?: IContentField<string>;
@@ -423,7 +451,8 @@ export interface IFileInputStyle extends IStyleWithSpacing {
     web_left_icon?: IContentField<string>;
     web_right_icon?: IContentField<string>;
     placeholder?: IContentField<string>;
-    disabled?: IContentField<string>;    is_required?: IContentField<string>;
+    disabled?: IContentField<string>;
+    is_required?: IContentField<string>;
     /** '1' = uploaded files are readable by anyone; default private (core 0.1.43). */
     files_public?: IContentField<string>;
     name?: IContentField<string>;
@@ -456,16 +485,17 @@ export interface INumberInputStyle extends IStyleWithSpacing {
 
 export interface ISegmentedControlStyle extends IStyleWithSpacing {
     style_name: 'segmented-control';
+    /** Option catalogue [{ value, label? }]: the server fills label. */
     segmented_control_data?: IContentField<string>;
-    /** Translatable map: `code -> label` for active language. */
-    option_labels?: IContentField<string>;
     orientation?: IContentField<string>;
     size?: IContentField<TSharedSize>;
     radius?: IContentField<TSharedRadius>;
     color?: IContentField<TMantineColor>;
+    /** Linked by no style: the web renderer still reads it, so it always gets its default. */
     fullwidth?: IContentField<string>;
     disabled?: IContentField<string>;
-    readonly?: IContentField<string>;    web_segmented_control_item_border?: IContentField<string>;
+    readonly?: IContentField<string>;
+    web_segmented_control_item_border?: IContentField<string>;
     label?: IContentField<string>;
     description?: IContentField<string>;
     value?: IContentField<string>;
@@ -557,8 +587,6 @@ export interface IEntryTableStyle extends IBaseStyle {
     csv_export?: IContentField<string>;
     delete_entry?: IContentField<string>;
     fields_map?: IContentField<string>;
-    /** Per-language header labels keyed by field_key. */
-    fields_map_labels?: IContentField<string>;
     /**
      * Optional URL of a create form. When set, the web table shows an "Add new"
      * button above it (e.g. opens the create form modal). Web-only.
@@ -593,10 +621,9 @@ export interface IEntryTableStyle extends IBaseStyle {
      */
     entries?: IEntryTableEntry[];
     /**
-     * Header map `field_key => display_name` for {@link entries} (issue #56 v2).
-     * Lets the table show the human column label while rows stay keyed by the
-     * stable `field_key`, so renaming a column relabels the header automatically.
-     * `fields_map` still overrides individual headers when set.
+     * Header map `field_key => header` for {@link entries}, filled by the server in the visitor's language: the
+     * header text of a `fields_map` column (text key `fields_map.<field_key>`); a key without a text shows itself.
+     * `fields_map` only selects the columns.
      */
     field_labels?: Record<string, string>;
 }

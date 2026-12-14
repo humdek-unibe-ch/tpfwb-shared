@@ -3,10 +3,10 @@
 #
 # Plugin SDK check (plan §21.4).
 #
-# This workflow guards the contract every SelfHelp plugin compiles
+# This workflow guards the contract every TPF Workbench plugin compiles
 # against. The shared package ships:
 #   - `STYLE_REGISTRY` + `extendStyleRegistry` (open style registry)
-#   - `@selfhelp/shared/plugin-sdk` (definePlugin, manifest/lock/registry
+#   - `@tpfwb/shared/plugin-sdk` (definePlugin, manifest/lock/registry
 #     TS schemas, semver helpers, usePluginRealtime React hook)
 #
 # A regression here ripples into every plugin repository, so every
@@ -17,7 +17,7 @@
 #      compiles deterministically.
 #   4. Schema-parity check: TypeScript mirrors in `src/plugin-sdk/*.ts`
 #      must still cover every required property of the JSON Schemas
-#      published by the sh-selfhelp_backend repository. The script lives
+#      published by the tpfwb-backend repository. The script lives
 #      at `scripts/check-schema-parity.mjs`; it SKIPS cleanly when the
 #      backend repo is not checked out next to this one, but the CI job
 #      below clones the backend explicitly so the check is binding.
@@ -47,12 +47,12 @@ jobs:
       - name: Checkout shared package
         uses: actions/checkout@v4
         with:
-          path: sh-selfhelp_shared
+          path: tpfwb-shared
 
       # Same-branch-or-main: coordinated cross-repo work happens on equally
       # named feature branches; gate against the backend branch matching this
       # build's branch name when it exists, else against main. See
-      # sh-selfhelp_backend/docs/developer/branch-merge-order.md.
+      # tpfwb-backend/docs/developer/branch-merge-order.md.
       - name: Resolve backend ref (same branch as this build, else main)
         id: backend-ref
         env:
@@ -63,52 +63,52 @@ jobs:
           REF="main"
           if [ -n "$BRANCH" ] && [ "$BRANCH" != "main" ] && \
              git ls-remote --exit-code --heads \
-               "https://x-access-token:${GH_TOKEN}@github.com/humdek-unibe-ch/sh-selfhelp_backend.git" \
+               "https://x-access-token:${GH_TOKEN}@github.com/humdek-unibe-ch/tpfwb-backend.git" \
                "refs/heads/${BRANCH}" > /dev/null 2>&1; then
             REF="$BRANCH"
           fi
           echo "ref=${REF}" >> "$GITHUB_OUTPUT"
-          echo "Resolved sh-selfhelp_backend ref: ${REF} (build branch: ${BRANCH})"
+          echo "Resolved tpfwb-backend ref: ${REF} (build branch: ${BRANCH})"
 
       - name: Checkout backend (for JSON schemas)
         uses: actions/checkout@v4
         with:
-          repository: humdek-unibe-ch/sh-selfhelp_backend
+          repository: humdek-unibe-ch/tpfwb-backend
           ref: ${{ steps.backend-ref.outputs.ref }}
-          path: sh-selfhelp_backend
+          path: tpfwb-backend
 
       - name: Set up Node 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: sh-selfhelp_shared/package-lock.json
+          cache-dependency-path: tpfwb-shared/package-lock.json
 
       - name: Install dependencies
-        working-directory: sh-selfhelp_shared
+        working-directory: tpfwb-shared
         run: npm ci
 
       - name: License headers
-        working-directory: sh-selfhelp_shared
+        working-directory: tpfwb-shared
         run: npm run headers:check
 
       # Blocking lint gate (zero warnings). The strict, type-aware flat config
       # in eslint.config.mjs is only meaningful if CI enforces it; --max-warnings=0
       # makes the run deterministic.
       - name: Lint
-        working-directory: sh-selfhelp_shared
+        working-directory: tpfwb-shared
         run: npm run lint -- --max-warnings=0
 
       - name: Type-check
-        working-directory: sh-selfhelp_shared
+        working-directory: tpfwb-shared
         run: npm run typecheck
 
       - name: Build (tsup)
-        working-directory: sh-selfhelp_shared
+        working-directory: tpfwb-shared
         run: npm run build
 
       - name: Verify usePluginRealtime is exported from plugin-sdk
-        working-directory: sh-selfhelp_shared
+        working-directory: tpfwb-shared
         run: |
           set -euo pipefail
           for f in dist/plugin-sdk/index.d.ts dist/plugin-sdk/index.js dist/plugin-sdk/index.mjs; do
@@ -120,9 +120,9 @@ jobs:
           echo "usePluginRealtime present in all three dist artifacts."
 
       - name: Schema parity check
-        working-directory: sh-selfhelp_shared
+        working-directory: tpfwb-shared
         run: npm run check:schemas
 
       - name: Unit tests
-        working-directory: sh-selfhelp_shared
+        working-directory: tpfwb-shared
         run: npm test --if-present

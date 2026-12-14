@@ -19,7 +19,9 @@ SPDX-License-Identifier: MPL-2.0
  *     feature-detects to honour an in-content redirect through the host router,
  *   - the host may expose the optional 0.4.0 `upload`, `requestPermission`,
  *     `openAppSettings` and `getPluginStorage`, and a host without them still
- *     type-checks.
+ *     type-checks,
+ *   - the host may expose the optional `text()` (plugin API 0.6.0) a plugin
+ *     feature-detects for its system texts.
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -138,7 +140,7 @@ describe('host request contract (host owns token + refresh)', () => {
         setMobileHostServices(services);
 
         const res = await getMobileHostServices()!.request<{ data: { responseId: string } }>({
-            path: '/cms-api/v1/plugins/sh2-shp-survey-js/published/key/submit',
+            path: '/cms-api/v1/plugins/tpfwb-pl-survey_js/published/key/submit',
             method: 'POST',
             body: { answers: {} },
         });
@@ -154,7 +156,7 @@ describe('host request contract (host owns token + refresh)', () => {
         setMobileHostServices(services);
 
         const res = await getMobileHostServices()!.request({
-            path: '/cms-api/v1/plugins/sh2-shp-survey-js/published/key/progress',
+            path: '/cms-api/v1/plugins/tpfwb-pl-survey_js/published/key/progress',
             method: 'PUT',
             body: {},
         });
@@ -209,8 +211,8 @@ describe('renderer 0.4.0 optional host services (C27 to C29)', () => {
         host?.openAppSettings?.();
         expect(openAppSettings).toHaveBeenCalledTimes(1);
 
-        const plugin = host?.getPluginStorage?.('sh2-shp-survey-js');
-        expect(getPluginStorage).toHaveBeenCalledWith('sh2-shp-survey-js');
+        const plugin = host?.getPluginStorage?.('tpfwb-pl-survey_js');
+        expect(getPluginStorage).toHaveBeenCalledWith('tpfwb-pl-survey_js');
         await plugin?.setItem('draft', '{"a":1}');
         expect(await plugin?.getItem('draft')).toBe('{"a":1}');
         await plugin?.clear();
@@ -356,5 +358,34 @@ describe('app UI adapters for plugins (C35)', () => {
     it('omits ui on an older host so a plugin must feature-detect it', () => {
         setMobileHostServices(base);
         expect(getMobileHostServices()?.ui).toBeUndefined();
+    });
+});
+
+describe('system texts for mobile plugins (plugin API 0.6.0)', () => {
+    const base: IMobileHostServices = {
+        apiBaseUrl: () => 'https://cms.example.com',
+        getAccessToken: () => null,
+        request: () => Promise.resolve({ ok: true, status: 200, data: null }),
+    };
+
+    it('answers a plugin text by its full key and fills the placeholders', () => {
+        const texts: Record<string, string> = {
+            'tpfwb-pl-survey_js.mobile.not_displayed': 'Die Umfrage kann nicht angezeigt werden.',
+            'tpfwb-pl-survey_js.mobile.upload_failed': 'Hochladen von {{name}} fehlgeschlagen.',
+        };
+        const text = vi.fn((key: string, params?: Readonly<Record<string, string | number>>) => {
+            const value = texts[key] ?? key;
+            return value.replace(/\{\{(\w+)\}\}/g, (_m, name: string) => String(params?.[name] ?? `{{${name}}}`));
+        });
+        setMobileHostServices({ ...base, text });
+        const host = getMobileHostServices();
+        expect(host?.text?.('tpfwb-pl-survey_js.mobile.not_displayed')).toBe('Die Umfrage kann nicht angezeigt werden.');
+        expect(host?.text?.('tpfwb-pl-survey_js.mobile.upload_failed', { name: 'a.png' })).toBe('Hochladen von a.png fehlgeschlagen.');
+        expect(host?.text?.('tpfwb-pl-survey_js.mobile.unknown')).toBe('tpfwb-pl-survey_js.mobile.unknown');
+    });
+
+    it('omits text on an older host so a plugin keeps its fallback', () => {
+        setMobileHostServices(base);
+        expect(getMobileHostServices()?.text?.('tpfwb-pl-survey_js.mobile.not_displayed') ?? 'fallback').toBe('fallback');
     });
 });

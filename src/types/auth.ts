@@ -13,7 +13,12 @@ export interface ILanguagePreference {
     csvSeparator?: string;
 }
 
-export type ILanguage = ILanguagePreference;
+export interface ILanguage extends ILanguagePreference {
+    /** The CMS default language; sent on every row of `/languages` and `/admin/languages`. */
+    isDefault?: boolean;
+    /** Set on rows of `/admin/languages` while the language is marked deleted (D267); ISO 8601; absent on `/languages`. */
+    deleted_at?: string | null;
+}
 
 export interface IUserData {
     id: number;
