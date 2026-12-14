@@ -43,11 +43,14 @@
       "types": "./dist/testing/index.d.ts",
       "import": "./dist/testing/index.mjs",
       "require": "./dist/testing/index.js"
-    }
+    },
+    "./brand/icon.svg": "./brand/icon.svg",
+    "./brand/icon-negative.svg": "./brand/icon-negative.svg"
   },
   "files": [
     "dist",
     "src",
+    "brand",
     "README.md",
     "CHANGELOG.md"
   ],
