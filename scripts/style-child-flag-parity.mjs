@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 
 /**
- * Child-flag parity between `@selfhelp/shared` BASE_STYLE_REGISTRY and the
+ * Child-flag parity between `@tpfwb/shared` BASE_STYLE_REGISTRY and the
  * backend seed (`db/seed/styles.sql` + `rel_styles_allowed_relationships.sql`).
  *
  * For every core registry style with `canHaveChildren: false` that also appears

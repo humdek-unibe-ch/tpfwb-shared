@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 
 /**
- * Schema-parity check for the @selfhelp/shared plugin SDK.
+ * Schema-parity check for the @tpfwb/shared plugin SDK.
  *
  * Confirms that the TypeScript types shipped under `src/plugin-sdk/*.ts`
  * and `src/types/**` still describe every required property of the
@@ -39,7 +39,7 @@ SPDX-License-Identifier: MPL-2.0
  *     in `IUserData` today — a real structural drift this guard is blind to);
  *   - enum membership or union narrowing.
  * That deeper, structural drift is caught by the cross-repo
- * `ecosystem-compat.yml` gate, which BUILDS `@selfhelp/shared` and then
+ * `ecosystem-compat.yml` gate, which BUILDS `@tpfwb/shared` and then
  * type-checks + tests the frontend and mobile against the unreleased build —
  * i.e. the TS compiler validates the real shapes where they are actually
  * consumed. Treat this script as the fast first-line *name* guard and
@@ -52,7 +52,7 @@ SPDX-License-Identifier: MPL-2.0
  *   node scripts/check-schema-parity.mjs
  *
  * Invoked on PRs by `.github/workflows/shared-tests.yml` (the shared gate)
- * and cross-repo by `sh-selfhelp_backend/.github/workflows/ecosystem-compat.yml`.
+ * and cross-repo by `tpfwb-backend/.github/workflows/ecosystem-compat.yml`.
  * The script tolerates the schemas being absent locally (when working
  * without a backend checkout next to the shared repo) by exiting 0 with a
  * `SKIP` line - intentionally lenient to keep local developers unblocked.
@@ -69,7 +69,7 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SHARED_ROOT = path.resolve(__dirname, '..');
-const BACKEND_ROOT = path.resolve(SHARED_ROOT, '..', 'sh-selfhelp_backend');
+const BACKEND_ROOT = path.resolve(SHARED_ROOT, '..', 'tpfwb-backend');
 const BACKEND_PLUGIN_SCHEMA_DIR = path.join(BACKEND_ROOT, 'docs', 'plugins');
 const BACKEND_API_SCHEMA_DIR = path.join(BACKEND_ROOT, 'config', 'schemas', 'api', 'v1');
 const BACKEND_STYLES_SEED = path.join(BACKEND_ROOT, 'db', 'seed', 'styles.sql');
@@ -137,7 +137,7 @@ const RESPONSE_SCHEMA_MAPPING = [
         requiredPath: ['properties', 'data', 'properties', 'page', 'required'],
     },
     {
-        // Mobile version floors + sh-mobile-config texts (F424 / fix-1).
+        // Mobile version floors + tpfwb-mobile-config texts (F424 / fix-1).
         // IClientVersionInfo mirrors data; nested IClientUpdateTexts holds the nine labels.
         schemaFile: 'responses/frontend/client_version.json',
         sourceFile: 'src/api/clientVersion.ts',

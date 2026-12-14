@@ -17,7 +17,7 @@ import { SYSTEM_TEXT_DEFAULTS } from '../../src/texts/systemTexts.generated';
  * from the generated file itself, which holds the same web and mobile defaults.
  */
 const SCRIPT = path.resolve(process.cwd(), 'scripts/generate-system-texts.mjs');
-const BACKEND_CATALOGUE = path.resolve(process.cwd(), '../sh-selfhelp_backend/docs/reference/system-texts.json');
+const BACKEND_CATALOGUE = path.resolve(process.cwd(), '../tpfwb-backend/docs/reference/system-texts.json');
 
 interface ICatalogueText {
     key: string;
@@ -42,7 +42,7 @@ function catalogue(): { version: number; texts: ICatalogueText[] } {
 const folders: string[] = [];
 
 function backendWith(texts: ICatalogueText[] | null): string {
-    const folder = mkdtempSync(path.join(os.tmpdir(), 'sh-system-texts-'));
+    const folder = mkdtempSync(path.join(os.tmpdir(), 'tpfwb-system-texts-'));
     folders.push(folder);
     if (texts !== null) {
         mkdirSync(path.join(folder, 'docs', 'reference'), { recursive: true });
@@ -58,7 +58,7 @@ function runCheck(backendDir: string): { status: number; output: string } {
     try {
         const output = execFileSync('node', [SCRIPT, '--check'], {
             encoding: 'utf8',
-            env: { ...process.env, SELFHELP_BACKEND_DIR: backendDir },
+            env: { ...process.env, TPFWB_BACKEND_DIR: backendDir },
             stdio: 'pipe',
         });
         return { status: 0, output };
