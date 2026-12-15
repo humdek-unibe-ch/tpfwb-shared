@@ -66,8 +66,10 @@ export interface IFormListFilesCell {
 /** A cell as the server sends it: text, a number, nothing, or a file/image cell. */
 export type TFormListCellValue = string | number | null | IFormListFilesCell;
 
-/** Author text in the visitor's language. `add` and `confirm_delete` exist on `entry-form-list` only. */
-export type TFormListLabels = Partial<Record<'add' | 'empty' | 'search' | 'confirm_delete', string>>;
+/** Author text in the visitor's language. `add` and `confirm_delete` exist on `entry-form-list` only; `not_found` and `export` on styles that offer them. */
+export type TFormListLabels = Partial<
+    Record<'add' | 'empty' | 'search' | 'confirm_delete' | 'not_found' | 'export', string>
+>;
 
 export interface IFormListInfo {
     section_id: number;
@@ -76,6 +78,11 @@ export interface IFormListInfo {
     key: string;
     style: TFormListStyleName;
     layout: TFormListLayout;
+    /**
+     * `list` shows many records; `record` shows one entry from the page address
+     * (`data-view` only; other styles always send `list`).
+     */
+    view_mode: 'list' | 'record';
     form_presentation: TFormListPresentation;
     /**
      * The section that creates and edits records.
@@ -155,6 +162,10 @@ export interface IFormListCapabilities {
     history: boolean;
     /** Labels and confirmations; a row's `quick_actions` say which of them apply to it. */
     quick_actions: IFormListQuickActionInfo[];
+    /** True when the style offers CSV export and the visitor may use it. */
+    export: boolean;
+    /** True when the style offers a language preview control. */
+    language_preview: boolean;
 }
 
 /** What the visitor may do with one record. These are rendering hints; the server re-checks on every write. */

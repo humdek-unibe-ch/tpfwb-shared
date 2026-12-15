@@ -97,7 +97,7 @@ export interface IPageContent {
     is_headless: boolean;
     /**
      * CMS-in-CMS surface: `public` website pages vs `cms` admin-only snippets
-     * (entry-table / form). `cms` pages must not render on the public slug route;
+     * (list / form). `cms` pages must not render on the public slug route;
      * Host Admin hosts them under `/admin/cms-apps/.../content`.
      */
     page_surface?: 'public' | 'cms';

@@ -63,6 +63,10 @@ describe('ENDPOINTS.LISTS', () => {
         expect(ENDPOINTS.LISTS.RESTORE(311, 41)).toBe(`${API_VERSION_PREFIX}/lists/311/records/41/restore`);
     });
 
+    it('builds the export address', () => {
+        expect(ENDPOINTS.LISTS.EXPORT(311)).toMatch(/\/lists\/311\/export$/);
+    });
+
     it('encodes the action id and the field key, the only free-text segments', () => {
         expect(ENDPOINTS.LISTS.QUICK_ACTION(311, 41, 'mark_done')).toBe(`${API_VERSION_PREFIX}/lists/311/records/41/actions/mark_done`);
         expect(ENDPOINTS.LISTS.QUICK_ACTION(311, 41, 'a/b?c')).toBe(`${API_VERSION_PREFIX}/lists/311/records/41/actions/a%2Fb%3Fc`);

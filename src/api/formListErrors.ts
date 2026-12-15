@@ -4,7 +4,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 
 /**
- * Structured refusals of the entry-list workflow, read the same way by the web
+ * Structured refusals of the list workflow, read the same way by the web
  * and mobile clients. Every refusal travels in the normal error envelope
  * (`error.response.status`, `error.response.data.data`) with a stable
  * `data.reason`; clients branch on the reason, never on the message text.

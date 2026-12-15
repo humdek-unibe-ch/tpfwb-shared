@@ -86,6 +86,8 @@ export const ENDPOINTS = {
      */
     LISTS: {
         STATE: (sectionId: number): string => `${API_VERSION_PREFIX}/lists/${sectionId}/state`,
+        /** CSV of the rows this visitor may see (`GET /lists/{section_id}/export`). */
+        EXPORT: (sectionId: number): string => `${API_VERSION_PREFIX}/lists/${sectionId}/export`,
         QUICK_ACTION: (sectionId: number, recordId: number, actionId: string): string =>
             `${API_VERSION_PREFIX}/lists/${sectionId}/records/${recordId}/actions/${encodeURIComponent(actionId)}`,
         HISTORY: (sectionId: number, recordId: number): string =>
@@ -98,7 +100,7 @@ export const ENDPOINTS = {
             `${API_VERSION_PREFIX}/lists/${sectionId}/records/${recordId}/restore`,
         VERSION_FILE: (sectionId: number, recordId: number, version: number, fieldKey: string): string =>
             `${API_VERSION_PREFIX}/lists/${sectionId}/records/${recordId}/versions/${version}/files/${encodeURIComponent(fieldKey)}`,
-        /** Current file of a record shown by a list / data-view / entry-record (F165). */
+        /** Current file of a record shown by a list / data-view (F165). */
         CURRENT_FILE: (sectionId: number, recordId: number, fieldKey: string): string =>
             `${API_VERSION_PREFIX}/lists/${sectionId}/records/${recordId}/files/${encodeURIComponent(fieldKey)}`,
     },
