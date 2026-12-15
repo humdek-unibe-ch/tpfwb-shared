@@ -76,7 +76,7 @@ jobs:
           ref: ${{ steps.backend-ref.outputs.ref }}
           path: tpfwb-backend
 
-      - name: Set up Node 22
+      - name: Set up Node 26
         uses: actions/setup-node@v4
         with:
           node-version: '26'
