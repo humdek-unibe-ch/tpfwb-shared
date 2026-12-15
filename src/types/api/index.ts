@@ -19,3 +19,5 @@ export * from './managed-users';
 export * from './translations';
 export * from './texts';
 export * from './bundles';
+export * from './page-versions';
+export * from './public-plugins';
