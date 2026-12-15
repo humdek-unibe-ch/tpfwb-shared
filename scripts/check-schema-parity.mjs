@@ -66,6 +66,7 @@ import {
     checkChildFlagParity,
     parseBaseStyleRegistry,
 } from './style-child-flag-parity.mjs';
+import { checkSyncTagParity } from './sync-tag-parity.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SHARED_ROOT = path.resolve(__dirname, '..');
@@ -77,6 +78,8 @@ const BACKEND_STYLE_RELATIONSHIPS_SEED = path.join(
     BACKEND_ROOT, 'db', 'seed', 'rel_styles_allowed_relationships.sql',
 );
 const SHARED_STYLE_REGISTRY = path.join(SHARED_ROOT, 'src', 'registry', 'styles.registry.ts');
+const BACKEND_SYNC_TAG = path.join(BACKEND_ROOT, 'src', 'Service', 'Sync', 'SyncTag.php');
+const SHARED_SYNC_TYPES = path.join(SHARED_ROOT, 'src', 'sync', 'types.ts');
 
 /**
  * Plugin SDK schemas: the TS mirror must contain every top-level required
@@ -118,6 +121,18 @@ const RESPONSE_SCHEMA_MAPPING = [
         sourceFile: 'src/types/auth.ts',
         label: 'auth user-data (permissions / roles / groups / acl_version)',
         requiredPath: ['properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/page_versions_comparison.json',
+        sourceFile: 'src/types/api/page-versions.ts',
+        label: 'page version comparison',
+        requiredPath: ['properties', 'data', 'properties', 'version1', 'required'],
+    },
+    {
+        schemaFile: 'responses/frontend/plugin_manifest.json',
+        sourceFile: 'src/types/api/public-plugins.ts',
+        label: 'public plugin manifest entry',
+        requiredPath: ['properties', 'data', 'properties', 'plugins', 'items', 'required'],
     },
     {
         // Mercure subscriber bootstrap (live sync, C4). IAuthEventsBootstrap
@@ -790,10 +805,38 @@ async function checkStyleChildFlags() {
     }
 }
 
+/**
+ * Sync tag pattern parity (F502): SYNC_TAG_PATTERN must match SyncTag::PATTERN.
+ */
+async function checkSyncTags() {
+    if (!existsSync(BACKEND_SYNC_TAG)) {
+        log(`SKIP: backend SyncTag.php not found at ${BACKEND_SYNC_TAG} (sibling backend checkout required).`);
+        return;
+    }
+    if (!existsSync(SHARED_SYNC_TYPES)) {
+        log(`ERROR: sync types missing: ${SHARED_SYNC_TYPES}`);
+        drift = true;
+        return;
+    }
+    const problems = checkSyncTagParity(
+        await readFile(BACKEND_SYNC_TAG, 'utf8'),
+        await readFile(SHARED_SYNC_TYPES, 'utf8'),
+    );
+    if (problems.length === 0) {
+        log('OK:    sync tag pattern matches SyncTag::PATTERN.');
+        return;
+    }
+    drift = true;
+    for (const problem of problems) {
+        log(`DRIFT: ${problem}`);
+    }
+}
+
 await checkPluginSchemas();
 await checkResponseSchemas();
 await checkRequestSchemas();
 await checkStyleChildFlags();
+await checkSyncTags();
 
 const count = (prefix) => lines.filter((l) => l.startsWith(prefix)).length;
 const total = PLUGIN_SCHEMA_MAPPING.length + RESPONSE_SCHEMA_MAPPING.length + REQUEST_SCHEMA_MAPPING.length;
