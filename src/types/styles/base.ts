@@ -32,10 +32,8 @@ export interface IContentField<T> {
  *   directly at the top level — those are typed in the per-style interfaces).
  * - `css` is the web-only CSS class string. Mobile renderer reads ONLY
  *   `css_mobile` per the project decision.
- * - `condition` is a JSON-Logic expression evaluated client-side for
- *   visibility (mirrors backend `ConditionService`).
- * - `data_config` is an optional JSON config string used by data-bound
- *   styles (entry-list, form-record, …).
+ * - `condition` / `data_config` / `condition_debug`: only sent for a section with
+ *   `debug` on; the server evaluates conditions.
  */
 export interface IBaseStyle {
     id: number;
@@ -48,11 +46,14 @@ export interface IBaseStyle {
     section_name: string;
     section_data?: unknown[];
     fields: Record<string, IContentField<unknown>>;
-    condition: string | null;
+    /** only sent for a section with `debug` on; the server evaluates conditions */
+    condition?: string | null;
     css: string | null;
     css_mobile: string | null;
     debug: number | null;
-    data_config: string | number | null;
+    /** only sent for a section with `debug` on; the server evaluates conditions */
+    data_config?: unknown;
+    /** only sent for a section with `debug` on; the server evaluates conditions */
     condition_debug?: {
         condition?: string;
         result: boolean;

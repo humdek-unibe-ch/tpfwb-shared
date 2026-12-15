@@ -13,7 +13,7 @@ import { defineConfig } from 'vitest/config';
  * plan §18/§23: coverage gate flips from warning -> blocking).
  *
  * The gate is scoped to the deterministic, framework-free runtime helpers
- * that the frontend AND mobile both consume (interpolation, condition,
+ * that the frontend AND mobile both consume (interpolation,
  * asset-URL, CMS-class classifier, page transform). These are the contract
  * surfaces where a coverage drop is a real risk; type-only and data/registry
  * modules are intentionally out of scope because measuring "line coverage"
@@ -38,7 +38,6 @@ export default defineConfig({
             reporter: ['text', 'json-summary'],
             include: [
                 'src/interpolation/**/*.ts',
-                'src/condition/**/*.ts',
                 'src/assets/**/*.ts',
                 'src/cms-classes/classify.ts',
                 'src/utils/transformPageData.ts',
@@ -46,6 +45,7 @@ export default defineConfig({
                 'src/api/formListErrors.ts',
                 'src/content/formListState.ts',
                 'src/content/optionLabels.ts',
+                'src/content/loopTable.ts',
                 'src/texts/**/*.ts',
                 'src/sync/**/*.ts',
             ],

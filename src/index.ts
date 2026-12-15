@@ -19,7 +19,6 @@ export * from './registry';
 export * from './api';
 export * from './theme';
 export * from './interpolation';
-export * from './condition';
 export * from './cms-classes';
 export * from './assets';
 export * from './content';

@@ -6,7 +6,7 @@
 # The test-tier gate for @tpfwb/shared (complements plugin-sdk-check.yml,
 # which is the SDK build/contract gate). On every PR to main it runs:
 #   1. Type-check (tsc --noEmit).
-#   2. Vitest unit tests for the runtime helpers (interpolation, condition,
+#   2. Vitest unit tests for the runtime helpers (interpolation,
 #      asset URL, css_mobile classifier, page transform) + the testing kit,
 #      with a BLOCKING coverage gate (>= 60% on the runtime-helper bundle,
 #      canonical Testing Rule 20 / plan §23: warning -> blocking).
