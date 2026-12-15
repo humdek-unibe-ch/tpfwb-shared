@@ -1,0 +1,67 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+ * SPDX-License-Identifier: MPL-2.0
+ */
+
+import { describe, expectTypeOf, it } from 'vitest';
+import type {
+    IUserData,
+    IUserGroup,
+    IUserLanguage,
+    IUserRole,
+    IUserTimezone,
+} from '../auth';
+import type { ILoginSuccessData, ILoginUser } from '../api/auth';
+
+describe('auth types', () => {
+    it('matches the user-data schema', () => {
+        const role = {
+            id: 1,
+            name: 'admin',
+            description: null,
+            is_superuser: true as const,
+        } satisfies IUserRole;
+        const group: IUserGroup = { id: 2, name: 'subject', description: null };
+        const timezone: IUserTimezone = {
+            id: 3,
+            code: 'Europe/Zurich',
+            name: 'Zurich',
+            description: null,
+        };
+        const language: IUserLanguage = {
+            id: 1,
+            locale: 'en-GB',
+            name: 'English',
+        };
+        const user: IUserData = {
+            id: 10,
+            email: 'qa@example.com',
+            name: 'QA',
+            user_name: 'qa',
+            blocked: false,
+            acl_version: '1',
+            acl_stamp: '0123456789abcdef',
+            receives_notifications: true,
+            receives_emails: true,
+            language,
+            timezone,
+            roles: [role],
+            permissions: ['admin.access'],
+            groups: [group],
+        };
+
+        expectTypeOf(user.roles[0].is_superuser).toEqualTypeOf<boolean>();
+        expectTypeOf(role.is_superuser).toEqualTypeOf<true>();
+        expectTypeOf(user.timezone).toEqualTypeOf<IUserTimezone | null>();
+
+        const loginUser: ILoginUser = {
+            id: 10,
+            email: 'qa@example.com',
+            name: 'QA',
+            language_id: 1,
+            language_locale: 'en-GB',
+        };
+        expectTypeOf<ILoginSuccessData['user']>().toEqualTypeOf<ILoginUser>();
+        expectTypeOf(loginUser).toEqualTypeOf<ILoginUser>();
+    });
+});

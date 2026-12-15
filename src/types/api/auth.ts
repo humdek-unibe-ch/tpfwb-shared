@@ -3,7 +3,6 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import type { IBaseApiResponse } from './envelope';
-import type { IUserData } from '../auth';
 
 export interface ILoginRequest {
     email: string;
@@ -32,10 +31,19 @@ export interface IResetPasswordRequest {
     password: string;
 }
 
+/** The five fields `login.json` sends with the tokens. */
+export interface ILoginUser {
+    id: number;
+    email: string;
+    name: string;
+    language_id: number | null;
+    language_locale: string | null;
+}
+
 export interface ILoginSuccessData {
     access_token: string;
     refresh_token: string;
-    user: IUserData;
+    user: ILoginUser;
 }
 
 export interface ITwoFactorRequiredData {
