@@ -3,7 +3,7 @@
 Audience: Maintainers of the shared package.
 Status: active.
 Applies to: `@tpfwb/shared`.
-Last verified: 2026-12-12 (rebrand); 2026-12-10 (the system text catalogue copy in `check:schemas`, `generate:texts`); 2026-12-07.
+Last verified: 2026-12-15 (permission check in `check:schemas`, loop table in the coverage scope, condition evaluator removed); 2026-12-12 (rebrand); 2026-12-10 (the system text catalogue copy in `check:schemas`, `generate:texts`); 2026-12-07.
 Source of truth: `package.json` scripts, `vitest.config.ts`, `scripts/check-schema-parity.mjs`, and `scripts/generate-system-texts.mjs`.
 
 ## Commands
@@ -13,8 +13,9 @@ Source of truth: `package.json` scripts, `vitest.config.ts`, `scripts/check-sche
 | `npm test` | Run the Vitest suite (`vitest run --passWithNoTests`). |
 | `npm run test:changed` | Run only tests affected by changed files. |
 | `npm run test:coverage` | Run the suite with the blocking coverage gate. |
-| `npm run check:schemas` | Run `scripts/check-schema-parity.mjs` (TS-mirror + style child-flag parity), then `scripts/generate-system-texts.mjs --check` (the system text catalogue copy). |
+| `npm run check:schemas` | Run `scripts/check-schema-parity.mjs` (TS-mirror, style child-flag and sync tag parity), then `scripts/generate-system-texts.mjs --check` (the system text catalogue copy) and `scripts/generate-permissions.mjs --check` (the permission names). |
 | `npm run generate:texts` | Rewrite `src/texts/systemTexts.generated.ts` from the backend catalogue. |
+| `npm run generate:permissions` | Rewrite `src/types/permissions.generated.ts` from the backend permission catalogue. |
 | `npm run test:release` | Full gate: `headers:check`, `typecheck`, `check:schemas`, `test:coverage`, `build`. |
 
 ## Coverage gate (blocking)
@@ -25,13 +26,13 @@ Source of truth: `package.json` scripts, `vitest.config.ts`, `scripts/check-sche
 - Thresholds: `>= 60%` lines, functions, statements, and branches.
 - Scope (`include`): the deterministic, framework-free runtime helpers both clients consume:
   - `src/interpolation/**/*.ts`
-  - `src/condition/**/*.ts`
   - `src/assets/**/*.ts`
   - `src/cms-classes/classify.ts`
   - `src/utils/transformPageData.ts`
   - `src/api/rateLimit.ts`
   - `src/api/formListErrors.ts` (recognizes the 409 `stale_version`, the 422 `restore_blocked`, the 422 `invalid_form_data` and any list or write refusal by `data.reason`)
   - `src/content/optionLabels.ts` (the option catalogue `[{ value, label? }]` helpers)
+  - `src/content/loopTable.ts` (the loop table parser and writer)
   - `src/texts/**/*.ts` (the text key encoder and `resolveSystemText`; `src/texts/__tests__/textKey.test.ts` runs the cases of the backend file `tests/fixtures/text-store/key-encoding.json` from the sibling backend checkout, the file `TextKeyTest` reads, so the two encoders cannot drift; without that checkout the cases of the file are skipped and the inline cases still run)
   - `src/sync/**/*.ts` (the change message parser and the tag pattern)
   - `src/content/formListState.ts` (the URL grammar of entry lists and data views; its tests reuse the vectors of the backend `FormListUrlStateParserTest`, so a drift between the server parser and the client helper fails here)

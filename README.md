@@ -10,7 +10,7 @@ The shared TypeScript foundation for the TPF Workbench ecosystem. It is the sing
 - CMS page and style types
 - API request/response contracts
 - shared theme tokens and a Tailwind preset
-- condition and interpolation helpers that mirror backend behavior
+- interpolation helpers that mirror backend behavior
 - user-owned option catalog parsing and translated-label resolution
 - CMS class allow-listing and asset URL utilities
 

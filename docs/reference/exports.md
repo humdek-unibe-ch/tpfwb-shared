@@ -2,8 +2,8 @@
 
 Audience: Developers consuming the shared package.
 Status: active.
-Applies to: `@tpfwb/shared` 0.1.1.
-Last verified: 2026-12-14 (brand icon files and exports, D297); 2026-12-12 (rebrand to TPF Workbench / `@tpfwb/shared` 0.1.0, plugin API 0.1.0, `BRAND`); 2026-12-10 (text store: system text catalogue and `resolveSystemText`, text and bundle API types, `meta.message_key`, sync tag `texts`, all Translations kinds, `IMobileHostServices.text`); 2026-12-09 (text store slice: option catalogue items carry `label`, the key encoder in `src/texts/`, `IPageField.translatable`, the language-independent sentinel removed, the Translations kind `section`); 2026-12-04 (SH1 leftover cleanup; manifest `security.requestHeaders`); 2026-12-03 (mobile version check nested `texts`, translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
+Applies to: `@tpfwb/shared` 0.1.2.
+Last verified: 2026-12-15 (generated permissions, true auth types, sync tag `attention`, list/loop contract, old record styles removed); 2026-12-14 (brand icon files and exports, D297); 2026-12-12 (rebrand to TPF Workbench / `@tpfwb/shared` 0.1.0, plugin API 0.1.0, `BRAND`); 2026-12-10 (text store: system text catalogue and `resolveSystemText`, text and bundle API types, `meta.message_key`, sync tag `texts`, all Translations kinds, `IMobileHostServices.text`); 2026-12-09 (text store slice: option catalogue items carry `label`, the key encoder in `src/texts/`, `IPageField.translatable`, the language-independent sentinel removed, the Translations kind `section`); 2026-12-04 (SH1 leftover cleanup; manifest `security.requestHeaders`); 2026-12-03 (mobile version check nested `texts`, translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
 Source of truth: `package.json` `exports`, `src/index.ts`, and the modules under `src/`.
 
 `@tpfwb/shared` is the single source of truth shared by `tpfwb-frontend` and `tpfwb-mobile` for CMS/page/style types, API contracts, theme tokens, and small runtime helpers that mirror backend behavior.
@@ -21,7 +21,7 @@ The package exposes one root export plus typed subpath exports (from `package.js
 | `@tpfwb/shared/plugin-sdk` | Plugin runtime-shim specifier contract. |
 | `@tpfwb/shared/testing` | Shared test helpers. |
 
-The root export (`src/index.ts`) re-exports: `types`, `registry`, `api`, `theme`, `interpolation`, `condition`, `cms-classes`, `assets`, `content`, `navigation`, `sync`, `texts`, `utils`, and `brand` (`BRAND`: product name `TPF Workbench` and id `tpfwb`).
+The root export (`src/index.ts`) re-exports: `types`, `registry`, `api`, `theme`, `interpolation`, `cms-classes`, `assets`, `content`, `navigation`, `sync`, `texts`, `utils`, and `brand` (`BRAND`: product name `TPF Workbench` and id `tpfwb`). There is no client condition evaluator: the server evaluates conditions.
 
 ## Brand files
 
@@ -40,16 +40,16 @@ Resolve with `require.resolve('@tpfwb/shared/brand/icon.svg')` (and the same for
 | --- | --- |
 | `src/types/styles/` | Per-style interfaces (layout, typography, interactive, form, auth, media). |
 | `src/types/pages.ts` | CMS page structures such as `IPageContent`, `IPageItem`, and section field models. |
-| `src/types/auth.ts` | User/auth payloads such as `IUserDataResponse`, `IJwtPayload`, and permission constants. |
-| `src/types/api/` | Request/response DTOs and envelope types for auth, pages, forms, lists (`form-lists.ts`), and language endpoints; the text store answers (`texts.ts`) and the 3.0 bundles (`bundles.ts`) (see "Text store"). |
-| `src/content/` | Content helpers both clients share: inline formatting, the option catalogue helpers (`optionLabels.ts`: an item is `{ value, label? }`, the server fills `label`; the label of an option is only that key), form-record prefill (a row without `id_languages` holds the cells that have no language), and the URL state of entry lists (`formListState.ts`). |
+| `src/types/auth.ts` | User/auth payloads (`IUserData`, `IUserRole`, `IUserGroup`, `IUserTimezone`, `IUserLanguage`, `IJwtPayload`) and re-export of generated permission constants. |
+| `src/types/permissions.generated.ts` | Generated `PERMISSIONS` / `TPermission` from the backend permission catalogue. Refresh with `npm run generate:permissions`; `check:schemas` fails when stale. |
+| `src/types/api/` | Request/response DTOs and envelope types for auth (`ILoginUser`, `ILoginSuccessData`), pages, forms, lists (`form-lists.ts`), language endpoints; page version comparison (`page-versions.ts`); public plugin manifest (`public-plugins.ts`); the text store answers (`texts.ts`) and the 3.0 bundles (`bundles.ts`) (see "Text store"). |
+| `src/content/` | Content helpers both clients share: inline formatting, the option catalogue helpers (`optionLabels.ts`), form-record prefill, list URL state (`formListState.ts`), and the loop table helpers (`loopTable.ts`: `parseLoopTable`, `serializeLoopTable`, `loopTextKey`). |
 | `src/texts/` | The text key encoder of the text store (`encodeTextKeySegment`, `decodeTextKeySegment`, `textItemKey`, `parseTextItemKey`, `textKeyFits`, `MAX_TEXT_KEY_BYTES`): the same keys as the backend `TextKey`, proven against one shared fixture file. The system text catalogue copy (`SYSTEM_TEXT_DEFAULTS`, `TSystemTextKey`, `TWebSystemTextKey`, `TMobileSystemTextKey`, generated) and `resolveSystemText`. |
 | `src/types/mantine/` | Shared semantic size, radius, spacing, and color type definitions. |
 | `src/registry/` | Typed style registry (`styles.registry.ts`) mapping `style_name` to schema metadata. |
-| `src/api/` | Frontend-facing `/cms-api/v1/*` endpoint catalog; mobile version check (`clientVersion.ts`: `IClientVersionInfo`, `IClientUpdateTexts`, `getClientUpdateRequired`, `HEADER_CLIENT_VERSION` / `HEADER_CLIENT_UPDATE`); and the readers of the structured form and list refusals (`formListErrors.ts`: stale version, blocked restore, invalid form data, any refusal by `data.reason`). |
+| `src/api/` | Frontend-facing `/cms-api/v1/*` endpoint catalog (including `ENDPOINTS.LISTS.EXPORT`); mobile version check (`clientVersion.ts`); and the readers of the structured form and list refusals (`formListErrors.ts`). |
 | `src/theme/` | Theme token tables and the Tailwind preset used by both apps. |
 | `src/interpolation/` | `replaceCalcedValues()` placeholder replacement for CMS text. |
-| `src/condition/` | JSON-Logic condition evaluator mirroring backend condition handling. |
 | `src/cms-classes/` | Tailwind class allow-list, remap table, and classifier. |
 | `src/assets/` | `resolveAssetUrl()` for absolute and relative asset paths. |
 | `src/sync/` | Live-sync contract: change message, tags, page `sync` block, `pageFromPayload` / `IPagePayload`, page lock status, helpers (see "Live sync"). |
@@ -82,9 +82,11 @@ import tailwindPreset from '@tpfwb/shared/tailwind';
 ```
 
 `FORM_SECTION_STYLE_NAMES` is the closed list of styles that act as a form
-(`form-record`, `form-log`, `entry-record-form`, `entry-form-list`). The CMS
-add-section dialog hides them when the parent is an `entry-form-list` (the list
-is already the form). The same constant is available from the package root.
+(`form-record`, `form-log`, `entry-form-list`). The CMS add-section dialog hides
+them when the parent is an `entry-form-list` (the list is already the form). The
+same constant is available from the package root. The old record styles
+(`entry-list`, `entry-record`, `entry-record-delete`, `entry-record-form`,
+`entry-table`, `data-container`) are removed from this package.
 
 ## Entry lists and data views
 
@@ -221,7 +223,7 @@ server filled in and never pick a language themselves.
   (`bundle_reference`, `bundle_invalid`) and `IBundleFormatRefusal` (`bundle_format`, `bundle_version`); section, asset
   and action bundles and the asset and action import answers.
 - Style types name the fields the backend links. Slider marks are a JSON list of `IStyleMark` (`label` filled by the
-  server); the entry-table headers are `field_labels`.
+  server).
 
 ## Plugin runtime-shim contract
 

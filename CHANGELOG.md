@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.2 - 2026-12-15
+
+- Generated `PERMISSIONS` / `TPermission` from the backend permission catalogue (`npm run generate:permissions`; checked by `check:schemas`).
+- Sync tag `attention` and a parity check against backend `SyncTag::PATTERN`.
+- `IUserData` and login types match the backend schemas (`IUserRole`, `IUserGroup`, `IUserTimezone`, `IUserLanguage`, `ILoginUser`).
+- Page version comparison types (`page-versions.ts`) and public plugin manifest types (`public-plugins.ts`).
+- Client condition evaluator and `json-logic-js` removed; `condition` / `data_config` are only for debug sections.
+- List state contract: `view_mode`, export and language-preview capabilities, labels `not_found` / `export`; `ENDPOINTS.LISTS.EXPORT`; loop table helpers (`parseLoopTable`, `serializeLoopTable`, `loopTextKey`).
+- Removed styles and types: `entry-list`, `entry-record`, `entry-record-delete`, `entry-record-form`, `entry-table`, `data-container`.
+- Breaking for consumers: `IUserData`, `ILoginSuccessData`, the removed condition evaluator, `ADMIN_ACTION_TRANSLATION_READ` (never a core permission), and the types of the six removed styles.
+
 ## 0.1.1 - 2026-12-14
 
 - Brand icon master files `brand/icon.svg` and `brand/icon-negative.svg`, shipped in the package and exported as `@tpfwb/shared/brand/icon.svg` and `@tpfwb/shared/brand/icon-negative.svg` (D297).
