@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * entry-table column catalog + per-language header labels (select-style split).
+ * Column catalog + per-language header labels for a `fields_map` property (select-style split).
  */
 
 export interface IFieldsMapStyleConfig {

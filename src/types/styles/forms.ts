@@ -29,7 +29,7 @@ export type TMobileSelectPresentation = 'bottom-sheet' | 'dialog' | 'popover';
 export type TMobileFieldVariant = 'primary' | 'secondary';
 
 export interface IFormStyle extends IStyleWithSpacing {
-    style_name: 'form-log' | 'form-record' | 'entry-record-form';
+    style_name: 'form-log' | 'form-record';
     /** Optional auto-styled heading rendered above the form when set. */
     title?: IContentField<string>;
     /** Optional sub-heading rendered below the title when set. */
@@ -92,20 +92,6 @@ export interface IFormRecordStyle extends IFormStyle {
      * '0': shared editing — foreign records can be loaded/updated by users
      * holding UPDATE data access on the form's table (admins always pass).
      */
-    own_entries_only?: IContentField<string>;
-}
-
-export interface IEntryRecordFormStyle extends IFormStyle {
-    style_name: 'entry-record-form';
-    btn_update_label?: IContentField<string>;
-    btn_update_color?: IContentField<string>;
-    /** Numeric data_tables.id or empty to use this section's owned table. */
-    data_table?: IContentField<string>;
-    /**
-     * Route parameter carrying the record id (e.g. record_id on /cms/team/{record_id}).
-     * When present the form loads that record; when absent the form stays empty (create).
-     */
-    load_record_from?: IContentField<string>;
     own_entries_only?: IContentField<string>;
 }
 
@@ -546,88 +532,6 @@ export interface IProgressSectionStyle extends IBaseStyle {
     tooltip_label?: IContentField<string>;
     web_tooltip_position?: IContentField<string>;}
 
-export interface IEntryTableEntry {
-    record_id: number;
-    id_users: number;
-    /** Per-row delete permission (backend rule `canDeleteOwnedRecord`). */
-    _can_delete?: boolean;
-    /** Per-row edit permission (backend rule `canUpdateOwnedRecord`). */
-    _can_edit?: boolean;
-    /**
-     * The version the record has when the page is built (present on rows that offer delete
-     * or edit). Send it back as `expected_version`: a delete without it is refused (400), one
-     * based on an old version is refused (409) and the record stays.
-     */
-    _version?: number;
-    [key: string]: unknown;
-}
-
-/**
- * The built-in admin CRUD grid (renamed from `show-user-input` in the
- * CMS-in-CMS polish wave): a data table over a form's records with search /
- * sort / pagination / CSV, an "Add new" button, a per-row edit action and a
- * permission-gated per-row delete.
- */
-export interface IEntryTableStyle extends IBaseStyle {
-    style_name: 'entry-table';
-    /** Optional auto-styled heading rendered above the entries when set. */
-    title?: IContentField<string>;
-    /** Message shown when there are no entries to display (default "No entries found."). */
-    empty_text?: IContentField<string>;
-    /** Source data table the form entries are read from (backend data binding). */
-    data_table?: IContentField<string>;
-    own_entries_only?: IContentField<string>;
-    show_timestamp?: IContentField<string>;
-    dt_sortable?: IContentField<string>;
-    dt_searching?: IContentField<string>;
-    dt_paginate?: IContentField<string>;
-    dt_info?: IContentField<string>;
-    dt_default_order_column?: IContentField<string>;
-    dt_default_order_dir?: IContentField<string>;
-    csv_export?: IContentField<string>;
-    delete_entry?: IContentField<string>;
-    fields_map?: IContentField<string>;
-    /**
-     * Optional URL of a create form. When set, the web table shows an "Add new"
-     * button above it (e.g. opens the create form modal). Web-only.
-     */
-    add_url?: IContentField<string>;
-    /**
-     * Optional URL template for opening a row's edit form (e.g.
-     * `/cms/team/{record_id}`). When set, each row with `_can_edit` gets an
-     * edit action with the single-brace `{record_id}` placeholder substituted
-     * by the renderer at click time. Web-only.
-     */
-    edit_url?: IContentField<string>;
-    delete_modal_title?: IContentField<string>;
-    delete_modal_body?: IContentField<string>;
-    /**
-     * When `1`, the web table shows a language selector above the grid and
-     * reloads translatable cell values for the chosen locale (CMS app lists).
-     * Default off.
-     */
-    show_language_preview?: IContentField<string>;
-    spacing?: IContentField<string>;
-    web_table_striped?: IContentField<string>;
-    web_table_highlight_on_hover?: IContentField<string>;
-    web_table_with_table_border?: IContentField<string>;
-    web_table_with_column_borders?: IContentField<string>;
-    web_table_with_row_borders?: IContentField<string>;
-    web_table_sticky_header?: IContentField<string>;
-    web_table_caption_side?: IContentField<string>;
-    /**
-     * entry-table rows, each keyed by the immutable data-column `field_key`
-     * (issue #56 v2). Header labels come from {@link field_labels}, not the keys.
-     */
-    entries?: IEntryTableEntry[];
-    /**
-     * Header map `field_key => header` for {@link entries}, filled by the server in the visitor's language: the
-     * header text of a `fields_map` column (text key `fields_map.<field_key>`); a key without a text shows itself.
-     * `fields_map` only selects the columns.
-     */
-    field_labels?: Record<string, string>;
-}
-
 /**
  * Fields and server-added state both list styles share. The configuration
  * fields hold what the author set; the JSON fields (`list_columns`, `list_sort`,
@@ -708,7 +612,7 @@ export type TEntryFormListFormFields = Pick<
  * Entry List with Form: a server-rendered list of records that is also the form
  * that creates and edits them. Put the inputs directly inside the list; the
  * first successful submit creates `data_tables.name = "<list section id>"`.
- * A nested `form-record` / `form-log` / `entry-record-form` / `entry-form-list`
+ * A nested `form-record` / `form-log` / `entry-form-list`
  * is refused. When {@link IFormListBaseStyle.data_table} names another table,
  * the list is a read-only override (delete and quick actions only).
  */

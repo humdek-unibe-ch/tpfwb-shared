@@ -35,6 +35,21 @@ export const SEED_STYLE_NAME_RENAMES = {
 };
 
 /**
+ * Styles removed from BASE_STYLE_REGISTRY in this package (0.1.2) that may still
+ * appear in the backend seed until the backend migration of the same task deletes them.
+ * They are not drift against the shared registry.
+ */
+export const RETIRED_SEED_STYLE_NAMES = new Set([
+    'entry-list',
+    'entry-record',
+    'entry-record-delete',
+    'entry-record-form',
+    'entry-table',
+    'data-container',
+    'show-user-input',
+]);
+
+/**
  * @param {string} name
  * @returns {string}
  */
@@ -250,6 +265,12 @@ export function checkChildFlagParity(registry, stylesSql, relationshipsSql) {
 
     for (const [name, seed] of seedStyles) {
         if (!registryMap.has(name)) {
+            if (RETIRED_SEED_STYLE_NAMES.has(name)) {
+                lines.push(
+                    `SKIP:  style child-flag "${name}" - present in seed (as "${seed.seedName}") but retired from BASE_STYLE_REGISTRY (pending backend removal).`,
+                );
+                continue;
+            }
             drift = true;
             lines.push(
                 `DRIFT: style child-flag "${name}" - present in seed (as "${seed.seedName}") but absent from BASE_STYLE_REGISTRY.`,

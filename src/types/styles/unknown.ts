@@ -30,7 +30,6 @@ import type {
     IAspectRatioStyle,
     IBackgroundImageStyle,
     IRefContainerStyle,
-    IDataContainerStyle,
 } from './layout';
 import type {
     ITitleStyle,
@@ -87,7 +86,6 @@ import type {
     IProgressStyle,
     IProgressRootStyle,
     IProgressSectionStyle,
-    IEntryTableStyle,
     IEntryFormListStyle,
     IDataViewStyle,
 } from './forms';
@@ -100,9 +98,6 @@ import type {
     ITimelineItemStyle,
     IListStyle,
     IListItemStyle,
-    IEntryListStyle,
-    IEntryRecordStyle,
-    IEntryRecordDeleteStyle,
     ILoopStyle,
 } from './composite';
 import type {
@@ -199,9 +194,6 @@ export type TStyle =
     | ITimelineStyle
     | IListStyle
     | IListItemStyle
-    | IEntryListStyle
-    | IEntryRecordStyle
-    | IEntryRecordDeleteStyle
     | ILoopStyle
     | ITimelineItemStyle
     | INoAccessStyle
@@ -209,8 +201,6 @@ export type TStyle =
     | IMissingStyle
     | IVersionStyle
     | IRefContainerStyle
-    | IDataContainerStyle
-    | IEntryTableStyle
     | IEntryFormListStyle
     | IDataViewStyle;
 
