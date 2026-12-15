@@ -47,6 +47,13 @@ describe('parseSyncMessage (C1)', () => {
         expect(parseSyncMessage({ v: 1, tags: ['texts'] })).toEqual({ v: 1, tags: ['texts'] });
     });
 
+    it('keeps the attention tag', () => {
+        expect(parseSyncMessage({ v: 1, tags: ['attention'] })).toEqual({
+            v: 1,
+            tags: ['attention'],
+        });
+    });
+
     it('keeps only well-formed res: tags (C1)', () => {
         expect(
             parseSyncMessage({
