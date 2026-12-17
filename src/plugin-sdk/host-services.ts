@@ -32,6 +32,33 @@ import type {
     IManagedUsersQuery,
 } from '../types/api/managed-users';
 import type { IMobileUiAdapters } from '../types/mobile-adapters';
+import { isPublicId } from '../utils/publicId';
+
+/**
+ * The host's one live stream (D318). Web and mobile provide it.
+ * `topic` is either a full granted topic of `GET /auth/events` or a plugin
+ * topic path from `pluginTopicPath` (no instance prefix): the host subscribes
+ * to the granted `topics[].topic` that equals it or ends with `'/' + topic`.
+ * An ungranted topic delivers nothing. `subscribe` returns the function that
+ * ends the subscription.
+ */
+export interface IHostRealtime {
+    subscribe(topic: string, event: string, listener: (data: unknown) => void): () => void;
+}
+
+/**
+ * The job public id of the page address's `prompt`, when it passes
+ * {@link isPublicId}; otherwise `null` (F421). Hosts that own the router
+ * read the address; this helper is what they call.
+ */
+export function pagePromptFromSearch(search: string | URLSearchParams | null | undefined): string | null {
+    if (search == null || search === '') {
+        return null;
+    }
+    const params = typeof search === 'string' ? new URLSearchParams(search.startsWith('?') ? search.slice(1) : search) : search;
+    const prompt = params.get('prompt');
+    return prompt !== null && isPublicId(prompt) ? prompt : null;
+}
 
 export type {
     IManagedUserItem,
@@ -269,6 +296,15 @@ export interface IMobileHostServices {
      */
     users?: IHostUsersServices;
     /**
+     * The host stream (D318). Feature-detect: an older host omits it.
+     */
+    realtime?: IHostRealtime;
+    /**
+     * The job public id of the page address's `prompt` when it passes
+     * `isPublicId`, else `null` (F421).
+     */
+    pagePrompt?(): string | null;
+    /**
      * The app's own UI components (HeroUI Native, light and dark mode), the
      * same ones core styles render with (renderer 0.5.0, C35). A plugin draws
      * its native chrome (an error box, a button, text) with these instead of
@@ -307,6 +343,13 @@ export interface IWebHostServices {
      * {@link IMobileHostServices.users}.
      */
     users: IHostUsersServices;
+    /** The host stream (D318). Feature-detect when an older host omits it. */
+    realtime?: IHostRealtime;
+    /**
+     * The job public id of the page address's `prompt` when it passes
+     * `isPublicId`, else `null` (F421).
+     */
+    pagePrompt?(): string | null;
 }
 
 let registeredHostServices: IMobileHostServices | null = null;

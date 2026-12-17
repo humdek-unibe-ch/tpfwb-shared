@@ -2,6 +2,8 @@
 SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
+import type { IAuthEventsTopic } from './events';
+
 /**
  * Live-sync contract (task `2026-11-20-live-sync-and-edit-lock`, contracts C1 to C9).
  *
@@ -28,6 +30,7 @@ export const SYNC_MESSAGE_VERSION = 1 as const;
  * | `global_values` | Global values changed |
  * | `texts` | System texts changed |
  * | `attention` | The list of things that need attention changed |
+ * | `activity` | Activity tracking settings changed: read user data and the open page again |
  * | `page:<id>` | The published page changed |
  * | `page_draft:<id>` | The draft of the page changed (editors) |
  * | `page_lock:<id>` | The edit lock of the page changed (editors) |
@@ -42,6 +45,7 @@ export type TSyncTag =
     | 'global_values'
     | 'texts'
     | 'attention'
+    | 'activity'
     | `page:${number}`
     | `page_draft:${number}`
     | `page_lock:${number}`
@@ -52,7 +56,7 @@ export type TSyncTag =
 
 /** Mirror of the backend tag pattern (C1). Anchored, so the whole tag must match. */
 export const SYNC_TAG_PATTERN =
-    /^(acl|navigation|global_values|texts|attention|page:\d+|page_draft:\d+|page_lock:\d+|table:\d+|section:\d+|asset:\d+|res:[a-z][a-z0-9_]{1,63}:\d+)$/;
+    /^(acl|navigation|global_values|texts|attention|activity|page:\d+|page_draft:\d+|page_lock:\d+|table:\d+|section:\d+|asset:\d+|res:[a-z][a-z0-9_]{1,63}:\d+)$/;
 
 /** Data of one `changed` event (C1). */
 export interface ISyncChangeMessage {
@@ -91,6 +95,8 @@ export interface IAuthEventsBootstrap {
     /** Sync topics to subscribe to: `[user, each group, each role, public]`, or `[public]` for a guest. */
     syncTopics: string[];
     pluginTopics: string[];
+    /** Every topic the subscriber JWT grants, with the event names each carries. */
+    topics: IAuthEventsTopic[];
     /** `null` when `transport=cookie` was requested. */
     token: string | null;
     expiresIn: number;

@@ -116,6 +116,7 @@ export type {
     IMobileHostServices,
     IWebHostServices,
     IHostUsersServices,
+    IHostRealtime,
     IMobileHostRequest,
     IMobileHostResponse,
     TMobileHostMethod,
@@ -136,7 +137,7 @@ export {
     setWebHostServices,
     getWebHostServices,
 } from './host-services';
-export { PLUGIN_UPLOAD_MAX_BYTES, PLUGIN_STORAGE_MAX_BYTES } from './host-services';
+export { PLUGIN_UPLOAD_MAX_BYTES, PLUGIN_STORAGE_MAX_BYTES, pagePromptFromSearch } from './host-services';
 
 // The app's UI components a plugin gets as `host.ui` (C35), typed here so a
 // plugin never imports outside the SDK.
@@ -167,7 +168,7 @@ export type {
     IUsePluginRealtimeOptions,
     IUsePluginRealtimeResult,
 } from './realtime';
-export { usePluginRealtime } from './realtime';
+export { pluginTopicPath, usePluginRealtime } from './realtime';
 
 export type { TPluginRuntimeShimSpecifier } from './runtime-shim';
 export {
