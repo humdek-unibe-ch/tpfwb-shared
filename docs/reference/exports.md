@@ -2,8 +2,8 @@
 
 Audience: Developers consuming the shared package.
 Status: active.
-Applies to: `@tpfwb/shared` 0.1.2.
-Last verified: 2026-12-15 (generated permissions, true auth types, sync tag `attention`, list/loop contract, old record styles removed); 2026-12-14 (brand icon files and exports, D297); 2026-12-12 (rebrand to TPF Workbench / `@tpfwb/shared` 0.1.0, plugin API 0.1.0, `BRAND`); 2026-12-10 (text store: system text catalogue and `resolveSystemText`, text and bundle API types, `meta.message_key`, sync tag `texts`, all Translations kinds, `IMobileHostServices.text`); 2026-12-09 (text store slice: option catalogue items carry `label`, the key encoder in `src/texts/`, `IPageField.translatable`, the language-independent sentinel removed, the Translations kind `section`); 2026-12-04 (SH1 leftover cleanup; manifest `security.requestHeaders`); 2026-12-03 (mobile version check nested `texts`, translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
+Applies to: `@tpfwb/shared` 0.1.3.
+Last verified: 2026-12-17 (public ids, structured data config, push, activity, one stream, history kinds, `isPublicId`, `REALTIME_EVENTS`, `IHostRealtime`); 2026-12-15 (generated permissions, true auth types, sync tag `attention`, list/loop contract, old record styles removed); 2026-12-14 (brand icon files and exports, D297); 2026-12-12 (rebrand to TPF Workbench / `@tpfwb/shared` 0.1.0, plugin API 0.1.0, `BRAND`); 2026-12-10 (text store: system text catalogue and `resolveSystemText`, text and bundle API types, `meta.message_key`, sync tag `texts`, all Translations kinds, `IMobileHostServices.text`); 2026-12-09 (text store slice: option catalogue items carry `label`, the key encoder in `src/texts/`, `IPageField.translatable`, the language-independent sentinel removed, the Translations kind `section`); 2026-12-04 (SH1 leftover cleanup; manifest `security.requestHeaders`); 2026-12-03 (mobile version check nested `texts`, translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
 Source of truth: `package.json` `exports`, `src/index.ts`, and the modules under `src/`.
 
 `@tpfwb/shared` is the single source of truth shared by `tpfwb-frontend` and `tpfwb-mobile` for CMS/page/style types, API contracts, theme tokens, and small runtime helpers that mirror backend behavior.
@@ -42,7 +42,7 @@ Resolve with `require.resolve('@tpfwb/shared/brand/icon.svg')` (and the same for
 | `src/types/pages.ts` | CMS page structures such as `IPageContent`, `IPageItem`, and section field models. |
 | `src/types/auth.ts` | User/auth payloads (`IUserData`, `IUserRole`, `IUserGroup`, `IUserTimezone`, `IUserLanguage`, `IJwtPayload`) and re-export of generated permission constants. |
 | `src/types/permissions.generated.ts` | Generated `PERMISSIONS` / `TPermission` from the backend permission catalogue. Refresh with `npm run generate:permissions`; `check:schemas` fails when stale. |
-| `src/types/api/` | Request/response DTOs and envelope types for auth (`ILoginUser`, `ILoginSuccessData`), pages, forms, lists (`form-lists.ts`), language endpoints; page version comparison (`page-versions.ts`); public plugin manifest (`public-plugins.ts`); the text store answers (`texts.ts`) and the 3.0 bundles (`bundles.ts`) (see "Text store"). |
+| `src/types/api/` | Request/response DTOs and envelope types for auth (`ILoginUser`, `ILoginSuccessData`, `ILogin2faRequired`, device and logout bodies), pages, forms, lists (`form-lists.ts`), language endpoints; structured `data_config` (`data-config.ts`); Firebase push (`push.ts`); activity (`activity.ts`); admin CMS preferences, groups and users (`admin.ts`); page version comparison (`page-versions.ts`); public plugin manifest (`public-plugins.ts`); the text store answers (`texts.ts`) and the 3.0 bundles (`bundles.ts`) (see "Text store"). |
 | `src/content/` | Content helpers both clients share: inline formatting, the option catalogue helpers (`optionLabels.ts`), form-record prefill, list URL state (`formListState.ts`), and the loop table helpers (`loopTable.ts`: `parseLoopTable`, `serializeLoopTable`, `loopTextKey`). |
 | `src/texts/` | The text key encoder of the text store (`encodeTextKeySegment`, `decodeTextKeySegment`, `textItemKey`, `parseTextItemKey`, `textKeyFits`, `MAX_TEXT_KEY_BYTES`): the same keys as the backend `TextKey`, proven against one shared fixture file. The system text catalogue copy (`SYSTEM_TEXT_DEFAULTS`, `TSystemTextKey`, `TWebSystemTextKey`, `TMobileSystemTextKey`, generated) and `resolveSystemText`. |
 | `src/types/mantine/` | Shared semantic size, radius, spacing, and color type definitions. |
@@ -52,8 +52,8 @@ Resolve with `require.resolve('@tpfwb/shared/brand/icon.svg')` (and the same for
 | `src/interpolation/` | `replaceCalcedValues()` placeholder replacement for CMS text. |
 | `src/cms-classes/` | Tailwind class allow-list, remap table, and classifier. |
 | `src/assets/` | `resolveAssetUrl()` for absolute and relative asset paths. |
-| `src/sync/` | Live-sync contract: change message, tags, page `sync` block, `pageFromPayload` / `IPagePayload`, page lock status, helpers (see "Live sync"). |
-| `src/utils/` | Shared helpers such as spacing parsing and page-data transformation. |
+| `src/sync/` | Live-sync contract: change message, tags, page `sync` block, `REALTIME_EVENTS` and event payloads (`events.ts`), `pageFromPayload` / `IPagePayload`, page lock status, helpers (see "Live sync"). |
+| `src/utils/` | Shared helpers such as spacing parsing, page-data transformation, and `isPublicId` / `PUBLIC_ID_PATTERN`. |
 | `src/plugin-sdk/` | Plugin runtime-shim specifier contract. |
 | `src/testing/` | Shared test helpers. |
 
@@ -139,13 +139,28 @@ const forwarded = pickFormListQuery(window.location.search);
 ```
 
 The URL helpers mirror the backend parser rule for rule (strict: unknown, repeated,
-array-style and malformed list parameters are refused, not ignored). Cache keys of
+array-style and malformed list parameters are refused, not ignored). `<list_key>.record`
+is a public id (`isPublicId`). Cache keys of
 list state must include the API base, the account (or guest), the language, the
 platform and the declared route of the page (`formListCacheKey`), because the same
 URL shows different records to different people and a record template can read
 `{{route.record_id}}`. A client repeats the route of the page it shows in the state
-request with `formListRouteQuery(page.route_params)` (`route[record_id]=3`); the server
+request with `formListRouteQuery(page.route_params)` (`route[record_id]=<public id>`); the server
 checks it against the routes of that page and does not believe it otherwise.
+
+## Public ids
+
+A public id is a lowercase UUID v4. `isPublicId(value)` and `PUBLIC_ID_PATTERN` live in `src/utils/publicId.ts` and are exported from the package root. Clients use them before putting an id into a path or body. The server is the authority.
+
+## Structured data config, push, activity
+
+`IDataConfigEntry`, `IDataFilterGroup`, `IDataFilterCondition`, `TDataConfigRetrieve`, `TDataConfigTimeRange`, `IDataConfigSort` and `IQueryPreviewRequest` describe the structured reader of D322. `IAdminDataRowsData` is one server page of the admin grid (`pagination`).
+
+Push types: `IFirebaseApp`, `ICreateFirebaseAppRequest`, `IUpdateFirebaseAppRequest`, `INotificationOpenedRequest`. Endpoints: `ENDPOINTS.AUTH.DEVICES`, `DEVICES_REMOVE`, `NOTIFICATIONS.OPENED`, `ADMIN_PUSH`.
+
+Activity types: `IUserActivity`, `IActivityEventInput`, `IActivityEventsRequest`, `IActivityEventsResponse`, `IActivitySettings`, `IActivitySetupPage`, `IAdminActivityEvent`, `IActivityPreferenceRequest`. Endpoints: `ENDPOINTS.ACTIVITY.EVENTS`, `AUTH.ACTIVITY_PREFERENCE`, `ADMIN_ACTIVITY`. A page response may carry `activity?: { track, page_ref }`. A section may carry `track_clicks`. The profile style carries `activity_share_label` and `activity_share_description`.
+
+Validate and complete-validation paths take only the token: `ENDPOINTS.USER.VALIDATE_TOKEN(token)` and `COMPLETE_VALIDATION(token)`.
 
 ## Live sync
 
@@ -170,10 +185,11 @@ if (message && pageDependsOn(page?.sync, message.tags)) {
 ```
 
 - `acl` and `navigation` never match `depends_on`: they refresh every page and the navigation.
-- Tags: `acl`, `navigation`, `global_values`, `texts`, `page:<id>`, `page_draft:<id>`, `page_lock:<id>`,
+- Tags: `acl`, `navigation`, `global_values`, `texts`, `attention`, `activity`, `page:<id>`, `page_draft:<id>`, `page_lock:<id>`,
   `table:<id>`, `section:<id>`, `asset:<id>`, `res:<type>:<id>`. Unknown tags are dropped by `parseSyncMessage`.
   `texts` (system texts changed, on the public topic) never matches `depends_on`: the client refetches
-  `GET /texts/{audience}`.
+  `GET /texts/{audience}`. `activity` means tracking settings changed: the client reads user data and the open page again.
+- `REALTIME_EVENTS` names the six stream events: `changed`, `system-update`, `impersonation-status`, `plugin-state`, `plugin-operation-progress`, `plugin`. Payloads: `IChangedEvent`, `ISystemUpdateEvent`, `IImpersonationStatusEvent`, `IPluginStateEvent`, `IPluginOperationProgressEvent`, `IPluginEvent`.
 - Headers: `HEADER_ACL_STAMP` (`X-Acl-Stamp`, response, compare with `IUserData.acl_stamp`),
   `HEADER_PAGE_VIEW` (`X-Page-View: 1`, request, one per visit), `HEADER_PAGE_VERSION`
   (`X-Page-Version`, request and response of page draft writes).
@@ -199,10 +215,10 @@ if (message && pageDependsOn(page?.sync, message.tags)) {
   (returns the 426 body `data` when both versions and all nine texts are
   strings, else `null`).
 - `IPagePayload` / `pageFromPayload`: unwrap `{ page, sync? }` so the sync block travels with the
-  cached page. `IGetPageResponse` and `IResolvePageResponse` data include optional `sync`.
+  cached page. `IGetPageResponse` and `IResolvePageResponse` data include optional `sync` and `activity`.
 - `IAuthEventsBootstrap` is the data of `GET /auth/events`; `syncTopics` lists the topics to
   subscribe to (at least one), and `impersonationTopic` / `systemUpdateTopic` are `null` for a
-  guest. There is no coarse ACL `topic` field.
+  guest. `topics` is every granted topic with the event names it carries (`IAuthEventsTopic`). There is no coarse ACL `topic` field.
 
 ## Text store
 
@@ -241,10 +257,11 @@ This contract guarantees `react`, `@mantine/core`, `@tanstack/react-query`, and 
 
 ## Plugin SDK: what a style receives and the host limits
 
-`@tpfwb/shared/plugin-sdk` also carries the contract between the hosts and plugin style components. `PLUGIN_API_VERSION` (the web and backend plugin API, `0.1.0`; includes manifest `texts[]` (`IPluginManifestText`), `settings[].translatable` and `audience`, `IPluginApi.text(key, params?)`, routes with `permissions` only, and `security.requestHeaders`) and `MOBILE_RENDERER_VERSION` (the mobile renderer contract, `0.5.0`: the typed `page` and `host.ui`) are separate axes.
+`@tpfwb/shared/plugin-sdk` also carries the contract between the hosts and plugin style components. `PLUGIN_API_VERSION` (the web and backend plugin API, `0.1.0`; includes manifest `texts[]` (`IPluginManifestText`), `settings[].translatable` and `audience`, `IPluginApi.text(key, params?)`, routes with `permissions` only, and `security.requestHeaders`) and `MOBILE_RENDERER_VERSION` (the mobile renderer contract, `0.6.0`: section `track_clicks`, plus the typed `page` and `host.ui` of `0.5.0`) are separate axes.
 
 - `IPluginStylePage` is the typed `page` both hosts pass to a plugin style: `id`, `languageId`, `locale` (the language code, `de-CH`, null while unknown), `colorScheme` (`TPluginColorScheme`: `'light'` or `'dark'`), `preview` and `routeParams`.
 - `IPluginStyleProps` are the web style props (they include `page` and `pageModal`). `IMobilePluginStyleProps` are the mobile style props: `section`, `values` (the core styles' map, not part of the plugin API) and `page`.
 - `PLUGIN_UPLOAD_MAX_BYTES` (25 MB) and `PLUGIN_STORAGE_MAX_BYTES` (256 KB) are the limits the app enforces for `host.upload` and the device storage, so a plugin refuses a large file before reading it.
 - `IMobileHostServices.ui` (optional, C35) is the app's `IMobileUiAdapters` (`MobileButton`, `MobileText`, `MobileCard`, ...), so a mobile plugin draws native chrome in the app's HeroUI look and light/dark mode. The adapter types are exported from `plugin-sdk`; a plugin feature-detects `host.ui` and keeps a plain fallback.
 - `IMobileHostServices.text(key, params?)` (optional, plugin API 0.1.0) is the mobile counterpart of `IPluginApi.text`: the app answers from the system texts it loaded (`GET /texts/mobile`, which carries the `texts[]` of enabled plugins with `audience: mobile`). The host services are shared by all plugins, so the plugin passes its full key `<pluginId>.<key>`; an unknown or not yet loaded key returns the key. A plugin feature-detects it (`host.text?.(key) ?? fallback`).
+- `IHostRealtime.subscribe(topic, event, listener)` is the host stream; the host subscribes to the granted `topics[].topic` that equals `topic` or ends with `'/' + topic`. `pluginTopicPath(pluginId, key, params)` names a plugin topic as the backend's `resolveTopicIri` does, without the instance prefix (`plugin/<id>/<encoded key>/<name>/<value>`). `usePluginRealtime` keeps its call shape, opens no `EventSource`, subscribes with that path and listens for event `plugin`. `pagePrompt()` on web and mobile host services returns the page address's `prompt` when `isPublicId`, else `null`. `pagePromptFromSearch` is the helper hosts use. Publisher audience includes `'user'`.

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.3 - 2026-12-17
+
+- Public ids: `PUBLIC_ID_PATTERN` and `isPublicId`. List rows, form writes and managed users use public ids. Two-factor uses `challenge`; reset-password is `{token, password}`.
+- Structured `data_config` (`IDataConfigEntry`, filter groups, sort, time range, limit). Admin grid answers carry `pagination`.
+- Settings: maintenance without `forced_by_env`; runner settings without interval or per-run limit. History kinds of D319.
+- Push: device register/remove, Firebase apps, notification opened. One live stream: `REALTIME_EVENTS`, `IAuthEventsBootstrap.topics`, tag `activity`.
+- Activity: user and page activity, event batch, admin settings and events, profile share fields, section `track_clicks`.
+- Plugin SDK: `IHostRealtime`, `pagePrompt()`, publisher audience `user`. `usePluginRealtime` rides the host stream on the backend topic path (`pluginTopicPath`). `MOBILE_RENDERER_VERSION` `0.6.0`. Plugin API stays `0.1.0`.
+- Breaking for consumers: public record and managed-user ids, auth bodies without `id_users`, list history actor without user ids, `usePluginRealtime` no longer opens `EventSource`.
+
 ## 0.1.2 - 2026-12-15
 
 - Generated `PERMISSIONS` / `TPermission` from the backend permission catalogue (`npm run generate:permissions`; checked by `check:schemas`).

@@ -3,7 +3,7 @@
 Audience: Maintainers of the shared package.
 Status: active.
 Applies to: `@tpfwb/shared`.
-Last verified: 2026-12-15.
+Last verified: 2026-12-17.
 Source of truth: `package.json` (`version`, `scripts`, `publishConfig`), `.github/workflows/publish.yml`, `LICENSE`, `header.txt`, and `license-check-and-add-config.json`.
 
 `@tpfwb/shared` is published to npm under public access. The `@tpfwb/shared` semver is the anchor for typed contracts across frontend/mobile (see the backend `docs/developer/cross-repo-compatibility-matrix.md`). Registry pairing of core ↔ frontend ↔ mobile-preview uses each repo's `release-manifest.json` `supports.*` ranges — not shared SemVer alone.
@@ -12,9 +12,9 @@ Source of truth: `package.json` (`version`, `scripts`, `publishConfig`), `.githu
 
 | Package | Version |
 | --- | --- |
-| `@tpfwb/shared` | `0.1.2` (generated permissions, true auth types, list and loop contract, old record styles removed; plugin API `0.1.0`) |
+| `@tpfwb/shared` | `0.1.3` (public ids, structured data config, push, activity, one stream; plugin API `0.1.0`; mobile renderer `0.6.0`) |
 
-Consumers move their pin to `@tpfwb/shared@0.1.2` once it is published (gate G1 of task `2026-12-15-contracts-and-record-styles`; until then they pin `0.1.1`) and run `npm run brand:sync` after a version with a new icon. Until that version is on npm, verify against the local packed artifact described in [Verify an unreleased build in the consumers](#verify-an-unreleased-build-in-the-consumers-local-packed-artifact).
+Consumers move their pin to `@tpfwb/shared@0.1.3` once it is published (gate G1 of task `2026-12-16-pre-release-architecture`; until then they pin `0.1.2`) and run `npm run brand:sync` after a version with a new icon. Until that version is on npm, verify against the local packed artifact described in [Verify an unreleased build in the consumers](#verify-an-unreleased-build-in-the-consumers-local-packed-artifact). The packed-package consumer check of 0.1.3 is P8 step 6, before G1.
 
 ## Versioning policy
 
