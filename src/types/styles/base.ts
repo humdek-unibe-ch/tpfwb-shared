@@ -53,6 +53,11 @@ export interface IBaseStyle {
     debug: number | null;
     /** only sent for a section with `debug` on; the server evaluates conditions */
     data_config?: unknown;
+    /**
+     * Sent only when the author marked the section and click tracking is on
+     * for the caller (3h.6).
+     */
+    track_clicks?: boolean;
     /** only sent for a section with `debug` on; the server evaluates conditions */
     condition_debug?: {
         condition?: string;

@@ -54,6 +54,13 @@ describe('parseSyncMessage (C1)', () => {
         });
     });
 
+    it('keeps the activity tag', () => {
+        expect(parseSyncMessage({ v: 1, tags: ['activity'] })).toEqual({
+            v: 1,
+            tags: ['activity'],
+        });
+    });
+
     it('keeps only well-formed res: tags (C1)', () => {
         expect(
             parseSyncMessage({

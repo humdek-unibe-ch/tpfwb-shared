@@ -48,6 +48,12 @@ describe('auth types', () => {
             roles: [role],
             permissions: ['admin.access'],
             groups: [group],
+            activity: {
+                tracked: false,
+                kinds: { page_view: false, click: false },
+                choice: 'opt_in',
+                share: null,
+            },
         };
 
         expectTypeOf(user.roles[0].is_superuser).toEqualTypeOf<boolean>();

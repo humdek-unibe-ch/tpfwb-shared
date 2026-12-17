@@ -22,7 +22,8 @@ export type TTimelineEventKind =
     | 'group_joined'
     | 'group_left'
     | 'role_added'
-    | 'role_removed';
+    | 'role_removed'
+    | 'activity';
 
 export interface ITimelineActor {
     user_id: number | null;

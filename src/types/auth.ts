@@ -76,6 +76,18 @@ export interface IUserData {
     roles: IUserRole[];
     permissions: string[];
     groups: IUserGroup[];
+    activity: IUserActivity;
+}
+
+/**
+ * What the signed-in caller is told about participant activity (D321).
+ * `tracked` is false while an admin impersonates the person.
+ */
+export interface IUserActivity {
+    tracked: boolean;
+    kinds: { page_view: boolean; click: boolean };
+    choice: 'none' | 'opt_in' | 'opt_out';
+    share: boolean | null;
 }
 
 /** JWT claims: the token holds only the user id (plus standard iat/exp). */
