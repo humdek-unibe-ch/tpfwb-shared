@@ -46,7 +46,21 @@ export type TRevisionHistoryKind =
     /** The global values (`GET /admin/texts/global/history`). */
     | 'global_values'
     /** The overrides of the system texts (`GET /admin/texts/system/history`). */
-    | 'system_texts';
+    | 'system_texts'
+    | 'language'
+    | 'cms_app'
+    | 'user'
+    | 'data_table'
+    | 'data_column'
+    | 'settings_page'
+    | 'asset_folder'
+    | 'plugin_settings'
+    | 'scheduler_settings'
+    | 'registration_code'
+    | 'firebase_app';
+
+/** Journal kinds of a plain history list. Same union as {@link TRevisionHistoryKind}. */
+export type TRevisionKind = TRevisionHistoryKind;
 
 /** Operations a record revision may name (C2 + C12). */
 export type TDataRevisionOperation =
