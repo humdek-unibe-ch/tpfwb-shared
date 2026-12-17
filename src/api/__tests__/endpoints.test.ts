@@ -38,14 +38,13 @@ describe('ENDPOINTS.AUTH password recovery', () => {
     it('models the request DTOs with the backend-required fields', () => {
         const forgot: IForgotPasswordRequest = { email: 'qa.user@tpfwb.test' };
         const reset: IResetPasswordRequest = {
-            id_users: 1,
             token: 'qa-token',
             password: 'qa-password-123',
         };
 
         expect(Object.keys(forgot)).toEqual(['email']);
         expect(Object.keys(reset).sort()).toEqual(
-            ['id_users', 'password', 'token'],
+            ['password', 'token'],
         );
     });
 });
@@ -57,10 +56,11 @@ describe('ENDPOINTS.AUTH password recovery', () => {
 describe('ENDPOINTS.LISTS', () => {
     it('builds the state, history, comparison and restore routes of a record', () => {
         expect(ENDPOINTS.LISTS.STATE(311)).toBe(`${API_VERSION_PREFIX}/lists/311/state`);
-        expect(ENDPOINTS.LISTS.HISTORY(311, 41)).toBe(`${API_VERSION_PREFIX}/lists/311/records/41/history`);
-        expect(ENDPOINTS.LISTS.VERSION(311, 41, 3)).toBe(`${API_VERSION_PREFIX}/lists/311/records/41/versions/3`);
-        expect(ENDPOINTS.LISTS.COMPARE(311, 41)).toBe(`${API_VERSION_PREFIX}/lists/311/records/41/compare`);
-        expect(ENDPOINTS.LISTS.RESTORE(311, 41)).toBe(`${API_VERSION_PREFIX}/lists/311/records/41/restore`);
+        const record = '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19';
+        expect(ENDPOINTS.LISTS.HISTORY(311, record)).toBe(`${API_VERSION_PREFIX}/lists/311/records/${record}/history`);
+        expect(ENDPOINTS.LISTS.VERSION(311, record, 3)).toBe(`${API_VERSION_PREFIX}/lists/311/records/${record}/versions/3`);
+        expect(ENDPOINTS.LISTS.COMPARE(311, record)).toBe(`${API_VERSION_PREFIX}/lists/311/records/${record}/compare`);
+        expect(ENDPOINTS.LISTS.RESTORE(311, record)).toBe(`${API_VERSION_PREFIX}/lists/311/records/${record}/restore`);
     });
 
     it('builds the export address', () => {
@@ -68,13 +68,14 @@ describe('ENDPOINTS.LISTS', () => {
     });
 
     it('encodes the action id and the field key, the only free-text segments', () => {
-        expect(ENDPOINTS.LISTS.QUICK_ACTION(311, 41, 'mark_done')).toBe(`${API_VERSION_PREFIX}/lists/311/records/41/actions/mark_done`);
-        expect(ENDPOINTS.LISTS.QUICK_ACTION(311, 41, 'a/b?c')).toBe(`${API_VERSION_PREFIX}/lists/311/records/41/actions/a%2Fb%3Fc`);
-        expect(ENDPOINTS.LISTS.VERSION_FILE(311, 41, 2, 'section_9/..')).toBe(
-            `${API_VERSION_PREFIX}/lists/311/records/41/versions/2/files/section_9%2F..`,
+        const record = '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19';
+        expect(ENDPOINTS.LISTS.QUICK_ACTION(311, record, 'mark_done')).toBe(`${API_VERSION_PREFIX}/lists/311/records/${record}/actions/mark_done`);
+        expect(ENDPOINTS.LISTS.QUICK_ACTION(311, record, 'a/b?c')).toBe(`${API_VERSION_PREFIX}/lists/311/records/${record}/actions/a%2Fb%3Fc`);
+        expect(ENDPOINTS.LISTS.VERSION_FILE(311, record, 2, 'section_9/..')).toBe(
+            `${API_VERSION_PREFIX}/lists/311/records/${record}/versions/2/files/section_9%2F..`,
         );
-        expect(ENDPOINTS.LISTS.CURRENT_FILE(311, 41, 'portrait')).toBe(
-            `${API_VERSION_PREFIX}/lists/311/records/41/files/portrait`,
+        expect(ENDPOINTS.LISTS.CURRENT_FILE(311, record, 'portrait')).toBe(
+            `${API_VERSION_PREFIX}/lists/311/records/${record}/files/portrait`,
         );
     });
 });

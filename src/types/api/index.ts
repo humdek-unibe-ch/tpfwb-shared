@@ -5,6 +5,10 @@ SPDX-License-Identifier: MPL-2.0
 export * from './envelope';
 export * from './auth';
 export * from './forms';
+export * from './data-config';
+export * from './push';
+export * from './activity';
+export * from './admin';
 export * from './revisions';
 export * from './form-lists';
 export * from './language';
