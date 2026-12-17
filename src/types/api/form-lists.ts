@@ -143,7 +143,7 @@ export interface IFormListServedState {
     sort: IFormListSort[];
     /** Control id to the control's raw value. */
     filters: Record<string, string>;
-    record: number | null;
+    record: string | null;
     mode: TFormListMode | null;
     /** The URL parameters (`news.page`, `news.q`, ...) that express this state; build links from them. */
     query: Record<string, string>;
@@ -180,7 +180,7 @@ export interface IFormListRecordAccess {
 }
 
 export interface IFormListRow extends IFormListRecordAccess {
-    record_id: number;
+    record_id: string;
     entry_date: string;
     /** Send back as `expected_version` when changing the record. */
     version: number;
@@ -203,7 +203,7 @@ export interface IFormListRow extends IFormListRecordAccess {
 
 /** The record that is open (view or edit). */
 export interface IFormListSelected extends IFormListRecordAccess {
-    record_id: number;
+    record_id: string;
     mode: TFormListOpenMode;
     entry_date: string;
     /** Send back as `expected_version` when saving, deleting, running an action or restoring. */
@@ -277,7 +277,7 @@ export type IFormListStateResponse = IBaseApiResponse<IFormListState>;
  */
 export interface IFormStaleVersionData {
     reason: 'stale_version';
-    record_id: number;
+    record_id: string;
     expected_version: number;
     current_version: number;
 }
@@ -291,7 +291,7 @@ export interface IFormListQuickActionRequest extends IFormEffectiveContext {
 }
 
 export interface IFormListQuickActionData {
-    record_id: number;
+    record_id: string;
     /** The record's version after the action. */
     version: number;
     action: string;
@@ -301,7 +301,14 @@ export type IFormListQuickActionResponse = IBaseApiResponse<IFormListQuickAction
 
 // -- history -------------------------------------------------------------------------
 
+/** Public list history actor (3h.1): a name and whether it is the caller. No user id. */
 export interface IFormListActor {
+    name: string | null;
+    is_self: boolean;
+}
+
+/** Admin record history actor: today's keys, including the integer user id. */
+export interface IAdminFormListActor {
     id: number;
     name: string | null;
 }
@@ -316,9 +323,8 @@ export interface IFormListRevision {
     /** Who wrote it (C2); independent of CMS impersonation. */
     actor_kind?: TRevisionActorKind;
     actor: IFormListActor | null;
-    impersonated_by: IFormListActor | null;
-    /** Scheduled job that wrote this revision, when the door is `job`. */
-    job_id?: number | null;
+    /** Public history never names an impersonator. */
+    impersonated_by: null;
     restored_from_version: number | null;
     /** The number of fields the revision changed. */
     changed_fields: number;
@@ -475,7 +481,7 @@ export interface IFormListRestoreRequest extends IFormEffectiveContext {
 export interface IFormListRestorePreview {
     dry_run: true;
     restorable: boolean;
-    record_id: number;
+    record_id: string;
     from_version: number;
     current_version: number;
     changes: IFormListRestoreChange[];
@@ -484,7 +490,7 @@ export interface IFormListRestorePreview {
 
 export interface IFormListRestoreResult {
     dry_run: false;
-    record_id: number;
+    record_id: string;
     restored_from_version: number;
     /** The record's version after the restore (unchanged when nothing differed). */
     version: number;
@@ -495,7 +501,7 @@ export type TFormListRestoreData = IFormListRestorePreview | IFormListRestoreRes
 /** `data` of the 422 envelope a restore that cannot be applied whole answers with. Nothing was applied. */
 export interface IFormListRestoreBlockedData {
     reason: 'restore_blocked';
-    record_id: number;
+    record_id: string;
     from_version: number;
     blockers: IFormListRestoreBlocker[];
 }
@@ -507,6 +513,61 @@ export type IFormListRestoreResponse = IBaseApiResponse<TFormListRestoreData>;
 
 // -- admin data-browser history (same payloads, no page_id) -------------------------
 
+/** One admin revision: today's keys, including `job_id` and integer actor ids. */
+export interface IAdminFormListRevision {
+    version: number;
+    created_at: string;
+    operation: TDataRevisionOperation;
+    source: TDataRevisionSource;
+    actor_kind?: TRevisionActorKind;
+    actor: IAdminFormListActor | null;
+    impersonated_by: IAdminFormListActor | null;
+    job_id?: number | null;
+    restored_from_version: number | null;
+    changed_fields: number;
+    is_checkpoint: boolean;
+    content_ref?: string | null;
+    page_ref?: string | null;
+    random_seed?: string | null;
+}
+
+export interface IAdminDataRecordHistoryData {
+    items: IAdminFormListRevision[];
+    total: number;
+    page: number;
+    page_size: number;
+    current_version: number;
+}
+
+export interface IAdminDataRecordVersionData {
+    revision: {
+        revision: IAdminFormListRevision;
+        changes: TFormListChange[];
+    };
+    state: IFormListVersionData['state'];
+}
+
+export type IAdminDataRecordCompareData = IFormListCompareData;
+
+export interface IAdminDataRecordRestorePreview {
+    dry_run: true;
+    restorable: boolean;
+    record_id: number;
+    from_version: number;
+    current_version: number;
+    changes: IFormListRestoreChange[];
+    blockers: IFormListRestoreBlocker[];
+}
+
+export interface IAdminDataRecordRestoreResult {
+    dry_run: false;
+    record_id: number;
+    restored_from_version: number;
+    version: number;
+}
+
+export type TAdminDataRecordRestoreData = IAdminDataRecordRestorePreview | IAdminDataRecordRestoreResult;
+
 /** Restore body for the data browser (contract 6); no page context. */
 export interface IAdminDataRecordRestoreRequest {
     version: number;
@@ -515,7 +576,7 @@ export interface IAdminDataRecordRestoreRequest {
     dry_run?: boolean;
 }
 
-export type IAdminDataRecordHistoryResponse = IFormListHistoryResponse;
-export type IAdminDataRecordVersionResponse = IFormListVersionResponse;
-export type IAdminDataRecordCompareResponse = IFormListCompareResponse;
-export type IAdminDataRecordRestoreResponse = IFormListRestoreResponse;
+export type IAdminDataRecordHistoryResponse = IBaseApiResponse<IAdminDataRecordHistoryData>;
+export type IAdminDataRecordVersionResponse = IBaseApiResponse<IAdminDataRecordVersionData>;
+export type IAdminDataRecordCompareResponse = IBaseApiResponse<IAdminDataRecordCompareData>;
+export type IAdminDataRecordRestoreResponse = IBaseApiResponse<TAdminDataRecordRestoreData>;

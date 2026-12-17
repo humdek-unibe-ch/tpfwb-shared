@@ -24,6 +24,11 @@ import {
  * refuses and write what it echoes.
  */
 const RULES: IFormListUrlRules = { sortable: ['title', 'entry_date'], controls: ['state'] };
+const RECORD_17 = '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19';
+const RECORD_8 = '4a3c9d2e-0e5b-4c8f-9a32-1d7e6b5f4c20';
+const RECORD_12 = '5b4d8e2a-1c6f-4d9a-8b43-2e8f7c6d5a41';
+const RECORD_5 = '6c5e9f3b-2d70-4eab-9c54-3f908d7e6b52';
+const RECORD_1 = '7d6f0a4c-3e81-4fbc-ad65-4a019e8f7c63';
 
 function parsed(query: string, rules: IFormListUrlRules = RULES): IFormListUrlState {
     const result = parseFormListQuery(query, 'tasks', rules);
@@ -55,7 +60,7 @@ describe('parseFormListQuery', () => {
     });
 
     it('round trips everything a visitor can choose through the URL', () => {
-        const query = 'tasks.page=3&tasks.q=write+report&tasks.sort=title%3Aasc%2Centry_date%3Adesc&tasks.f.state=open&tasks.record=17&tasks.mode=edit';
+        const query = `tasks.page=3&tasks.q=write+report&tasks.sort=title%3Aasc%2Centry_date%3Adesc&tasks.f.state=open&tasks.record=${RECORD_17}&tasks.mode=edit`;
         const state = parsed(query);
 
         expect(state).toEqual({
@@ -66,7 +71,7 @@ describe('parseFormListQuery', () => {
                 { field: 'entry_date', direction: 'desc' },
             ],
             filters: { state: 'open' },
-            record: 17,
+            record: RECORD_17,
             mode: 'edit',
         });
 
@@ -76,7 +81,7 @@ describe('parseFormListQuery', () => {
             'tasks.q': 'write report',
             'tasks.sort': 'title:asc,entry_date:desc',
             'tasks.f.state': 'open',
-            'tasks.record': '17',
+            'tasks.record': RECORD_17,
             'tasks.mode': 'edit',
         });
         expect(Object.keys(written)).toEqual([
@@ -98,7 +103,7 @@ describe('parseFormListQuery', () => {
     });
 
     it('views a record that comes without a mode', () => {
-        expect(parsed('tasks.record=8').mode).toBe('view');
+        expect(parsed(`tasks.record=${RECORD_8}`).mode).toBe('view');
     });
 
     it('treats an empty filter value as no filter and a blank search as no search', () => {
@@ -154,8 +159,9 @@ describe('parseFormListQuery', () => {
         ['sort twice on a column', 'tasks.sort=title:asc,title:desc', 'invalid_list_parameter', 400],
         ['too many sort keys', 'tasks.sort=title:asc,entry_date:desc,title:desc,x:asc', 'invalid_list_parameter', 400],
         ['record not a number', 'tasks.record=abc', 'invalid_list_parameter', 400],
-        ['unknown mode', 'tasks.record=1&tasks.mode=delete', 'invalid_list_parameter', 400],
-        ['create with a record', 'tasks.record=1&tasks.mode=create', 'invalid_list_parameter', 400],
+        ['record is a counting number', 'tasks.record=17', 'invalid_list_parameter', 400],
+        ['unknown mode', `tasks.record=${RECORD_1}&tasks.mode=delete`, 'invalid_list_parameter', 400],
+        ['create with a record', `tasks.record=${RECORD_1}&tasks.mode=create`, 'invalid_list_parameter', 400],
         ['edit without a record', 'tasks.mode=edit', 'invalid_list_parameter', 400],
         ['view without a record', 'tasks.mode=view', 'invalid_list_parameter', 400],
         ['value over the length limit', `tasks.f.state=${'x'.repeat(1001)}`, 'invalid_list_parameter', 400],
@@ -182,22 +188,22 @@ describe('parseFormListQuery', () => {
     it('forbids, not malforms, a mode the list does not offer', () => {
         const readOnly: IFormListUrlRules = { ...RULES, allowCreate: false, allowUpdate: false };
 
-        for (const query of ['tasks.mode=create', 'tasks.record=1&tasks.mode=edit']) {
+        for (const query of ['tasks.mode=create', `tasks.record=${RECORD_1}&tasks.mode=edit`]) {
             const error = refusedWith(query, readOnly);
             expect(error.status).toBe(403);
             expect(error.reason).toBe('operation_disabled');
         }
-        expect(parsed('tasks.record=1&tasks.mode=view', readOnly).mode).toBe('view');
+        expect(parsed(`tasks.record=${RECORD_1}&tasks.mode=view`, readOnly).mode).toBe('view');
     });
 
     it('accepts mode=history as a deep link to the history tab', () => {
-        expect(parsed('tasks.record=8&tasks.mode=history').mode).toBe('history');
-        expect(parsed('tasks.record=8&tasks.mode=history').record).toBe(8);
+        expect(parsed(`tasks.record=${RECORD_8}&tasks.mode=history`).mode).toBe('history');
+        expect(parsed(`tasks.record=${RECORD_8}&tasks.mode=history`).record).toBe(RECORD_8);
     });
 
     it('forbids history when the list does not offer it', () => {
         const noHistory: IFormListUrlRules = { ...RULES, showHistory: false };
-        const error = refusedWith('tasks.record=1&tasks.mode=history', noHistory);
+        const error = refusedWith(`tasks.record=${RECORD_1}&tasks.mode=history`, noHistory);
         expect(error.status).toBe(403);
         expect(error.reason).toBe('history_disabled');
     });
@@ -256,7 +262,7 @@ describe('applyFormListUrlChange', () => {
         q: 'anna',
         sort: [{ field: 'title', direction: 'asc' }],
         filters: { state: 'open' },
-        record: 8,
+        record: RECORD_8,
         mode: 'edit',
     };
 
@@ -287,21 +293,21 @@ describe('applyFormListUrlChange', () => {
     it('keeps the open record when the list is narrowed: the server reads it outside the visitor filters', () => {
         const narrowed = applyFormListUrlChange(wide, { type: 'filter', id: 'state', value: 'done' });
 
-        expect(narrowed.record).toBe(8);
+        expect(narrowed.record).toBe(RECORD_8);
         expect(narrowed.mode).toBe('edit');
     });
 
     it('resets search, sort, filters and page but not the record', () => {
         expect(applyFormListUrlChange(wide, { type: 'reset' })).toEqual({
-            page: 1, q: null, sort: [], filters: {}, record: 8, mode: 'edit',
+            page: 1, q: null, sort: [], filters: {}, record: RECORD_8, mode: 'edit',
         });
     });
 
     it('opens, creates and closes a record keeping the list state', () => {
         const closed = applyFormListUrlChange(wide, { type: 'close' });
         expect(closed).toEqual({ ...wide, record: null, mode: null });
-        expect(applyFormListUrlChange(closed, { type: 'open', record: 12 })).toMatchObject({ record: 12, mode: 'view' });
-        expect(applyFormListUrlChange(closed, { type: 'open', record: 12, mode: 'edit' })).toMatchObject({ record: 12, mode: 'edit' });
+        expect(applyFormListUrlChange(closed, { type: 'open', record: RECORD_12 })).toMatchObject({ record: RECORD_12, mode: 'view' });
+        expect(applyFormListUrlChange(closed, { type: 'open', record: RECORD_12, mode: 'edit' })).toMatchObject({ record: RECORD_12, mode: 'edit' });
         expect(applyFormListUrlChange(wide, { type: 'create' })).toMatchObject({ record: null, mode: 'create', q: 'anna' });
     });
 
@@ -326,7 +332,7 @@ describe('applyFormListUrlChange', () => {
         state = applyFormListUrlChange(state, { type: 'search', q: 'write' });
         state = applyFormListUrlChange(state, { type: 'filter', id: 'state', value: 'open' });
         state = applyFormListUrlChange(state, { type: 'page', page: 2 });
-        state = applyFormListUrlChange(state, { type: 'open', record: 5, mode: 'edit' });
+        state = applyFormListUrlChange(state, { type: 'open', record: RECORD_5, mode: 'edit' });
 
         expect(parseFormListQuery(formListQueryString('', 'tasks', state), 'tasks', RULES)).toEqual({ ok: true, state });
     });

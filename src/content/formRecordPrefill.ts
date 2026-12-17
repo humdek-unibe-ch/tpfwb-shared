@@ -12,6 +12,7 @@
  */
 
 import type { IFormListFilesCell, IFormListFileValue } from '../types/api/form-lists';
+import { isPublicId } from '../utils/publicId';
 
 /** Per-language value for a translatable form field. */
 export interface IFormRecordPrefillTranslatedValue {
@@ -31,7 +32,7 @@ export type TFormRecordPrefillFieldValue =
     | TFormRecordPrefillFileValue;
 
 export interface IFormRecordPrefill {
-    recordId: number | null;
+    recordId: string | null;
     values: Record<string, TFormRecordPrefillFieldValue>;
     /**
      * The version the record had when the page was built (`_version` of its rows). Send it back
@@ -141,7 +142,7 @@ export function asFilesCell(value: unknown): TFormRecordPrefillFileValue | null 
  * Parse hydrated `section_data` rows into `{ recordId, values }`.
  *
  * - Missing / empty / non-array `section_data` → empty create state.
- * - Rows without a numeric `record_id` are ignored.
+ * - Rows whose `record_id` is not a public id are ignored.
  * - Translatable fields accumulate `{ language_id, value }[]` (the value of the
  *   row without a language is kept only until a row of a language arrives).
  * - Non-translatable fields prefer the row without a language (`id_languages`
@@ -153,8 +154,8 @@ export function parseFormRecordPrefill(section: IFormRecordPrefillSection): IFor
         return { recordId: null, values: {} };
     }
 
-    const recordGroups: Record<number, Record<string, TFormRecordPrefillFieldValue>> = {};
-    const recordVersions: Record<number, number> = {};
+    const recordGroups: Record<string, Record<string, TFormRecordPrefillFieldValue>> = {};
+    const recordVersions: Record<string, number> = {};
 
     for (const row of sectionDataArray) {
         if (!row || typeof row !== 'object' || Array.isArray(row)) {
@@ -162,12 +163,7 @@ export function parseFormRecordPrefill(section: IFormRecordPrefillSection): IFor
         }
         const record = row as Record<string, unknown>;
         const rawRecordId = record.record_id;
-        const recordId =
-            typeof rawRecordId === 'number'
-                ? rawRecordId
-                : typeof rawRecordId === 'string' && rawRecordId.trim() !== '' && Number.isFinite(Number(rawRecordId))
-                  ? Number(rawRecordId)
-                  : null;
+        const recordId = typeof rawRecordId === 'string' && isPublicId(rawRecordId) ? rawRecordId : null;
         if (recordId === null) {
             continue;
         }
@@ -244,7 +240,7 @@ export function parseFormRecordPrefill(section: IFormRecordPrefillSection): IFor
         return { recordId: null, values: {} };
     }
 
-    const id = Number(firstRecordId);
+    const id = firstRecordId;
     const version = recordVersions[id];
     return version === undefined
         ? { recordId: id, values: recordGroups[id] ?? {} }

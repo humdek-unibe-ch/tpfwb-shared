@@ -37,21 +37,27 @@ export interface IFormEffectiveContext {
 export interface IFormSubmitRequest extends IFormEffectiveContext {
     section_id: number;
     page_id?: number;
-    record_id?: number;
+    record_id?: string;
     form_data: Record<string, unknown>;
     /**
-     * Participant this write is made for (contract C6). Accepted only when the
-     * form has `allow_on_behalf` on, the caller holds `form.on_behalf` and
-     * manages the participant; otherwise `403 user_not_managed`. Multipart
-     * sends it as text. `id_users` in the body stays refused with 400.
+     * Participant this write is made for (contract C6). The public id of the
+     * user. Accepted only when the form has `allow_on_behalf` on, the caller
+     * holds `form.on_behalf` and manages the participant; otherwise
+     * `403 user_not_managed`. Multipart sends it as text. `id_users` and
+     * `on_behalf_of_user_id` in the body stay refused with 400.
      */
-    on_behalf_of_user_id?: number;
+    on_behalf_of?: string;
+    /**
+     * Optional public id of the scheduled job whose push this write follows.
+     * Stored as `prompt_ref` only when the caller is a recipient of that job.
+     */
+    prompt?: string;
 }
 
 export interface IFormUpdateRequest extends IFormEffectiveContext {
     section_id: number;
     page_id?: number;
-    record_id?: number;
+    record_id?: string;
     form_data: Record<string, unknown>;
     /**
      * The record the update changes: `{ record_id }` alone, or the documented
@@ -70,12 +76,14 @@ export interface IFormUpdateRequest extends IFormEffectiveContext {
      * optional only so the refusal can carry its reason; the type does not.
      */
     expected_version: number;
-    /** See {@link IFormSubmitRequest.on_behalf_of_user_id}. */
-    on_behalf_of_user_id?: number;
+    /** See {@link IFormSubmitRequest.on_behalf_of}. */
+    on_behalf_of?: string;
+    /** See {@link IFormSubmitRequest.prompt}. */
+    prompt?: string;
 }
 
 export interface IFormDeleteRequest extends IFormEffectiveContext {
-    record_id: number;
+    record_id: string;
     page_id?: number;
     /** The form's section, or the id of the entry list the record belongs to. */
     section_id: number;
@@ -85,8 +93,8 @@ export interface IFormDeleteRequest extends IFormEffectiveContext {
      * or malformed, 409 `stale_version` when old).
      */
     expected_version: number;
-    /** See {@link IFormSubmitRequest.on_behalf_of_user_id}. */
-    on_behalf_of_user_id?: number;
+    /** See {@link IFormSubmitRequest.on_behalf_of}. */
+    on_behalf_of?: string;
 }
 
 /**
@@ -169,7 +177,7 @@ export type TFormWriteRefusalReason =
  * `config/schemas/api/v1/responses/frontend/form_submitted.json`.
  */
 export interface IFormSubmitData {
-    record_id: number;
+    record_id: string;
     section_id: number;
     page_id: number;
     submitted_at: string;
@@ -184,7 +192,7 @@ export interface IFormSubmitData {
  * update response carries `updated_at`, not `submitted_at`/`user_authenticated`).
  */
 export interface IFormUpdateData {
-    record_id: number;
+    record_id: string;
     section_id: number;
     page_id: number;
     updated_at: string;
@@ -198,7 +206,7 @@ export interface IFormUpdateData {
  * soft: the record's history is kept.
  */
 export interface IFormDeleteData {
-    record_id: number;
+    record_id: string;
     section_id?: number;
     page_id?: number;
     /** The record's version after the delete. */

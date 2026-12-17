@@ -31,6 +31,7 @@ import type {
     IFormStaleVersionData,
 } from '../types/api/form-lists';
 import type { IFormInputError, IFormInvalidData, TFormInputRule } from '../types/api/forms';
+import { isPublicId } from '../utils/publicId';
 
 interface IListErrorShape {
     response?: {
@@ -68,7 +69,7 @@ export function getFormStaleVersion(error: unknown): IFormStaleVersionData | nul
         return null;
     }
     const { record_id: recordId, expected_version: expected, current_version: current } = found.data;
-    if (typeof recordId !== 'number' || typeof expected !== 'number' || typeof current !== 'number') {
+    if (typeof recordId !== 'string' || !isPublicId(recordId) || typeof expected !== 'number' || typeof current !== 'number') {
         return null;
     }
 
@@ -82,7 +83,7 @@ export function getFormListRestoreBlocked(error: unknown): IFormListRestoreBlock
         return null;
     }
     const { record_id: recordId, from_version: fromVersion, blockers } = found.data;
-    if (typeof recordId !== 'number' || typeof fromVersion !== 'number' || !Array.isArray(blockers)) {
+    if (typeof recordId !== 'string' || !isPublicId(recordId) || typeof fromVersion !== 'number' || !Array.isArray(blockers)) {
         return null;
     }
 

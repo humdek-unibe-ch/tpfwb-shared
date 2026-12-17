@@ -9,7 +9,7 @@
  * thing on both and on the server.
  *
  *     <key>.page=2   <key>.q=anna   <key>.sort=title:asc,entry_date:desc
- *     <key>.f.<id>=value   <key>.record=17   <key>.mode=view|edit|create
+ *     <key>.f.<id>=value   <key>.record=<public id>   <key>.mode=view|edit|create
  *
  * The parser mirrors the backend `FormListUrlStateParser` rule for rule: it is
  * strict, so a parameter in the list's namespace that is unknown, repeated,
@@ -25,6 +25,7 @@
  * URL.
  */
 import type { IFormListSort, TFormListMode } from '../types/api/form-lists';
+import { isPublicId } from '../utils/publicId';
 
 export const FORM_LIST_MODES: readonly TFormListMode[] = ['view', 'edit', 'create', 'history'];
 /** The largest page number a URL may name. */
@@ -52,7 +53,7 @@ export interface IFormListUrlState {
     /** Control id to the control's raw value (a control without a value is absent). */
     filters: Record<string, string>;
     /** The record that is open. */
-    record: number | null;
+    record: string | null;
     /** `view`, `edit` or `create`; null = the list only. */
     mode: TFormListMode | null;
 }
@@ -101,7 +102,7 @@ export type TFormListUrlChange =
     | { type: 'sort'; sort: readonly IFormListSort[] }
     | { type: 'filter'; id: string; value: string | null }
     | { type: 'reset' }
-    | { type: 'open'; record: number; mode?: 'view' | 'edit' | 'history' }
+    | { type: 'open'; record: string; mode?: 'view' | 'edit' | 'history' }
     | { type: 'create' }
     | { type: 'close' };
 
@@ -150,7 +151,7 @@ export function parseFormListQuery(
     let q: string | null = null;
     let sort: IFormListSort[] = [];
     const filters: Record<string, string> = {};
-    let record: number | null = null;
+    let record: string | null = null;
     let mode: TFormListMode | null = null;
 
     for (const [name, value] of own) {
@@ -186,11 +187,10 @@ export function parseFormListQuery(
             }
             sort = sorts;
         } else if (suffix === 'record') {
-            const parsed = positiveInt(value);
-            if (parsed === null) {
-                return refused(400, 'invalid_list_parameter', name, `The parameter "${name}" is a positive whole number.`);
+            if (!isPublicId(value)) {
+                return refused(400, 'invalid_list_parameter', name, `The parameter "${name}" is a public id.`);
             }
-            record = parsed;
+            record = value;
         } else if (suffix === 'mode') {
             if (!isMode(value)) {
                 return refused(400, 'invalid_list_parameter', name, `The mode in "${name}" is view, edit, create or history.`);
@@ -347,7 +347,7 @@ export function pickFormListQuery(query: string | URLSearchParams): string {
 }
 
 /**
- * The route parameters of a page as the list state request names them: `route[record_id]=3`.
+ * The route parameters of a page as the list state request names them: `route[record_id]=<public id>`.
  *
  * A page with a route (`/team/{record_id}`) draws the layout of a record with `{{route.record_id}}`, so the
  * state of a list depends on the route as well as on the page. The client repeats the declared parameters
