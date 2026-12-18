@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5 - 2026-12-18
+
+- The data source preview carries rows (D332) and its types match the backend schema; the activity log's pagination is pageSize, totalCount, totalPages, hasNext, hasPrevious; history kind activity_settings.
+- Breaking for consumers: IAdminActivityEventsData.pagination, IQueryPreviewData.
+
 ## 0.1.4 - 2026-12-18
 
 - A signed-in person is named by public id: `IUserData.id`, `ILoginUser.id` and `IJwtPayload.sub` are strings (UUID v4). `IImpersonationStatusEvent` names nobody by id; `expiresAt` is a number (unix seconds).
