@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4 - 2026-12-18
+
+- A signed-in person is named by public id: `IUserData.id`, `ILoginUser.id` and `IJwtPayload.sub` are strings (UUID v4). `IImpersonationStatusEvent` names nobody by id; `expiresAt` is a number (unix seconds).
+- Breaking for consumers: the three ids above.
+
 ## 0.1.3 - 2026-12-17
 
 - Public ids: `PUBLIC_ID_PATTERN` and `isPublicId`. List rows, form writes and managed users use public ids. Two-factor uses `challenge`; reset-password is `{token, password}`.
