@@ -57,7 +57,8 @@ export interface IUserLanguage {
  * as `X-Acl-Stamp` as well.
  */
 export interface IUserData {
-    id: number;
+    /** The person's public id (UUID v4), never the internal number. */
+    id: string;
     email: string;
     name: string | null;
     user_name: string | null;
@@ -90,9 +91,9 @@ export interface IUserActivity {
     share: boolean | null;
 }
 
-/** JWT claims: the token holds only the user id (plus standard iat/exp). */
+/** JWT claims: the token holds only the person's public id (plus standard iat/exp). */
 export interface IJwtPayload {
-    sub: number;
+    sub: string;
     email?: string;
     iat: number;
     exp: number;

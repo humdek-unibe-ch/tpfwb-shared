@@ -53,7 +53,8 @@ export interface IResetPasswordRequest {
 
 /** The five fields `login.json` sends with the tokens. */
 export interface ILoginUser {
-    id: number;
+    /** The person's public id (UUID v4), never the internal number. */
+    id: string;
     email: string;
     name: string;
     language_id: number | null;

@@ -104,6 +104,8 @@ describe('exports', () => {
         expectTypeOf<IResolvePageResponse['data']>().toHaveProperty('activity');
         expectTypeOf<ISystemUpdateEvent>().toHaveProperty('progressPercent');
         expectTypeOf<IImpersonationStatusEvent>().toHaveProperty('active');
+        expectTypeOf<IImpersonationStatusEvent>().not.toHaveProperty('targetUserId');
+        expectTypeOf<IImpersonationStatusEvent>().not.toHaveProperty('adminUserId');
         expectTypeOf<IPluginStateEvent>().toHaveProperty('change');
         expectTypeOf<IPluginOperationProgressEvent>().toHaveProperty('percent');
         expectTypeOf<IPluginEvent>().toHaveProperty('payload');

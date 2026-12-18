@@ -34,7 +34,7 @@ describe('auth types', () => {
             name: 'English',
         };
         const user: IUserData = {
-            id: 10,
+            id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00',
             email: 'qa@example.com',
             name: 'QA',
             user_name: 'qa',
@@ -59,9 +59,10 @@ describe('auth types', () => {
         expectTypeOf(user.roles[0].is_superuser).toEqualTypeOf<boolean>();
         expectTypeOf(role.is_superuser).toEqualTypeOf<true>();
         expectTypeOf(user.timezone).toEqualTypeOf<IUserTimezone | null>();
+        expectTypeOf<IUserData['id']>().toEqualTypeOf<string>();
 
         const loginUser: ILoginUser = {
-            id: 10,
+            id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00',
             email: 'qa@example.com',
             name: 'QA',
             language_id: 1,
@@ -69,5 +70,6 @@ describe('auth types', () => {
         };
         expectTypeOf<ILoginSuccessData['user']>().toEqualTypeOf<ILoginUser>();
         expectTypeOf(loginUser).toEqualTypeOf<ILoginUser>();
+        expectTypeOf<ILoginUser['id']>().toEqualTypeOf<string>();
     });
 });

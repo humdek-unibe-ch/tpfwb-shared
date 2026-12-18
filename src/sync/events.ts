@@ -32,10 +32,9 @@ export interface ISystemUpdateEvent {
 
 export interface IImpersonationStatusEvent {
     active: boolean;
-    targetUserId: number;
-    adminUserId: number;
     targetEmail?: string;
-    expiresAt?: string;
+    /** Unix seconds. */
+    expiresAt?: number;
     expiresIn?: number;
 }
 
