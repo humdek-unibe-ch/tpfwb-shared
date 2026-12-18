@@ -56,6 +56,8 @@ export type TRevisionHistoryKind =
     | 'asset_folder'
     | 'plugin_settings'
     | 'scheduler_settings'
+    /** the settings page of participant activity; its route needs only admin.activity.read */
+    | 'activity_settings'
     | 'registration_code'
     | 'firebase_app';
 

@@ -255,6 +255,7 @@ export const ENDPOINTS = {
         PLUGIN_SETTINGS: (pluginId: number): string =>
             `${API_VERSION_PREFIX}/admin/plugins/${pluginId}/settings/history`,
         SCHEDULER_SETTINGS: `${API_VERSION_PREFIX}/admin/scheduled-jobs/runner/settings/history`,
+        ACTIVITY_SETTINGS: `${API_VERSION_PREFIX}/admin/activity/settings/history`,
         REGISTRATION_CODE: (id: number): string =>
             `${API_VERSION_PREFIX}/admin/registration-codes/${id}/history`,
         FIREBASE_APP: (id: number): string => `${API_VERSION_PREFIX}/admin/push/apps/${id}/history`,

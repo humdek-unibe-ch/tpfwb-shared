@@ -188,6 +188,27 @@ const RESPONSE_SCHEMA_MAPPING = [
         requiredPath: ['properties', 'data', 'required'],
     },
     {
+        schemaFile: 'responses/admin/activity/events.json',
+        sourceFile: 'src/types/api/activity.ts',
+        label: 'activity log (events, pagination)',
+        requiredPath: ['properties', 'data', 'required'],
+    },
+    {
+        // Top-level keys of the activity log are `events` and `pagination`; this
+        // entry compares the nested pagination names (`pageSize`, `totalCount`, …)
+        // so a rename like `total` cannot slip through.
+        schemaFile: 'responses/admin/activity/events.json',
+        sourceFile: 'src/types/api/activity.ts',
+        label: 'activity log pagination (page, pageSize, totalCount, …)',
+        requiredPath: ['properties', 'data', 'properties', 'pagination', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/data_query_preview.json',
+        sourceFile: 'src/types/api/data-config.ts',
+        label: 'data source preview',
+        requiredPath: ['required'],
+    },
+    {
         schemaFile: 'responses/frontend/notification_opened.json',
         sourceFile: 'src/types/api/push.ts',
         label: 'notification opened (opened)',

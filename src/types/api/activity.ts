@@ -114,7 +114,7 @@ export interface IAdminActivityEventsQuery {
 
 export interface IAdminActivityEventsData {
     events: IAdminActivityEvent[];
-    pagination: { page: number; page_size: number; total: number };
+    pagination: { page: number; pageSize: number; totalCount: number; totalPages: number; hasNext: boolean; hasPrevious: boolean };
 }
 
 export type IAdminActivityEventsResponse = IBaseApiResponse<IAdminActivityEventsData>;

@@ -16,6 +16,7 @@ import {
     type IActivitySettings,
     type IActivitySetupPage,
     type IAdminActivityEvent,
+    type IAdminActivityEventsData,
     type IAuthEventsBootstrap,
     type IAuthEventsTopic,
     type ICreateFirebaseAppRequest,
@@ -33,6 +34,7 @@ import {
     type IPluginEvent,
     type IPluginOperationProgressEvent,
     type IPluginStateEvent,
+    type IQueryPreviewData,
     type IQueryPreviewRequest,
     type IRegisterDeviceRequest,
     type IRemoveDeviceRequest,
@@ -84,6 +86,9 @@ describe('exports', () => {
         expectTypeOf<IDataFilterGroup>().toHaveProperty('children');
         expectTypeOf<IDataFilterCondition>().toHaveProperty('operator');
         expectTypeOf<IQueryPreviewRequest>().toHaveProperty('table');
+        expectTypeOf<IAdminActivityEventsData['pagination']>().toHaveProperty('totalCount');
+        expectTypeOf<IQueryPreviewData>().toHaveProperty('rows');
+        expect(ENDPOINTS.ADMIN_HISTORY.ACTIVITY_SETTINGS).toBe('/cms-api/v1/admin/activity/settings/history');
         expectTypeOf<TRevisionKind>().toMatchTypeOf<'firebase_app'>();
         expectTypeOf<IScheduledJobRunnerSettings>().toHaveProperty('tick_seconds');
         expectTypeOf<IScheduledJobRunnerStatus>().toHaveProperty('settings');

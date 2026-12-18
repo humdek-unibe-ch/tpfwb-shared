@@ -97,27 +97,30 @@ export interface IQueryPreviewRequest {
     sort?: IDataConfigSort[] | null;
     limit?: number;
     current_user?: boolean;
+    retrieve?: TDataConfigRetrieve;
     section_id?: number;
     route_params?: Record<string, string>;
     route_requirements?: Record<string, string>;
 }
 
-/** Answer of the query preview, as the schema of today plus the structured filter. */
+/** Answer of the query preview, as the schema of `responses/admin/data_query_preview.json`. */
 export interface IQueryPreviewData {
     data_table: { id: number; name: string; displayName: string | null } | null;
     columns: Array<{ fieldKey: string | null; displayName: string | null; standard: boolean }>;
     route_params: Record<string, string>;
     route_requirements: Record<string, string>;
-    raw_filter: IDataFilterGroup | null;
-    prepared_filter: IDataFilterGroup | null;
-    selected_columns: string[];
+    raw_filter: string;
+    prepared_filter: string;
+    selected_columns: string;
     own_entries_only: boolean;
-    language_id: number | null;
-    timezone_code: string | null;
+    language_id: number;
+    timezone_code: string;
     errors: string[];
     warnings: string[];
-    stored_procedure: string | null;
-    sql_shape: string | null;
+    stored_procedure: { name: string; call: string; parameters: Record<string, unknown> };
+    sql_shape: string;
+    /** The records the page would read first, at most 25; null when a value is missing. */
+    rows: Array<Record<string, string | null>> | null;
 }
 
 export type IQueryPreviewResponse = IBaseApiResponse<IQueryPreviewData>;
