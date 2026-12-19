@@ -72,6 +72,10 @@ export interface IUserData {
     acl_stamp: string;
     receives_notifications: boolean;
     receives_emails: boolean;
+    /** When the account was created, UTC (ISO 8601 with Z). */
+    created_at: string;
+    /** The last completed sign-in, UTC; null when there was none. */
+    last_login: string | null;
     language: IUserLanguage;
     timezone: IUserTimezone | null;
     roles: IUserRole[];

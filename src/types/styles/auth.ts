@@ -167,6 +167,8 @@ export interface IProfileStyle extends IStyleWithSpacing {
     profile_receive_emails_description?: IContentField<string>;
     activity_share_label?: IContentField<string>;
     activity_share_description?: IContentField<string>;
+    /** The log out button on the profile in the mobile app. */
+    label_logout?: IContentField<string>;
     profile_communication_preferences_button?: IContentField<string>;
     profile_communication_preferences_success?: IContentField<string>;
     profile_communication_preferences_error_general?: IContentField<string>;

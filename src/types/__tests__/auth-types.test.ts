@@ -43,6 +43,7 @@ describe('auth types', () => {
             acl_stamp: '0123456789abcdef',
             receives_notifications: true,
             receives_emails: true,
+            created_at: '2026-12-19T08:08:47Z', last_login: null,
             language,
             timezone,
             roles: [role],
@@ -60,6 +61,7 @@ describe('auth types', () => {
         expectTypeOf(role.is_superuser).toEqualTypeOf<true>();
         expectTypeOf(user.timezone).toEqualTypeOf<IUserTimezone | null>();
         expectTypeOf<IUserData['id']>().toEqualTypeOf<string>();
+        expectTypeOf<IUserData['last_login']>().toEqualTypeOf<string | null>();
 
         const loginUser: ILoginUser = {
             id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00',

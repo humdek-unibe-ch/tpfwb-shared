@@ -145,6 +145,12 @@ export interface IPageContent {
      * fallback from empty `sections` (that was an older-backend shim).
      */
     should_fallback?: boolean;
+    /**
+     * Whether the caller may edit this page in the admin, decided by the server
+     * per request. Always sent by the page endpoints; optional because the type
+     * is also used for payloads built elsewhere.
+     */
+    can_edit?: boolean;
     /** The `page_routes` pattern that matched (e.g. `/reset/{user_id}/{token}`). Resolve responses only. */
     matched_url_pattern?: string | null;
     /** The canonical active route pattern for the page, for canonical-link generation. Resolve responses only. */
