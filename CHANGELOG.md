@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.6 - 2026-12-19
+
+- `IPageContent.can_edit`: the server says whether the caller may edit the page (F279)
+- `IUserData.created_at` and `IUserData.last_login` (F724)
+- `IProfileStyle.label_logout` (F725)
+- Breaking for consumers: code that builds an `IUserData` needs the two dates.
+
 ## 0.1.5 - 2026-12-18
 
 - The data source preview carries rows (D332) and its types match the backend schema; the activity log's pagination is pageSize, totalCount, totalPages, hasNext, hasPrevious; history kind activity_settings.
