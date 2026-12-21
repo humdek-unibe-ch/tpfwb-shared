@@ -193,6 +193,8 @@ export interface IFormListRow extends IFormListRecordAccess {
     page_ref?: string | null;
     /** Exactly the configured columns, by field. */
     values: Record<string, TFormListCellValue>;
+    /** Labels of option fields in the visitor's language, by field; draw these instead of `values` when present (D339). */
+    labels: Record<string, string>;
     /**
      * Only with the `custom` layout: the author's row template rendered for this record, in the
      * shape of page sections (tokens, translations and conditions already resolved). Render them
@@ -216,6 +218,8 @@ export interface IFormListSelected extends IFormListRecordAccess {
     /** Page version at submit (C15). Null when unknown. */
     page_ref?: string | null;
     values: Record<string, TFormListCellValue>;
+    /** Labels of option fields in the visitor's language, by field; draw these instead of `values` when present (D339). */
+    labels: Record<string, string>;
     /** The prefill the inline form receives on a page load; null when the caller cannot edit the record. */
     form_values: Record<string, unknown> | unknown[] | null;
 }
