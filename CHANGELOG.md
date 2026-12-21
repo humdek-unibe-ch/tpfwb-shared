@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7 - 2026-12-21
+
+- New system text keys for visitor labels (contract C3 of `2026-12-21-pre-release-cleanup`).
+- `IFormListRow` and `IFormListSelected` carry `labels: Record<string, string>` beside `values` (D339).
+
 ## 0.1.6 - 2026-12-19
 
 - `IPageContent.can_edit`: the server says whether the caller may edit the page (F279)
