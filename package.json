@@ -1,6 +1,6 @@
 {
   "name": "@tpfwb/shared",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Shared TypeScript package for TPF Workbench web frontend and mobile app: style registry, types, API contracts, Mantine theme tokens, interpolation helpers, CMS class allow-list.",
   "repository": {
     "type": "git",
