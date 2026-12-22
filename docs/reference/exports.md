@@ -2,8 +2,8 @@
 
 Audience: Developers consuming the shared package.
 Status: active.
-Applies to: `@tpfwb/shared` 0.1.6.
-Last verified: 2026-12-19 (`IPageContent.can_edit`, `IUserData` dates, `IProfileStyle.label_logout`); 2026-12-18 (preview rows, activity pagination, history kind `activity_settings`); 2026-12-18 (own id is the public id, D329); 2026-12-17 (public ids, structured data config, push, activity, one stream, history kinds, `isPublicId`, `REALTIME_EVENTS`, `IHostRealtime`); 2026-12-15 (generated permissions, true auth types, sync tag `attention`, list/loop contract, old record styles removed); 2026-12-14 (brand icon files and exports, D297); 2026-12-12 (rebrand to TPF Workbench / `@tpfwb/shared` 0.1.0, plugin API 0.1.0, `BRAND`); 2026-12-10 (text store: system text catalogue and `resolveSystemText`, text and bundle API types, `meta.message_key`, sync tag `texts`, all Translations kinds, `IMobileHostServices.text`); 2026-12-09 (text store slice: option catalogue items carry `label`, the key encoder in `src/texts/`, `IPageField.translatable`, the language-independent sentinel removed, the Translations kind `section`); 2026-12-04 (SH1 leftover cleanup; manifest `security.requestHeaders`); 2026-12-03 (mobile version check nested `texts`, translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
+Applies to: `@tpfwb/shared` 0.1.8.
+Last verified: 2026-12-22 (optional history `before_label`, `after_label`, `value_label`; `IFormListRow.labels` and `IFormListSelected.labels` from 0.1.7); 2026-12-19 (`IPageContent.can_edit`, `IUserData` dates, `IProfileStyle.label_logout`); 2026-12-18 (preview rows, activity pagination, history kind `activity_settings`); 2026-12-18 (own id is the public id, D329); 2026-12-17 (public ids, structured data config, push, activity, one stream, history kinds, `isPublicId`, `REALTIME_EVENTS`, `IHostRealtime`); 2026-12-15 (generated permissions, true auth types, sync tag `attention`, list/loop contract, old record styles removed); 2026-12-14 (brand icon files and exports, D297); 2026-12-12 (rebrand to TPF Workbench / `@tpfwb/shared` 0.1.0, plugin API 0.1.0, `BRAND`); 2026-12-10 (text store: system text catalogue and `resolveSystemText`, text and bundle API types, `meta.message_key`, sync tag `texts`, all Translations kinds, `IMobileHostServices.text`); 2026-12-09 (text store slice: option catalogue items carry `label`, the key encoder in `src/texts/`, `IPageField.translatable`, the language-independent sentinel removed, the Translations kind `section`); 2026-12-04 (SH1 leftover cleanup; manifest `security.requestHeaders`); 2026-12-03 (mobile version check nested `texts`, translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
 Source of truth: `package.json` `exports`, `src/index.ts`, and the modules under `src/`.
 
 `@tpfwb/shared` is the single source of truth shared by `tpfwb-frontend` and `tpfwb-mobile` for CMS/page/style types, API contracts, theme tokens, and small runtime helpers that mirror backend behavior.
@@ -147,6 +147,10 @@ URL shows different records to different people and a record template can read
 `{{route.record_id}}`. A client repeats the route of the page it shows in the state
 request with `formListRouteQuery(page.route_params)` (`route[record_id]=<public id>`); the server
 checks it against the routes of that page and does not believe it otherwise.
+
+A list row and the open record carry `IFormListRow.labels` and `IFormListSelected.labels` beside `values` (0.1.7, D339): the labels of option fields in the visitor's language. Draw those labels; filters, sort, quick actions and edit keep the codes in `values`.
+
+A public history version, a comparison and a restore preview keep the stored option code in `before`, `after` and `value` and may add `before_label`, `after_label` and `value_label` (0.1.8, D341). The labels are present only for a non-empty option value that is not truncated. Draw the label when it is there. The admin data history does not get these fields.
 
 ## Public ids
 
