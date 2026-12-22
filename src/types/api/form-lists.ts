@@ -378,6 +378,9 @@ export interface IFormListValueChange extends IFormListChangeBase {
     kind: 'value';
     before: string | null;
     after: string | null;
+    /** Label of an option value in the visitor's language; absent for other fields and in the admin history (D341). */
+    before_label?: string;
+    after_label?: string;
 }
 
 export interface IFormListFileChange extends IFormListChangeBase {
@@ -399,6 +402,8 @@ export interface IFormListStateField {
     language_id: number;
     kind: 'value' | 'file';
     value: string | null;
+    /** Label of an option value in the visitor's language; absent for other fields and in the admin history (D341). */
+    value_label?: string;
     files: IFormListHistoricalFile[];
 }
 
@@ -463,6 +468,9 @@ export interface IFormListRestoreChange {
     kind: 'value' | 'file';
     before: string | null;
     after: string | null;
+    /** Label of an option value in the visitor's language; absent for other fields and in the admin history (D341). */
+    before_label?: string;
+    after_label?: string;
     before_files?: IFormListHistoricalFile[];
     after_files?: IFormListHistoricalFile[];
 }
