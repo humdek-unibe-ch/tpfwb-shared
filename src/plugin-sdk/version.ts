@@ -263,7 +263,7 @@ export function assertPluginApiVersion(required: string): void {
             if (error instanceof Error && error.message.startsWith('[plugin-sdk] incompatible')) {
                 throw error;
             }
-            throw new Error(`[plugin-sdk] invalid pluginApiVersion '${required}'.`);
+            throw new Error(`[plugin-sdk] invalid pluginApiVersion '${required}'.`, { cause: error });
         }
     }
     throw new Error(

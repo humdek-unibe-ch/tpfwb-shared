@@ -59,7 +59,7 @@
     "dev": "tsup src/index.ts src/registry/index.ts src/theme/index.ts src/theme/tailwind.ts src/plugin-sdk/index.ts src/plugin-sdk/sync-map.ts src/testing/index.ts --format cjs,esm --dts --watch --no-splitting",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.eslint.json --noEmit",
     "test": "vitest run --passWithNoTests",
     "test:coverage": "vitest run --coverage",
     "test:changed": "vitest run --changed --passWithNoTests",
@@ -81,20 +81,20 @@
     }
   },
   "devDependencies": {
-    "@eslint/js": "^9.18.0",
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.2.15",
-    "@vitest/coverage-istanbul": "^2.1.9",
-    "eslint": "^9.18.0",
-    "eslint-plugin-unused-imports": "^4.1.4",
-    "globals": "^14.0.0",
+    "@types/react": "^19.3.4",
+    "@vitest/coverage-istanbul": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "globals": "^17.15.1",
     "license-check-and-add": "^4.0.5",
-    "react": "^19.2.6",
-    "react-test-renderer": "^19.2.7",
-    "tsup": "^8.3.5",
-    "typescript": "^5.6.0",
-    "typescript-eslint": "^8.18.0",
-    "vitest": "^2.1.0"
+    "react": "^19.3.1",
+    "react-test-renderer": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
   },
   "publishConfig": {
     "access": "public"

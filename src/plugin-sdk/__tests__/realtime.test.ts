@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import { createElement } from 'react';
-import TestRenderer, { act } from 'react-test-renderer';
+import TestRenderer, { act, type ReactTestRenderer } from 'react-test-renderer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -52,7 +52,7 @@ describe('usePluginRealtime', () => {
             return null;
         }
 
-        let renderer: TestRenderer.ReactTestRenderer;
+        let renderer: ReactTestRenderer | undefined;
         act(() => {
             renderer = TestRenderer.create(createElement(Probe));
         });
@@ -66,7 +66,7 @@ describe('usePluginRealtime', () => {
 
         expect(latest).toEqual({ n: 1 });
         act(() => {
-            renderer.unmount();
+            renderer?.unmount();
         });
     });
 

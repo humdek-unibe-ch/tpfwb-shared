@@ -166,6 +166,7 @@ describe('system maintenance contracts', () => {
             mobile_preview_version: '0.2.0',
             plugin_api_version: '2.1',
             database_migration_version: 'Version20260605081254',
+            deployment: 'docker',
             safe_mode: false,
             maintenance_mode: false,
             installed_plugins: [{ id: 'tpfwb-pl-survey_js', version: '0.2.20', compatible: true }],
@@ -199,6 +200,7 @@ describe('system maintenance contracts', () => {
             steps: [{ name: 'backup', status: 'succeeded' }],
             requested_at: '2026-06-08T00:00:00Z',
             updated_at: '2026-06-08T00:01:00Z',
+            manager: { configured: true, last_seen_at: '2026-06-08T00:00:30Z', requested_stale: false },
         };
 
         expect(version.installed_plugins[0]?.compatible).toBe(true);
@@ -269,6 +271,7 @@ describe('system maintenance contracts', () => {
                 steps: [],
                 requested_at: '2026-06-08T00:00:00Z',
                 updated_at: '2026-06-08T00:05:00Z',
+                manager: { configured: true, last_seen_at: '2026-06-08T00:04:00Z', requested_stale: false },
             };
             expect(status.status).toBe(s);
         }
@@ -312,6 +315,7 @@ describe('system maintenance contracts', () => {
                 steps: [{ name: 'migrate', status: 'succeeded' }],
                 requested_at: '2026-06-08T00:00:00Z',
                 updated_at: '2026-06-08T00:05:00Z',
+                manager: { configured: true, last_seen_at: '2026-06-08T00:04:00Z', requested_stale: false },
             },
         };
 
@@ -376,6 +380,8 @@ describe('system maintenance contracts', () => {
             steps: [{ name: 'pull', status: 'succeeded' }],
             requested_at: '2026-06-15T00:00:00Z',
             updated_at: '2026-06-15T00:01:00Z',
+            target_mobile_preview_version: null,
+            manager: { configured: true, last_seen_at: '2026-06-15T00:00:30Z', requested_stale: false },
         };
 
         const accepted: IFrontendUpdateRequestResponse = {

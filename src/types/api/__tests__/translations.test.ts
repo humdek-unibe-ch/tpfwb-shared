@@ -19,6 +19,7 @@ import type {
     ITranslationUnpublishedResponse,
     ITranslationVariablesRef,
     TQueuedJobsChoice,
+    TTranslationKind,
     TTranslationRefusalReason,
 } from '../translations';
 
@@ -49,12 +50,15 @@ describe('translation workbench contracts (C3–C6, C12, K1, K3)', () => {
                     can_update: true,
                     locked_by: null,
                     expected_version: null,
+                    page_id: 94,
+                    context_page_ids: [],
                 },
             ],
         };
 
         const entry = data.entries[0];
-        expectTypeOf(entry.kind).toEqualTypeOf<'page'>();
+        expectTypeOf(entry.kind).toEqualTypeOf<TTranslationKind>();
+        expect(entry.kind).toBe('page');
         expectTypeOf(entry.field_type).toEqualTypeOf<string>();
         expectTypeOf(entry.field_name).toEqualTypeOf<string | null>();
         expectTypeOf(entry.variables).toEqualTypeOf<ITranslationVariablesRef | null>();

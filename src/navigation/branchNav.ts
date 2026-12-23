@@ -271,7 +271,7 @@ export function resolveWebBranchNavContext(
         const currentItem = path[path.length - 1];
         const ownChildren = menuVisibleChildItems(currentItem);
 
-        let branchParent: INavigationMenuItem | null = null;
+        let branchParent: INavigationMenuItem | null;
         let group: INavigationMenuItem[];
         if (ownChildren.length > 0) {
             branchParent = currentItem;

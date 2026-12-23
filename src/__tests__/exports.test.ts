@@ -89,7 +89,7 @@ describe('exports', () => {
         expectTypeOf<IAdminActivityEventsData['pagination']>().toHaveProperty('totalCount');
         expectTypeOf<IQueryPreviewData>().toHaveProperty('rows');
         expect(ENDPOINTS.ADMIN_HISTORY.ACTIVITY_SETTINGS).toBe('/cms-api/v1/admin/activity/settings/history');
-        expectTypeOf<TRevisionKind>().toMatchTypeOf<'firebase_app'>();
+        expectTypeOf<'firebase_app'>().toMatchTypeOf<TRevisionKind>();
         expectTypeOf<IScheduledJobRunnerSettings>().toHaveProperty('tick_seconds');
         expectTypeOf<IScheduledJobRunnerStatus>().toHaveProperty('settings');
         expectTypeOf<IUpdateRunnerSettingsRequest>().toHaveProperty('enabled');

@@ -35,7 +35,7 @@ describe('transformPageData', () => {
             children: [{ id_pages: 2, keyword: 'child' }],
         });
         expect(result.children).toHaveLength(1);
-        expect(result.children[0].id).toBe(2);
+        expect(result.children?.[0]?.id).toBe(2);
     });
 
     it('passes through icon fields', () => {

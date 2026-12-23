@@ -13,8 +13,9 @@ SPDX-License-Identifier: MPL-2.0
  * fixtures and Node-side tooling get sensible, narrow relaxations.
  *
  * Type-aware linting uses `tsconfig.eslint.json` (a lint-only project that
- * also includes the `__tests__` files the build/typecheck `tsconfig.json`
- * excludes). It does not affect `tsup` output or `tsc --noEmit`.
+ * also includes the `__tests__` files the build `tsconfig.json` excludes).
+ * `npm run typecheck` runs `tsc --noEmit` and then this project. It does not
+ * affect `tsup` output.
  */
 
 import js from '@eslint/js';
