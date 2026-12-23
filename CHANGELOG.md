@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.10 - 2026-12-22
+
+- Form submit takes optional `submission_key`; the success answer carries `repeated`. `getFormRecordExists` reads the `409 record_exists` of a one-record form (contract C1, F754).
+- New system text keys: `web.form_style.record_exists`, `web.profile.password_changed_sign_in`, `mobile.form_user_input_hooks.record_exists`, `mobile.profile.password_changed_sign_in`.
+- The brand SVGs are packed with LF line endings on Windows too (D297).
+
 ## 0.1.9 - 2026-12-22
 
 - New system text keys for style fields an editor left empty (styles have no English text defaults any more): `mobile.common.could_not_load_page`, `mobile.form_user_input.save`, `mobile.form_user_input.update`, `mobile.login.alert_rate_limited`, `mobile.number_input.enter_number`, `mobile.page.section_from_plugin`, `mobile.profile.share_my_activity`, `mobile.profile.share_my_activity_description`, `mobile.reset_password.alert_rate_limited`, `mobile.two_factor.alert_fail`, `mobile.two_factor.title`, `mobile.version.app`, `mobile.version.filter`, `mobile.version.frameworks`, `mobile.version.libraries`, `mobile.version.no_match`, `mobile.version.plugins`, `mobile.version.title`, `web.button.confirmation_message`, `web.login_style.alert_rate_limited`, `web.reset_password_style.alert_rate_limited`, `web.two_factor_auth.text`, `web.validate.name_placeholder`, `web.validate.name_visible`, `web.validate.password_placeholder`, `web.validate.subtitle`, `web.validate.title`, `web.version.filter`, `web.version.frameworks`, `web.version.libraries`, `web.version.no_match`, `web.version.plugins`, `web.version.title`, `web.version.website`.
