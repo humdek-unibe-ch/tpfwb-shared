@@ -182,7 +182,6 @@ export const BASE_STYLE_REGISTRY = {
     // ===== forms =====
     'form-log': { description: 'Append-only form (one row per submit)', category: 'forms', canHaveChildren: true },
     'form-record': { description: 'Per-user record form', category: 'forms', canHaveChildren: true },
-    'entry-record-form': { description: 'Route-aware create/edit form', category: 'forms', canHaveChildren: true },
     input: { description: 'Plain HTML input', category: 'forms', canHaveChildren: false },
     'text-input': { description: 'Mantine TextInput', category: 'forms', canHaveChildren: false },
     textarea: { description: 'Mantine Textarea', category: 'forms', canHaveChildren: false },
@@ -213,9 +212,6 @@ export const BASE_STYLE_REGISTRY = {
     timeline: { description: 'Mantine Timeline', category: 'composite', canHaveChildren: true },
     list: { description: 'Mantine List', category: 'composite', canHaveChildren: true },
     'list-item': { description: 'Mantine List.Item', category: 'composite', canHaveChildren: true },
-    'entry-list': { description: 'Data-driven list of entries (form-log table)', category: 'composite', canHaveChildren: true },
-    'entry-record': { description: 'Single-record container', category: 'composite', canHaveChildren: true },
-    'entry-record-delete': { description: 'Inline delete confirmation for an entry', category: 'composite', canHaveChildren: false },
     loop: { description: 'Loop / repeater over backend-provided rows', category: 'composite', canHaveChildren: true },
     'timeline-item': { description: 'A single entry inside a timeline (child-only)', category: 'composite', canHaveChildren: true },
 
@@ -225,8 +221,6 @@ export const BASE_STYLE_REGISTRY = {
     'not-found': { description: 'Page-not-found system surface', category: 'auth', canHaveChildren: false },
     version: { description: 'Build/version diagnostic surface', category: 'auth', canHaveChildren: false },
     'ref-container': { description: 'Renders content referenced from another section', category: 'layout', canHaveChildren: true },
-    'data-container': { description: 'Data-scoped container (renders subtree against a data scope)', category: 'layout', canHaveChildren: true },
-    'entry-table': { description: 'Built-in admin CRUD grid over a form\'s records (search/sort/paginate/CSV, add / edit / delete actions)', category: 'forms', canHaveChildren: false },
     'entry-form-list': {
         description:
             'Entry List with Form: a list of records that is also the form that creates and edits them (put the inputs directly inside it); supports search, sort, filters, paging, quick actions and history',
@@ -245,7 +239,6 @@ export const BASE_STYLE_REGISTRY = {
 export const FORM_SECTION_STYLE_NAMES = [
     'form-record',
     'form-log',
-    'entry-record-form',
     'entry-form-list',
 ] as const;
 

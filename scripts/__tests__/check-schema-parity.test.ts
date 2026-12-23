@@ -94,10 +94,10 @@ describe('style child-flag parity (F539)', () => {
 
     const cleanStylesSql = [
         "-- seed",
-        "INSERT INTO `styles` (`id`, `name`, `id_style_groups`, `description`, `can_have_children`) VALUES",
-        "(18, 'link', 8, 'a link', 0),",
-        "(103, 'radio', 14, 'a radio', 0),",
-        "(91, 'grid', 14, 'a grid', 0);",
+        "INSERT INTO `styles` (`id`, `name`, `id_style_groups`, `id_render_target`, `description`, `can_have_children`) VALUES",
+        "(18, 'link', 8, 182, 'a link', 0),",
+        "(103, 'radio', 14, 182, 'a radio', 0),",
+        "(91, 'grid', 14, 182, 'a grid', 0);",
     ].join('\n');
 
     const cleanRelationshipsSql = [
@@ -115,8 +115,8 @@ describe('style child-flag parity (F539)', () => {
 
     it('fails and names the style when link is seeded with can_have_children=1', () => {
         const violatingStylesSql = cleanStylesSql.replace(
-            "(18, 'link', 8, 'a link', 0),",
-            "(18, 'link', 8, 'a link', 1),",
+            "(18, 'link', 8, 182, 'a link', 0),",
+            "(18, 'link', 8, 182, 'a link', 1),",
         );
         const result = checkChildFlagParity(registry, violatingStylesSql, cleanRelationshipsSql);
         expect(result.drift).toBe(true);
@@ -141,10 +141,10 @@ describe('style child-flag parity (F539)', () => {
     it('fails and names link when the violating styles row is last (ends with );)', () => {
         const violatingStylesSql = [
             "-- seed",
-            "INSERT INTO `styles` (`id`, `name`, `id_style_groups`, `description`, `can_have_children`) VALUES",
-            "(103, 'radio', 14, 'a radio', 0),",
-            "(91, 'grid', 14, 'a grid', 0),",
-            "(18, 'link', 8, 'a link', 1);",
+            "INSERT INTO `styles` (`id`, `name`, `id_style_groups`, `id_render_target`, `description`, `can_have_children`) VALUES",
+            "(103, 'radio', 14, 182, 'a radio', 0),",
+            "(91, 'grid', 14, 182, 'a grid', 0),",
+            "(18, 'link', 8, 182, 'a link', 1);",
         ].join('\n');
         const result = checkChildFlagParity(registry, violatingStylesSql, cleanRelationshipsSql);
         expect(result.drift).toBe(true);
@@ -169,16 +169,30 @@ describe('style child-flag parity (F539)', () => {
     it('fails when a styles seed line starts with ( but does not parse', () => {
         const malformedStylesSql = [
             "-- seed",
-            "INSERT INTO `styles` (`id`, `name`, `id_style_groups`, `description`, `can_have_children`) VALUES",
-            "(18, 'link', 8, 'a link', 0),",
-            "(103, 'radio', 14, 'a radio', 0),",
+            "INSERT INTO `styles` (`id`, `name`, `id_style_groups`, `id_render_target`, `description`, `can_have_children`) VALUES",
+            "(18, 'link', 8, 182, 'a link', 0),",
+            "(103, 'radio', 14, 182, 'a radio', 0),",
             "(not-a-row);",
-            "(91, 'grid', 14, 'a grid', 0);",
+            "(91, 'grid', 14, 182, 'a grid', 0);",
         ].join('\n');
         const result = checkChildFlagParity(registry, malformedStylesSql, cleanRelationshipsSql);
         expect(result.drift).toBe(true);
         expect(result.lines.some((line) =>
             line.startsWith('ERROR:') && line.includes('unparsable row') && line.includes('(not-a-row);'),
+        )).toBe(true);
+    });
+
+    it('fails and names a registry style that the seed does not hold', () => {
+        const stylesSqlWithoutRadio = [
+            "-- seed",
+            "INSERT INTO `styles` (`id`, `name`, `id_style_groups`, `id_render_target`, `description`, `can_have_children`) VALUES",
+            "(18, 'link', 8, 182, 'a link', 0),",
+            "(91, 'grid', 14, 182, 'a grid', 0);",
+        ].join('\n');
+        const result = checkChildFlagParity(registry, stylesSqlWithoutRadio, cleanRelationshipsSql);
+        expect(result.drift).toBe(true);
+        expect(result.lines.some((line) =>
+            line.startsWith('DRIFT:') && line.includes('"radio"') && line.includes('absent from db/seed/styles.sql'),
         )).toBe(true);
     });
 });

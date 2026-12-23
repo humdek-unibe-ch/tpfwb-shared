@@ -1,5 +1,70 @@
 # Changelog
 
+## 0.1.10 - 2026-12-22
+
+- Form submit takes optional `submission_key`; the success answer carries `repeated`. `getFormRecordExists` reads the `409 record_exists` of a one-record form (contract C1, F754).
+- New system text keys: `web.form_style.record_exists`, `web.profile.password_changed_sign_in`, `mobile.form_user_input_hooks.record_exists`, `mobile.profile.password_changed_sign_in`.
+- The brand SVGs are packed with LF line endings on Windows too (D297).
+
+## 0.1.9 - 2026-12-22
+
+- New system text keys for style fields an editor left empty (styles have no English text defaults any more): `mobile.common.could_not_load_page`, `mobile.form_user_input.save`, `mobile.form_user_input.update`, `mobile.login.alert_rate_limited`, `mobile.number_input.enter_number`, `mobile.page.section_from_plugin`, `mobile.profile.share_my_activity`, `mobile.profile.share_my_activity_description`, `mobile.reset_password.alert_rate_limited`, `mobile.two_factor.alert_fail`, `mobile.two_factor.title`, `mobile.version.app`, `mobile.version.filter`, `mobile.version.frameworks`, `mobile.version.libraries`, `mobile.version.no_match`, `mobile.version.plugins`, `mobile.version.title`, `web.button.confirmation_message`, `web.login_style.alert_rate_limited`, `web.reset_password_style.alert_rate_limited`, `web.two_factor_auth.text`, `web.validate.name_placeholder`, `web.validate.name_visible`, `web.validate.password_placeholder`, `web.validate.subtitle`, `web.validate.title`, `web.version.filter`, `web.version.frameworks`, `web.version.libraries`, `web.version.no_match`, `web.version.plugins`, `web.version.title`, `web.version.website`.
+- Removed system text keys (halves of one sentence, replaced by whole sentences with a placeholder): `mobile.common.could_not_load`, `mobile.page.mobile_build_open_web`, `mobile.page.section_provided`.
+
+## 0.1.8 - 2026-12-22
+
+- New system text keys (contract C6 of `fix-1.md` of `2026-12-21-pre-release-cleanup`): `web.form_list.history_op_create`, `web.form_list.history_op_update`, `web.form_list.history_op_delete`, `web.form_list.history_op_restore`, `web.form_list.history_op_baseline`, `web.form_list.history_op_exclude`, `web.form_list.history_op_include`, `web.form_list.history_door_form`, `web.form_list.history_door_admin`, `web.form_list.history_door_quick_action`, `web.form_list.history_door_job`, `web.form_list.history_door_import`, `web.form_list.history_door_system`, `web.form_list.history_door_plugin`, `web.form_list.history_actor_visitor`, `web.form_list.history_actor_system`, `web.form_list.history_actor_job`, `web.form_list.history_unknown_actor`, `web.form_list.history_by`, `web.form_list.history_on_behalf_by`, `web.form_list.history_from_version`, `web.form_list.history_via`, `web.form_list.fields_changed_one`, `web.form_list.fields_changed_many`, `web.form_list.results_one`, `web.form_list.results_many`, `web.form_list.entry_fallback`, `web.form_list.restore_set`, `web.form_list.restore_remove`, `web.form_list.restore_field_missing`, `web.form_list.restore_language_missing`, `web.form_list.restore_file_unavailable`, `web.form_list.restore_invalid_value`, `web.file_input.current_files`, `web.unknown.children_one`, `web.unknown.children_many`, `web.account_menu.login`, `web.account_menu.profile`, `web.account_menu.logout`, `web.account_menu.logging_out`, `web.account_menu.open`, `web.form_submission.check_input`, `web.form_submission.submit_failed_title`, `web.form_submission.submit_failed`, `web.form_submission.update_failed_title`, `web.form_submission.update_failed`, `mobile.list.fields_changed_one`, `mobile.list.fields_changed_many`.
+- Removed system text keys: `web.form_list.page`, `web.form_list.field_changed`, `web.unknown.style_has`, `web.unknown.child_component`, `web.unknown.may_also_affected`, `mobile.list.field`, `mobile.list.s`, `mobile.list.changed_2`.
+- Optional history labels beside option codes (D341): `IFormListValueChange` and `IFormListRestoreChange` carry `before_label` and `after_label`; `IFormListStateField` carries `value_label`. Absent for other fields and in the admin history.
+
+## 0.1.7 - 2026-12-21
+
+- New system text keys for visitor labels (contract C3 of `2026-12-21-pre-release-cleanup`).
+- `IFormListRow` and `IFormListSelected` carry `labels: Record<string, string>` beside `values` (D339).
+
+## 0.1.6 - 2026-12-19
+
+- `IPageContent.can_edit`: the server says whether the caller may edit the page (F279)
+- `IUserData.created_at` and `IUserData.last_login` (F724)
+- `IProfileStyle.label_logout` (F725)
+- Breaking for consumers: code that builds an `IUserData` needs the two dates.
+
+## 0.1.5 - 2026-12-18
+
+- The data source preview carries rows (D332) and its types match the backend schema; the activity log's pagination is pageSize, totalCount, totalPages, hasNext, hasPrevious; history kind activity_settings.
+- Breaking for consumers: IAdminActivityEventsData.pagination, IQueryPreviewData.
+
+## 0.1.4 - 2026-12-18
+
+- A signed-in person is named by public id: `IUserData.id`, `ILoginUser.id` and `IJwtPayload.sub` are strings (UUID v4). `IImpersonationStatusEvent` names nobody by id; `expiresAt` is a number (unix seconds).
+- Breaking for consumers: the three ids above.
+
+## 0.1.3 - 2026-12-17
+
+- Public ids: `PUBLIC_ID_PATTERN` and `isPublicId`. List rows, form writes and managed users use public ids. Two-factor uses `challenge`; reset-password is `{token, password}`.
+- Structured `data_config` (`IDataConfigEntry`, filter groups, sort, time range, limit). Admin grid answers carry `pagination`.
+- Settings: maintenance without `forced_by_env`; runner settings without interval or per-run limit. History kinds of D319.
+- Push: device register/remove, Firebase apps, notification opened. One live stream: `REALTIME_EVENTS`, `IAuthEventsBootstrap.topics`, tag `activity`.
+- Activity: user and page activity, event batch, admin settings and events, profile share fields, section `track_clicks`.
+- Plugin SDK: `IHostRealtime`, `pagePrompt()`, publisher audience `user`. `usePluginRealtime` rides the host stream on the backend topic path (`pluginTopicPath`). `MOBILE_RENDERER_VERSION` `0.6.0`. Plugin API stays `0.1.0`.
+- Breaking for consumers: public record and managed-user ids, auth bodies without `id_users`, list history actor without user ids, `usePluginRealtime` no longer opens `EventSource`.
+
+## 0.1.2 - 2026-12-15
+
+- Generated `PERMISSIONS` / `TPermission` from the backend permission catalogue (`npm run generate:permissions`; checked by `check:schemas`).
+- Sync tag `attention` and a parity check against backend `SyncTag::PATTERN`.
+- `IUserData` and login types match the backend schemas (`IUserRole`, `IUserGroup`, `IUserTimezone`, `IUserLanguage`, `ILoginUser`).
+- Page version comparison types (`page-versions.ts`) and public plugin manifest types (`public-plugins.ts`).
+- Client condition evaluator and `json-logic-js` removed; `condition` / `data_config` are only for debug sections.
+- List state contract: `view_mode`, export and language-preview capabilities, labels `not_found` / `export`; `ENDPOINTS.LISTS.EXPORT`; loop table helpers (`parseLoopTable`, `serializeLoopTable`, `loopTextKey`).
+- Removed styles and types: `entry-list`, `entry-record`, `entry-record-delete`, `entry-record-form`, `entry-table`, `data-container`.
+- Breaking for consumers: `IUserData`, `ILoginSuccessData`, the removed condition evaluator, `ADMIN_ACTION_TRANSLATION_READ` (never a core permission), and the types of the six removed styles.
+
+## 0.1.1 - 2026-12-14
+
+- Brand icon master files `brand/icon.svg` and `brand/icon-negative.svg`, shipped in the package and exported as `@tpfwb/shared/brand/icon.svg` and `@tpfwb/shared/brand/icon-negative.svg` (D297).
+- Node 26 in CI (`node-version: '26'`) and `engines.node` `>=26`; `@types/node` `^26.6.12` (D294).
+
 ## 0.1.0 - 2026-12-12
 
 First version as TPF Workbench (`@tpfwb/shared`). The entries of the earlier versions follow below, under "Before TPF Workbench".

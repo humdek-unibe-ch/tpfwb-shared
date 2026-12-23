@@ -21,6 +21,9 @@ export const ENDPOINTS = {
         SET_LANGUAGE: `${API_VERSION_PREFIX}/auth/set-language`,
         USER_DATA: `${API_VERSION_PREFIX}/auth/user-data`,
         EVENTS: `${API_VERSION_PREFIX}/auth/events`,
+        DEVICES: `${API_VERSION_PREFIX}/auth/devices`,
+        DEVICES_REMOVE: `${API_VERSION_PREFIX}/auth/devices/remove`,
+        ACTIVITY_PREFERENCE: `${API_VERSION_PREFIX}/auth/user/activity-preference`,
     },
     USER: {
         UPDATE_USERNAME: `${API_VERSION_PREFIX}/auth/user/username`,
@@ -29,10 +32,10 @@ export const ENDPOINTS = {
         UPDATE_TIMEZONE: `${API_VERSION_PREFIX}/auth/user/timezone`,
         UPDATE_COMMUNICATION_PREFERENCES: `${API_VERSION_PREFIX}/auth/user/communication-preferences`,
         DELETE_ACCOUNT: `${API_VERSION_PREFIX}/auth/user/account`,
-        VALIDATE_TOKEN: (userId: number, token: string): string =>
-            `${API_VERSION_PREFIX}/validate/${userId}/${token}`,
-        COMPLETE_VALIDATION: (userId: number, token: string): string =>
-            `${API_VERSION_PREFIX}/validate/${userId}/${token}/complete`,
+        VALIDATE_TOKEN: (token: string): string =>
+            `${API_VERSION_PREFIX}/validate/${encodeURIComponent(token)}`,
+        COMPLETE_VALIDATION: (token: string): string =>
+            `${API_VERSION_PREFIX}/validate/${encodeURIComponent(token)}/complete`,
     },
     PAGES: {
         LIST: `${API_VERSION_PREFIX}/pages`,
@@ -40,7 +43,6 @@ export const ENDPOINTS = {
             `${API_VERSION_PREFIX}/pages/language/${languageId}`,
         BY_KEYWORD: (keyword: string): string =>
             `${API_VERSION_PREFIX}/pages/by-keyword/${encodeURIComponent(keyword)}`,
-        BY_ID: (pageId: number): string => `${API_VERSION_PREFIX}/pages/${pageId}`,
         /**
          * Static resolve route (no query). Always pair with
          * {@link buildPagesResolveUrl} / {@link buildPagesResolvePath} so
@@ -82,25 +84,28 @@ export const ENDPOINTS = {
      * update or delete route: writes go through {@link ENDPOINTS.FORMS}. The
      * first paint reads `list_state` from the page payload; these routes serve
      * the interactions after it. Path segments are numeric ids, except the
-     * action id and the field key, which are encoded.
+     * action id and the field key, which are encoded. The record segment is
+     * the record's public id and is encoded.
      */
     LISTS: {
         STATE: (sectionId: number): string => `${API_VERSION_PREFIX}/lists/${sectionId}/state`,
-        QUICK_ACTION: (sectionId: number, recordId: number, actionId: string): string =>
-            `${API_VERSION_PREFIX}/lists/${sectionId}/records/${recordId}/actions/${encodeURIComponent(actionId)}`,
-        HISTORY: (sectionId: number, recordId: number): string =>
-            `${API_VERSION_PREFIX}/lists/${sectionId}/records/${recordId}/history`,
-        VERSION: (sectionId: number, recordId: number, version: number): string =>
-            `${API_VERSION_PREFIX}/lists/${sectionId}/records/${recordId}/versions/${version}`,
-        COMPARE: (sectionId: number, recordId: number): string =>
-            `${API_VERSION_PREFIX}/lists/${sectionId}/records/${recordId}/compare`,
-        RESTORE: (sectionId: number, recordId: number): string =>
-            `${API_VERSION_PREFIX}/lists/${sectionId}/records/${recordId}/restore`,
-        VERSION_FILE: (sectionId: number, recordId: number, version: number, fieldKey: string): string =>
-            `${API_VERSION_PREFIX}/lists/${sectionId}/records/${recordId}/versions/${version}/files/${encodeURIComponent(fieldKey)}`,
-        /** Current file of a record shown by a list / data-view / entry-record (F165). */
-        CURRENT_FILE: (sectionId: number, recordId: number, fieldKey: string): string =>
-            `${API_VERSION_PREFIX}/lists/${sectionId}/records/${recordId}/files/${encodeURIComponent(fieldKey)}`,
+        /** CSV of the rows this visitor may see (`GET /lists/{section_id}/export`). */
+        EXPORT: (sectionId: number): string => `${API_VERSION_PREFIX}/lists/${sectionId}/export`,
+        QUICK_ACTION: (sectionId: number, recordId: string, actionId: string): string =>
+            `${API_VERSION_PREFIX}/lists/${sectionId}/records/${encodeURIComponent(recordId)}/actions/${encodeURIComponent(actionId)}`,
+        HISTORY: (sectionId: number, recordId: string): string =>
+            `${API_VERSION_PREFIX}/lists/${sectionId}/records/${encodeURIComponent(recordId)}/history`,
+        VERSION: (sectionId: number, recordId: string, version: number): string =>
+            `${API_VERSION_PREFIX}/lists/${sectionId}/records/${encodeURIComponent(recordId)}/versions/${version}`,
+        COMPARE: (sectionId: number, recordId: string): string =>
+            `${API_VERSION_PREFIX}/lists/${sectionId}/records/${encodeURIComponent(recordId)}/compare`,
+        RESTORE: (sectionId: number, recordId: string): string =>
+            `${API_VERSION_PREFIX}/lists/${sectionId}/records/${encodeURIComponent(recordId)}/restore`,
+        VERSION_FILE: (sectionId: number, recordId: string, version: number, fieldKey: string): string =>
+            `${API_VERSION_PREFIX}/lists/${sectionId}/records/${encodeURIComponent(recordId)}/versions/${version}/files/${encodeURIComponent(fieldKey)}`,
+        /** Current file of a record shown by a list / data-view (F165). */
+        CURRENT_FILE: (sectionId: number, recordId: string, fieldKey: string): string =>
+            `${API_VERSION_PREFIX}/lists/${sectionId}/records/${encodeURIComponent(recordId)}/files/${encodeURIComponent(fieldKey)}`,
     },
     /**
      * Admin data-browser record history (contract 6). Route permission
@@ -202,6 +207,58 @@ export const ENDPOINTS = {
     ADMIN_NAVIGATION: {
         ITEM_HISTORY: (itemId: number): string =>
             `${API_VERSION_PREFIX}/admin/navigation/items/${itemId}/history`,
+    },
+    /**
+     * A tapped push. The caller reports the job public id of the notification.
+     */
+    NOTIFICATIONS: {
+        OPENED: `${API_VERSION_PREFIX}/notifications/opened`,
+    },
+    /** Participant activity ingest. */
+    ACTIVITY: {
+        EVENTS: `${API_VERSION_PREFIX}/activity/events`,
+    },
+    /**
+     * Firebase push apps. Read: `admin.push.read`. Writes: `admin.push.update`.
+     */
+    ADMIN_PUSH: {
+        APPS: `${API_VERSION_PREFIX}/admin/push/apps`,
+        APP: (id: number): string => `${API_VERSION_PREFIX}/admin/push/apps/${id}`,
+        RESTORE: (id: number): string => `${API_VERSION_PREFIX}/admin/push/apps/${id}/restore`,
+        HISTORY: (id: number): string => `${API_VERSION_PREFIX}/admin/push/apps/${id}/history`,
+    },
+    /**
+     * Activity settings, events and CSV export.
+     * Read: `admin.activity.read`. Writes: `admin.activity.update`.
+     */
+    ADMIN_ACTIVITY: {
+        SETTINGS: `${API_VERSION_PREFIX}/admin/activity/settings`,
+        EVENTS: `${API_VERSION_PREFIX}/admin/activity/events`,
+        EXPORT: `${API_VERSION_PREFIX}/admin/activity/export`,
+    },
+    /**
+     * History of the journal kinds of 3h.3. Each answers the shape of
+     * GET /admin/navigation/settings/history.
+     */
+    ADMIN_HISTORY: {
+        LANGUAGE: (id: number): string => `${API_VERSION_PREFIX}/admin/languages/${id}/history`,
+        CMS_APP: (id: number): string => `${API_VERSION_PREFIX}/admin/cms-apps/${id}/history`,
+        USER: (userId: number): string => `${API_VERSION_PREFIX}/admin/users/${userId}/history`,
+        DATA_TABLE: (tableId: number): string =>
+            `${API_VERSION_PREFIX}/admin/data/tables/${tableId}/history`,
+        DATA_COLUMN: (tableId: number, columnId: number): string =>
+            `${API_VERSION_PREFIX}/admin/data/tables/${tableId}/columns/${columnId}/history`,
+        SETTINGS_PAGE: (pageId: number): string =>
+            `${API_VERSION_PREFIX}/admin/pages/${pageId}/settings-history`,
+        ASSET_FOLDER: (folderId: number): string =>
+            `${API_VERSION_PREFIX}/admin/asset-folders/${folderId}/history`,
+        PLUGIN_SETTINGS: (pluginId: number): string =>
+            `${API_VERSION_PREFIX}/admin/plugins/${pluginId}/settings/history`,
+        SCHEDULER_SETTINGS: `${API_VERSION_PREFIX}/admin/scheduled-jobs/runner/settings/history`,
+        ACTIVITY_SETTINGS: `${API_VERSION_PREFIX}/admin/activity/settings/history`,
+        REGISTRATION_CODE: (id: number): string =>
+            `${API_VERSION_PREFIX}/admin/registration-codes/${id}/history`,
+        FIREBASE_APP: (id: number): string => `${API_VERSION_PREFIX}/admin/push/apps/${id}/history`,
     },
 } as const;
 

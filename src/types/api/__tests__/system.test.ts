@@ -130,17 +130,17 @@ describe('system maintenance contracts', () => {
         expect(JSON.stringify(health)).not.toContain('mysql://');
     });
 
-    it('maintenance state models the env-forced + safe-mode flags and carries no secret', () => {
+    it('maintenance state models the safe-mode flag and carries no secret', () => {
         const state: ISystemMaintenance = {
             enabled: true,
-            forced_by_env: false,
             message: 'Upgrade window',
             since: '2026-06-08T18:00:00Z',
             updated_by: 'user:42',
             safe_mode: false,
         };
         expect(state.enabled).toBe(true);
-        expect(state.forced_by_env).toBe(false);
+        expect(state.safe_mode).toBe(false);
+        expect(state).not.toHaveProperty('forced_by_env');
     });
 
     it('maintenance set request never includes an instance_id (server-derived only)', () => {

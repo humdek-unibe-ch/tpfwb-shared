@@ -153,3 +153,63 @@ export interface IDeliveryResolvedData {
 }
 
 export type IDeliveryResolvedResponse = IBaseApiResponse<IDeliveryResolvedData>;
+
+/** Writable runner settings. Interval, concurrency and the per-tick limit come from env. */
+export interface IScheduledJobRunnerWritableSettings {
+    enabled: boolean;
+    lock_ttl_seconds: number;
+    stale_running_after_seconds: number;
+    retention_max_runs: number | null;
+}
+
+/** Settings on GET runner status: writable keys plus the env timings. */
+export interface IScheduledJobRunnerSettings extends IScheduledJobRunnerWritableSettings {
+    tick_seconds: number;
+    concurrency: number;
+    limit_per_run: number;
+}
+
+/** PUT /admin/scheduled-jobs/runner/settings */
+export interface IUpdateRunnerSettingsRequest {
+    enabled?: boolean;
+    lock_ttl_seconds?: number;
+    stale_running_after_seconds?: number;
+    retention_max_runs?: number | null;
+}
+
+export interface IScheduledJobRunnerLastRun {
+    id: number | null;
+    trigger_type: string;
+    status: string;
+    started_at: string;
+    finished_at: string | null;
+    duration_ms: number | null;
+    due_count: number;
+    attempted_count: number;
+    done_count: number;
+    failed_count: number;
+    skipped_count: number;
+    error_message: string | null;
+}
+
+export interface IScheduledJobRunnerQueue {
+    due_queued_count: number;
+    running_count: number;
+    stale_running_count: number;
+}
+
+export interface IScheduledJobRunnerHealth {
+    next_eligible_run_at: string | null;
+    scheduler_appears_stale: boolean;
+    last_error_message: string | null;
+}
+
+/** GET /admin/scheduled-jobs/runner/status */
+export interface IScheduledJobRunnerStatus {
+    settings: IScheduledJobRunnerSettings;
+    last_run: IScheduledJobRunnerLastRun | null;
+    queue: IScheduledJobRunnerQueue;
+    health: IScheduledJobRunnerHealth;
+}
+
+export type IScheduledJobRunnerStatusResponse = IBaseApiResponse<IScheduledJobRunnerStatus>;

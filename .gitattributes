@@ -1,0 +1,2 @@
+# Clients compare the brand files byte for byte (D297), and npm packs the working copy: keep LF on Windows too
+brand/*.svg text eol=lf

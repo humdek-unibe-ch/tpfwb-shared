@@ -256,14 +256,16 @@ describe('host service limits a plugin can read', () => {
 });
 
 describe('mobile renderer compatibility at the bumped version', () => {
-    it('advertises 0.5.0 and gates plugin compatibility.mobile ranges against it', () => {
-        expect(MOBILE_RENDERER_VERSION).toBe('0.5.0');
+    it('advertises 0.6.0 and gates plugin compatibility.mobile ranges against it', () => {
+        expect(MOBILE_RENDERER_VERSION).toBe('0.6.0');
         expect(isMobileRendererCompatible('>=0.5.0')).toBe(true);
         expect(isMobileRendererCompatible('>=0.2.0')).toBe(true);
         expect(isMobileRendererCompatible('>=0.4.0')).toBe(true);
+        expect(isMobileRendererCompatible('>=0.6.0')).toBe(true);
         // A caret on 0.x stops at the next minor, so plugins declare `>=` floors.
         expect(isMobileRendererCompatible('^0.4.0')).toBe(false);
-        expect(isMobileRendererCompatible('^0.5.0')).toBe(true);
+        expect(isMobileRendererCompatible('^0.5.0')).toBe(false);
+        expect(isMobileRendererCompatible('^0.6.0')).toBe(true);
         expect(isMobileRendererCompatible('^0.3.0')).toBe(false);
         expect(isMobileRendererCompatible('^0.1.0')).toBe(false);
     });
@@ -271,7 +273,7 @@ describe('mobile renderer compatibility at the bumped version', () => {
 
 describe('users.searchManaged on web and mobile host bridges (C6, P5-A2)', () => {
     const sample = {
-        items: [{ id: 7, label: 'Ada Lovelace' }],
+        items: [{ id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', label: 'Ada Lovelace' }],
         total: 1,
         page: 1,
         page_size: 20,
@@ -290,13 +292,13 @@ describe('users.searchManaged on web and mobile host bridges (C6, P5-A2)', () =>
         const result = await host!.users!.searchManaged({ search: 'Ada', page: 1, page_size: 20 });
         expect(searchManaged).toHaveBeenCalledWith({ search: 'Ada', page: 1, page_size: 20 });
         expect(result).toEqual(sample);
-        expect(result.items[0]).toEqual({ id: 7, label: 'Ada Lovelace' });
+        expect(result.items[0]).toEqual({ id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', label: 'Ada Lovelace' });
         expect(Object.keys(result).sort()).toEqual(['items', 'page', 'page_size', 'total']);
     });
 
     it('exposes searchManaged on the web bridge with the same C6 shape', async () => {
         const searchManaged = vi.fn(() => Promise.resolve(sample));
-        const web: IWebHostServices = { users: { searchManaged } };
+        const web: IWebHostServices = { users: { searchManaged }, pagePrompt: () => null };
         setWebHostServices(web);
 
         const host = getWebHostServices();

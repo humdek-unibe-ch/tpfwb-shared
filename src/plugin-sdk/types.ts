@@ -284,7 +284,7 @@ export interface IPluginRealtimePublisher {
     /** Publish a payload to a topic registered by the plugin. */
     publish<TPayload>(topicKey: string, payload: TPayload, options?: {
         /** Audience scope. Defaults to `permission`. */
-        audience?: 'permission' | 'broadcast' | 'admins';
+        audience?: 'permission' | 'broadcast' | 'admins' | 'user';
         /** Per-publish topic parameters (e.g. survey id). */
         topicParams?: Record<string, string | number>;
     }): Promise<void>;

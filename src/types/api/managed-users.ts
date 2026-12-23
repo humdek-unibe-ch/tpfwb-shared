@@ -9,7 +9,8 @@ import type { IBaseApiResponse } from './envelope';
  * Labels only: never an e-mail or a code.
  */
 export interface IManagedUserItem {
-    id: number;
+    /** The participant's public id. */
+    id: string;
     label: string;
 }
 

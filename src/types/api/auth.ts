@@ -3,7 +3,6 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 import type { IBaseApiResponse } from './envelope';
-import type { IUserData } from '../auth';
 
 export interface ILoginRequest {
     email: string;
@@ -12,8 +11,29 @@ export interface ILoginRequest {
 }
 
 export interface ITwoFactorVerifyRequest {
-    id_users: number;
+    challenge: string;
     code: string;
+}
+
+/** POST /auth/devices — register a native Firebase token of this device. */
+export interface IRegisterDeviceRequest {
+    token: string;
+    platform: 'ios' | 'android';
+    app_id: string;
+    device_name?: string;
+    os_version?: string;
+    app_version?: string;
+}
+
+/** POST /auth/devices/remove — drop this device of the caller. */
+export interface IRemoveDeviceRequest {
+    token: string;
+}
+
+/** POST /auth/logout — optional refresh and device token. */
+export interface ILogoutRequest {
+    refresh_token?: string;
+    device_token?: string;
 }
 
 export interface IRefreshRequest {
@@ -27,25 +47,38 @@ export interface IForgotPasswordRequest {
 
 /** POST /auth/reset-password — set a new password from the one-time token. */
 export interface IResetPasswordRequest {
-    id_users: number;
     token: string;
     password: string;
+}
+
+/** The five fields `login.json` sends with the tokens. */
+export interface ILoginUser {
+    /** The person's public id (UUID v4), never the internal number. */
+    id: string;
+    email: string;
+    name: string;
+    language_id: number | null;
+    language_locale: string | null;
 }
 
 export interface ILoginSuccessData {
     access_token: string;
     refresh_token: string;
-    user: IUserData;
+    user: ILoginUser;
 }
 
-export interface ITwoFactorRequiredData {
+/** Login answer when two-factor is required: an opaque challenge, never a user id. */
+export interface ILogin2faRequired {
     requires_2fa: true;
-    id_users: number;
-    expires_in_seconds?: number;
+    challenge: string;
 }
+
+export type ITwoFactorRequiredData = ILogin2faRequired;
 
 export type ILoginSuccessResponse = IBaseApiResponse<ILoginSuccessData>;
-export type ITwoFactorRequiredResponse = IBaseApiResponse<ITwoFactorRequiredData>;
+export type ITwoFactorRequiredResponse = IBaseApiResponse<ILogin2faRequired>;
+export type IDeviceRegisteredResponse = IBaseApiResponse<{ registered: boolean }>;
+export type IDeviceRemovedResponse = IBaseApiResponse<{ removed: boolean }>;
 export type ITwoFactorVerifySuccessResponse = IBaseApiResponse<ILoginSuccessData>;
 export type ILogoutSuccessResponse = IBaseApiResponse<{ message: string }>;
 export type IRefreshSuccessResponse = IBaseApiResponse<{

@@ -19,7 +19,7 @@ export type TMantineSpacing = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'none' | string
  * between Mantine (web) and HeroUI Native / React Native (mobile). HeroUI Native
  * only exposes `sm | md | lg`, so the portable unprefixed `size` / `radius` fields
  * use these narrowed scales instead of the full Mantine `xs..xl` range. The
- * backend enforces the same domain (migration `Version20260618195450`), and the
+ * backend enforces the same domain, and the
  * semantic mapper (`theme/semantic.ts`) maps these 1:1 without clamping.
  *
  * Genuinely web-specific size/radius fields (typed `TMantineSize` / `TMantineRadius`)

@@ -200,12 +200,3 @@ export interface IBackgroundImageStyle extends IStyleWithSpacing {
 export interface IRefContainerStyle extends IBaseStyle {
     style_name: 'ref-container';
 }
-
-/**
- * A data-scoped container. `scope` selects the backend data context that the
- * subtree is rendered against (mirrors backend `data-container`).
- */
-export interface IDataContainerStyle extends IBaseStyle {
-    style_name: 'data-container';
-    scope?: IContentField<string>;
-}

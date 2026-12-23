@@ -15,8 +15,7 @@ SPDX-License-Identifier: MPL-2.0
  * Design rules (mobile rendering plan, section 8.2):
  *   - NO value clamping. The shared scales are the true common denominator
  *     (`size` = sm|md|lg, `radius` = none|sm|md|lg|full), so every
- *     value maps 1:1 to each platform. The backend enforces the same domain
- *     (migration `Version20260618195450`).
+ *     value maps 1:1 to each platform. The backend enforces the same domain.
  *   - NO implicit cross-platform fallback. These functions take already-resolved
  *     portable props; the precedence `web_*`/`mobile_*` override -> portable
  *     (unprefixed) -> component default is applied by each platform renderer,

@@ -180,13 +180,11 @@ export type ISystemAdvisoriesResponse = IBaseApiResponse<ISystemAdvisories>;
 
 /**
  * GET /admin/system/maintenance — current maintenance-mode state for THIS
- * instance. `forced_by_env` means the env hard switch
- * (TPFWB_MAINTENANCE_MODE) is on and the CMS cannot disable it. Never
- * contains secrets — only an operator note + the acting user id.
+ * instance. Never contains secrets — only an operator note + the acting
+ * user id. `message`, `since` and `updated_by` are empty strings when unset.
  */
 export interface ISystemMaintenance {
     enabled: boolean;
-    forced_by_env: boolean;
     message: string;
     since: string;
     updated_by: string;

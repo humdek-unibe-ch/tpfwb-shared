@@ -63,13 +63,13 @@ describe('IPageContent route metadata (resolve responses)', () => {
                     url: '/team/7',
                     parent_page_id: null,
                     is_headless: false,
-                    route_params: { record_id: '7' },
+                    route_params: { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' },
                     sections: [],
                 },
             },
         };
 
-        expect(response.data?.page.route_params?.record_id).toBe('7');
+        expect(response.data?.page.route_params?.record_id).toBe('3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19');
     });
 });
 
@@ -78,7 +78,7 @@ describe('IPageRoute (admin editor + export/import contract)', () => {
         const route: IPageRoute = {
             id: 12,
             path_pattern: '/team/{record_id}',
-            requirements: { record_id: '\\d+' },
+            requirements: { record_id: '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}' },
             is_canonical: true,
             is_active: true,
             priority: 50,
@@ -86,7 +86,7 @@ describe('IPageRoute (admin editor + export/import contract)', () => {
 
         // Param names are NEVER remapped, so the placeholder must survive verbatim.
         expect(route.path_pattern).toContain('{record_id}');
-        expect(route.requirements?.record_id).toBe('\\d+');
+        expect(route.requirements?.record_id).toBe('[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}');
         expect(route.is_canonical).toBe(true);
     });
 

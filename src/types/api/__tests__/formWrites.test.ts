@@ -27,7 +27,7 @@ describe('form write contracts', () => {
         // @ts-expect-error an update without expected_version is refused by the server (400 expected_version_required)
         const update: IFormUpdateRequest = { section_id: 1, form_data: {} };
         // @ts-expect-error a delete without expected_version is refused by the server (400 expected_version_required)
-        const remove: IFormDeleteRequest = { record_id: 1, section_id: 1 };
+        const remove: IFormDeleteRequest = { record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', section_id: 1 };
 
         expectTypeOf<IFormUpdateRequest['expected_version']>().toEqualTypeOf<number>();
         expectTypeOf<IFormDeleteRequest['expected_version']>().toEqualTypeOf<number>();

@@ -79,7 +79,6 @@ describe('shared style registry', () => {
             expect([...FORM_SECTION_STYLE_NAMES]).toEqual([
                 'form-record',
                 'form-log',
-                'entry-record-form',
                 'entry-form-list',
             ]);
             for (const name of FORM_SECTION_STYLE_NAMES) {

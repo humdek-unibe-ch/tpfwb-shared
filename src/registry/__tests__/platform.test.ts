@@ -36,10 +36,10 @@ describe('style render-target targeting', () => {
         expect(isStyleSupportedOnPlatform('container', 'mobile')).toBe(true);
     });
 
-    it('defaults the eight established system/data styles to both', () => {
+    it('defaults the established system/data styles to both', () => {
         for (const name of [
             'no-access', 'missing', 'not-found', 'version',
-            'ref-container', 'data-container', 'entry-table', 'timeline-item',
+            'ref-container', 'timeline-item',
         ]) {
             expect(getStylePlatforms(name)).toEqual(['web', 'mobile']);
         }
@@ -145,19 +145,17 @@ describe('style placement targeting', () => {
 });
 
 /**
- * Catalog parity (mobile rendering plan, milestone one + entry-record-form).
- * The core registry must match the established backend catalog (93 styles):
- * the eight previously-missing system/data/reference styles are present, the
- * two list styles (`entry-form-list`, `data-view`) are present, and the
- * sixteen deferred speculative styles are absent. Drift here means the
- * shared contract and the backend catalog have diverged.
+ * Catalog parity. The core registry holds the styles still shipped after the
+ * 0.1.2 removal of the old record styles; the two list styles (`entry-form-list`,
+ * `data-view`) are present, and the sixteen deferred speculative styles are
+ * absent. Drift here means the shared contract and the backend catalog have diverged.
  */
-describe('core catalog parity (93 established styles)', () => {
+describe('core catalog parity (87 established styles)', () => {
     const CORE_NAMES = Object.keys(BASE_STYLE_REGISTRY);
 
     const PREVIOUSLY_MISSING = [
-        'data-container', 'timeline-item', 'version', 'no-access',
-        'missing', 'not-found', 'ref-container', 'entry-table',
+        'timeline-item', 'version', 'no-access',
+        'missing', 'not-found', 'ref-container',
     ];
 
     const DEFERRED_SPECULATIVE = [
@@ -166,9 +164,10 @@ describe('core catalog parity (93 established styles)', () => {
         'input-otp', 'search-field', 'fab-button', 'biometric-login-button',
     ];
 
-    it('contains exactly the 93 established core styles', () => {
-        expect(CORE_NAMES).toHaveLength(93);
-        expect(CORE_NAMES).toContain('entry-record-form');
+    it('contains exactly the 87 established core styles', () => {
+        expect(CORE_NAMES).toHaveLength(87);
+        expect(CORE_NAMES).toContain('entry-form-list');
+        expect(CORE_NAMES.includes(`entry-${'record'}-form`)).toBe(false);
     });
 
     it('registers the list styles as forms-category styles on both platforms', () => {

@@ -9,7 +9,7 @@ Before returning anything print in chat `❤️AGENTS.md` so that we know the ru
 
 ## Project Overview
 
-`@tpfwb/shared` is the shared TypeScript package for the TPF Workbench ecosystem. It is consumed by the web frontend and mobile app as the source of truth for CMS page contracts, style contracts, API DTOs, endpoint constants, theme tokens, class filtering, condition evaluation, interpolation, assets, and small page transformation helpers.
+`@tpfwb/shared` is the shared TypeScript package for the TPF Workbench ecosystem. It is consumed by the web frontend and mobile app as the source of truth for CMS page contracts, style contracts, API DTOs, endpoint constants, theme tokens, class filtering, interpolation, assets, and small page transformation helpers.
 
 This repository is not a backend application. It does not contain controllers, entities, repositories, migrations, or server routing. Several types and helpers mirror behavior from the Symfony backend, so backend contracts must be checked before changing public shapes.
 
@@ -18,7 +18,6 @@ This repository is not a backend application. It does not contain controllers, e
 - TypeScript, strict mode
 - Node.js `>=18`
 - `tsup` for CJS, ESM, and declaration builds
-- `json-logic-js` for condition evaluation
 - Vitest is configured; runtime-helper + testing-kit tests live under `src/**/__tests__/`
 - ESLint 9 flat config (`eslint.config.mjs`) with `typescript-eslint` (type-aware) + `eslint-plugin-unused-imports`; type-aware linting uses the lint-only `tsconfig.eslint.json`
 - License headers are managed with `license-check-and-add`
@@ -32,7 +31,6 @@ This repository is not a backend application. It does not contain controllers, e
 - `src/registry`: `BASE_STYLE_REGISTRY` with `extendStyleRegistry`, registry helpers, and renderer implementation-map types.
 - `src/api`: `/cms-api/v1` endpoint constants and client type header constants.
 - `src/theme`: Mantine-derived token tables and shared Tailwind/Uniwind preset exports.
-- `src/condition`: client-side JSON-Logic condition evaluation mirroring backend `ConditionService`.
 - `src/interpolation`: placeholder replacement mirroring backend `PageDb::replace_calced_values()`.
 - `src/cms-classes`: mobile `css_mobile` class allow-list, remaps, and classification.
 - `src/assets`: CMS asset URL normalization helpers.
@@ -78,7 +76,7 @@ This package is the typed anchor for the cross-repo navigation contract (backend
 - Use `I...` names for interfaces and `T...` names for type aliases.
 - Use `IContentField<T>` for CMS field values.
 - Use literal `style_name` values in style interfaces.
-- Style names are **kebab-case** (e.g. `reset-password`, `two-factor-auth`, `entry-list`, `entry-record`, `entry-record-delete`, `entry-table`, `no-access`, `not-found`). The legacy camelCase forms (`resetPassword`, `twoFactorAuth`, `entryList`, `entryRecord`, `entryRecordDelete`, …) were renamed to kebab-case in v1.8.0; `show-user-input` was renamed to `entry-table` in the v1.21.5 wave. New styles must be registered kebab-case and the backend seeds/DB, this package, the frontend, and the mobile renderers must stay in lockstep.
+- Style names are **kebab-case** (e.g. `reset-password`, `two-factor-auth`, `entry-form-list`, `data-view`, `no-access`, `not-found`). The legacy camelCase forms (`resetPassword`, `twoFactorAuth`, …) were renamed to kebab-case in v1.8.0. New styles must be registered kebab-case and the backend seeds/DB, this package, the frontend, and the mobile renderers must stay in lockstep.
 - Use the current cross-platform field taxonomy: no prefix means both platforms for content, behaviour, data, and portable presentation (`label`, `value`, `size`, `radius`, `color`, `variant`, `spacing`, `align`, …); `web_*` and `mobile_*` are platform-specific. Do not reintroduce `mantine_*`, `heroui_*`, or general `shared_*` names. The only reserved `shared_*` exceptions are `shared_height`, `shared_width`, and `shared_icon`, whose bare names collide with page-type fields in the backend's globally unique field catalog.
 - Use `'0' | '1'` string unions where existing CMS boolean-like fields use strings.
 - Keep optional backend fields optional unless the backend guarantees them.
@@ -91,7 +89,7 @@ This package is the typed anchor for the cross-repo navigation contract (backend
 - Keep changes small and focused.
 - Do not rewrite broad parts of the package for style preferences.
 - Do not rename public types, fields, endpoints, or style names without documenting consumer impact.
-- Do not introduce runtime dependencies without a clear need; the only current runtime dependency is `json-logic-js`.
+- Do not introduce runtime dependencies without a clear need; the package has none today.
 - Do not edit `dist` manually.
 - Update exports when adding public modules.
 - Update README/CHANGELOG when public API or package behavior changes.
@@ -134,8 +132,8 @@ This package is the typed anchor for the cross-repo navigation contract (backend
 ## Testing Rules
 
 - `npm run typecheck` currently passes and should be run for all changes.
-- `npm run test` runs Vitest; the runtime-helper tests (`replaceCalcedValues`, `evaluateCondition`/`buildConditionContext`, `resolveAssetUrl`, `classifyClass`/`classifyClassString`, `transformPageData`) and the testing-kit stability test pass.
-- Add Vitest tests for changed runtime helpers such as condition evaluation, interpolation, asset URL handling, class classification, spacing, and page transforms.
+- `npm run test` runs Vitest; the runtime-helper tests (`replaceCalcedValues`, `resolveAssetUrl`, `classifyClass`/`classifyClassString`, `transformPageData`) and the testing-kit stability test pass.
+- Add Vitest tests for changed runtime helpers such as interpolation, asset URL handling, class classification, spacing, and page transforms.
 - `npm run lint` runs the ESLint 9 flat config (`eslint.config.mjs`) and currently passes with zero errors/warnings (`--max-warnings=0`); `npm run lint:fix` applies the safe auto-fixes. Lint is a required gate — see "Linting & Quality Gates".
 - `npm run headers:check` currently passes (all source carries the SPDX header).
 - `npm run test` now passes both with and without a sibling `tpfwb-manager` checkout. The cross-repo `distribution.test.ts` parity check (`describe.runIf(hasManager)`) was previously red against the manager `instance-manifest.json` fixture because the shared `distribution.ts` type did not model the manifest's `backupSchedule` key; the type now mirrors the manager's authoritative contract (`BackupSchedulePolicy` + `BackupRetentionPolicy`, plus the optional `envOverrides`), so the parity test is green. Both additions are optional fields — additive and non-breaking to the published type. Keep this type in sync with `tpfwb-manager/packages/schemas/src/types.ts` when the manifest contract changes.
@@ -156,7 +154,7 @@ These are the canonical TPF Workbench testing policy, shared verbatim across the
 9. All test data writes use the `qa.` / `qa-` / `qa_` prefix. Tests never create/update/delete non-QA business records. Read-only access to system baselines (languages, permissions, styles, lookups, plugin metadata, role/group/page-type) is allowed.
 10. Tests self-clean (DAMA transaction rollback or an explicit `afterEach`). Integration/golden tests pass the `QaCleanupVerifier` (or the per-repo equivalent).
 11. Do not mock domain behaviour in integration/golden tests. Unit tests may use deterministic test doubles but must not hide real business logic. Mock external dependencies (network, time, filesystem) at the boundary only.
-12. Date/time tests use `Symfony\Bridge\PhpUnit\ClockMock` (PHP), `vi.useFakeTimers()` (Vitest), or `page.clock.install()` (Playwright).
+12. Date/time tests use `Symfony\Component\Clock\Test\ClockSensitiveTrait` and `MockClock` (PHP), `vi.useFakeTimers()` (Vitest), or `page.clock.install()` (Playwright).
 13. Mercure events are verified via `MercureTestRecorder` (backend) or `mockMercureHub` (shared); never by polling.
 14. Anti-flakiness: no `sleep()`, no external internet, no random IDs in fixtures or assertions, no order-dependent tests, no developer-machine absolute paths.
 15. The full suite passes in random order. `composer test:random` (or the per-repo equivalent) runs nightly.
@@ -340,7 +338,7 @@ A version bump is a SINGLE atomic change. When you publish a new `@tpfwb/shared`
 - `src/plugin-sdk/index.ts` and submodules — public SDK.
 - `src/registry/styles.registry.ts` — open style registry with `BASE_STYLE_REGISTRY` + `extendStyleRegistry`.
 - `src/types/plugin.ts`, `src/types/plugin-lock.ts`, `src/types/plugin-registry.ts` — manifest/lock/registry TS schemas.
-- `src/condition`, `src/interpolation` — unchanged; plugins reuse these.
+- `src/interpolation` — unchanged; plugins reuse it.
 
 ### Do not (plugin layer)
 

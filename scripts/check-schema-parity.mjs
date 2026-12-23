@@ -20,8 +20,8 @@ SPDX-License-Identifier: MPL-2.0
  *      the previous raw token scan missed).
  *   2. Presence — every required field name of the mapped schema object
  *      must appear as a live token in the comment-stripped TS source.
- *   3. Style child-flag parity (F539) — every `BASE_STYLE_REGISTRY` style with
- *      `canHaveChildren: false` that appears in `db/seed/styles.sql` must have
+ *   3. Style child-flag parity (F539) — every `BASE_STYLE_REGISTRY` style is in
+ *      `db/seed/styles.sql`; a style with `canHaveChildren: false` has
  *      `can_have_children = 0` and no `rel_styles_allowed_relationships` rows.
  *
  * What this check DELIBERATELY does NOT do (documented limitation): it is
@@ -66,6 +66,7 @@ import {
     checkChildFlagParity,
     parseBaseStyleRegistry,
 } from './style-child-flag-parity.mjs';
+import { checkSyncTagParity } from './sync-tag-parity.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SHARED_ROOT = path.resolve(__dirname, '..');
@@ -77,6 +78,8 @@ const BACKEND_STYLE_RELATIONSHIPS_SEED = path.join(
     BACKEND_ROOT, 'db', 'seed', 'rel_styles_allowed_relationships.sql',
 );
 const SHARED_STYLE_REGISTRY = path.join(SHARED_ROOT, 'src', 'registry', 'styles.registry.ts');
+const BACKEND_SYNC_TAG = path.join(BACKEND_ROOT, 'src', 'Service', 'Sync', 'SyncTag.php');
+const SHARED_SYNC_TYPES = path.join(SHARED_ROOT, 'src', 'sync', 'types.ts');
 
 /**
  * Plugin SDK schemas: the TS mirror must contain every top-level required
@@ -120,6 +123,18 @@ const RESPONSE_SCHEMA_MAPPING = [
         requiredPath: ['properties', 'data', 'required'],
     },
     {
+        schemaFile: 'responses/admin/page_versions_comparison.json',
+        sourceFile: 'src/types/api/page-versions.ts',
+        label: 'page version comparison',
+        requiredPath: ['properties', 'data', 'properties', 'version1', 'required'],
+    },
+    {
+        schemaFile: 'responses/frontend/plugin_manifest.json',
+        sourceFile: 'src/types/api/public-plugins.ts',
+        label: 'public plugin manifest entry',
+        requiredPath: ['properties', 'data', 'properties', 'plugins', 'items', 'required'],
+    },
+    {
         // Mercure subscriber bootstrap (live sync, C4). IAuthEventsBootstrap
         // mirrors the data object, including syncTopics (the legacy `topic`
         // field is gone from the schema and the type).
@@ -135,6 +150,141 @@ const RESPONSE_SCHEMA_MAPPING = [
         sourceFile: 'src/types/pages.ts',
         label: 'CMS page payload (IPageContent)',
         requiredPath: ['properties', 'data', 'properties', 'page', 'required'],
+    },
+    {
+        schemaFile: 'responses/frontend/get_page.json',
+        sourceFile: 'src/types/api/page.ts',
+        label: 'CMS page payload data (page, sync, activity)',
+        requiredPath: ['properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/auth/2fa_required.json',
+        sourceFile: 'src/types/api/auth.ts',
+        label: 'auth two-factor required (ILogin2faRequired)',
+        requiredPath: ['properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/auth/activity.json',
+        sourceFile: 'src/types/auth.ts',
+        label: 'user-data activity (IUserActivity)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'responses/auth/device_registered.json',
+        sourceFile: 'src/types/api/auth.ts',
+        label: 'device registered (registered)',
+        requiredPath: ['properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/auth/device_removed.json',
+        sourceFile: 'src/types/api/auth.ts',
+        label: 'device removed (removed)',
+        requiredPath: ['properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/frontend/activity_events.json',
+        sourceFile: 'src/types/api/activity.ts',
+        label: 'activity events answer (accepted, dropped)',
+        requiredPath: ['properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/activity/events.json',
+        sourceFile: 'src/types/api/activity.ts',
+        label: 'activity log (events, pagination)',
+        requiredPath: ['properties', 'data', 'required'],
+    },
+    {
+        // Top-level keys of the activity log are `events` and `pagination`; this
+        // entry compares the nested pagination names (`pageSize`, `totalCount`, …)
+        // so a rename like `total` cannot slip through.
+        schemaFile: 'responses/admin/activity/events.json',
+        sourceFile: 'src/types/api/activity.ts',
+        label: 'activity log pagination (page, pageSize, totalCount, …)',
+        requiredPath: ['properties', 'data', 'properties', 'pagination', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/data_query_preview.json',
+        sourceFile: 'src/types/api/data-config.ts',
+        label: 'data source preview',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'responses/frontend/notification_opened.json',
+        sourceFile: 'src/types/api/push.ts',
+        label: 'notification opened (opened)',
+        requiredPath: ['properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/push/apps.json',
+        sourceFile: 'src/types/api/push.ts',
+        label: 'firebase apps list (apps)',
+        requiredPath: ['properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/push/_item.json',
+        sourceFile: 'src/types/api/push.ts',
+        label: 'firebase app item (IFirebaseApp)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'responses/admin/push/app_deleted.json',
+        sourceFile: 'src/types/api/push.ts',
+        label: 'firebase app deleted (deleted)',
+        requiredPath: ['properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/data/rows.json',
+        sourceFile: 'src/types/api/data-config.ts',
+        label: 'admin data rows (rows, optionLabelMaps, pagination)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'responses/admin/data_query_preview.json',
+        sourceFile: 'src/types/api/data-config.ts',
+        label: 'data query preview (IQueryPreviewData)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'responses/admin/scheduled_jobs/runner_status.json',
+        sourceFile: 'src/types/api/scheduled-jobs.ts',
+        label: 'runner status (settings, last_run, queue, health)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/scheduled_jobs/runner_status.json',
+        sourceFile: 'src/types/api/scheduled-jobs.ts',
+        label: 'runner settings (env timings and writable keys)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'properties', 'settings', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/cms/cms_preferences.json',
+        sourceFile: 'src/types/api/admin.ts',
+        label: 'cms preferences (request_log_retention_days)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'responses/admin/groups/group.json',
+        sourceFile: 'src/types/api/admin.ts',
+        label: 'admin group (track_activity)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'responses/admin/groups/groups.json',
+        sourceFile: 'src/types/api/admin.ts',
+        label: 'admin groups list items (track_activity)',
+        requiredPath: ['properties', 'groups', 'items', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/users/users.json',
+        sourceFile: 'src/types/api/admin.ts',
+        label: 'admin users list (users, pagination)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'responses/admin/users/user.json',
+        sourceFile: 'src/types/api/admin.ts',
+        label: 'admin user item (id, email)',
+        requiredPath: ['required'],
     },
     {
         // Mobile version floors + tpfwb-mobile-config texts (F424 / fix-1).
@@ -545,6 +695,78 @@ const REQUEST_SCHEMA_MAPPING = [
         requiredPath: ['required'],
     },
     {
+        schemaFile: 'requests/auth/2fa_verify.json',
+        sourceFile: 'src/types/api/auth.ts',
+        label: 'auth two-factor verify (ITwoFactorVerifyRequest)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'requests/auth/register_device.json',
+        sourceFile: 'src/types/api/auth.ts',
+        label: 'register device request (IRegisterDeviceRequest)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'requests/auth/remove_device.json',
+        sourceFile: 'src/types/api/auth.ts',
+        label: 'remove device request (IRemoveDeviceRequest)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'requests/auth/logout.json',
+        sourceFile: 'src/types/api/auth.ts',
+        label: 'logout request (ILogoutRequest)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'requests/auth/activity_preference.json',
+        sourceFile: 'src/types/api/activity.ts',
+        label: 'activity preference request (IActivityPreferenceRequest)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'requests/frontend/activity_events.json',
+        sourceFile: 'src/types/api/activity.ts',
+        label: 'activity events request (IActivityEventsRequest)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'requests/frontend/notification_opened.json',
+        sourceFile: 'src/types/api/push.ts',
+        label: 'notification opened request (INotificationOpenedRequest)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'requests/admin/push/create_app.json',
+        sourceFile: 'src/types/api/push.ts',
+        label: 'create firebase app request (ICreateFirebaseAppRequest)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'requests/admin/push/update_app.json',
+        sourceFile: 'src/types/api/push.ts',
+        label: 'update firebase app request (IUpdateFirebaseAppRequest)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'requests/admin/data_query_preview.json',
+        sourceFile: 'src/types/api/data-config.ts',
+        label: 'data query preview request (IQueryPreviewRequest)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'requests/admin/update_runner_settings.json',
+        sourceFile: 'src/types/api/scheduled-jobs.ts',
+        label: 'update runner settings request (IUpdateRunnerSettingsRequest)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'requests/admin/activity_settings_update.json',
+        sourceFile: 'src/types/api/activity.ts',
+        label: 'activity settings update request (IActivitySettingsUpdateRequest)',
+        requiredPath: ['required'],
+    },
+    {
         // Instance-scoped update request. The schema deliberately forbids
         // `instance_id` (server-derived); the TS DTO IUpdateRequest matches.
         schemaFile: 'requests/admin/update_request.json',
@@ -764,9 +986,9 @@ async function checkRequestSchemas() {
 }
 
 /**
- * F539: registry canHaveChildren:false ↔ seed can_have_children=0 and no
- * allowed-children rows. Plugin styles are outside BASE_STYLE_REGISTRY and are
- * not checked here.
+ * F539: every BASE_STYLE_REGISTRY style is in the seed; canHaveChildren:false
+ * ↔ seed can_have_children=0 and no allowed-children rows. Plugin styles are
+ * outside BASE_STYLE_REGISTRY and are not checked here.
  */
 async function checkStyleChildFlags() {
     if (!existsSync(BACKEND_STYLES_SEED) || !existsSync(BACKEND_STYLE_RELATIONSHIPS_SEED)) {
@@ -790,10 +1012,38 @@ async function checkStyleChildFlags() {
     }
 }
 
+/**
+ * Sync tag pattern parity (F502): SYNC_TAG_PATTERN must match SyncTag::PATTERN.
+ */
+async function checkSyncTags() {
+    if (!existsSync(BACKEND_SYNC_TAG)) {
+        log(`SKIP: backend SyncTag.php not found at ${BACKEND_SYNC_TAG} (sibling backend checkout required).`);
+        return;
+    }
+    if (!existsSync(SHARED_SYNC_TYPES)) {
+        log(`ERROR: sync types missing: ${SHARED_SYNC_TYPES}`);
+        drift = true;
+        return;
+    }
+    const problems = checkSyncTagParity(
+        await readFile(BACKEND_SYNC_TAG, 'utf8'),
+        await readFile(SHARED_SYNC_TYPES, 'utf8'),
+    );
+    if (problems.length === 0) {
+        log('OK:    sync tag pattern matches SyncTag::PATTERN.');
+        return;
+    }
+    drift = true;
+    for (const problem of problems) {
+        log(`DRIFT: ${problem}`);
+    }
+}
+
 await checkPluginSchemas();
 await checkResponseSchemas();
 await checkRequestSchemas();
 await checkStyleChildFlags();
+await checkSyncTags();
 
 const count = (prefix) => lines.filter((l) => l.startsWith(prefix)).length;
 const total = PLUGIN_SCHEMA_MAPPING.length + RESPONSE_SCHEMA_MAPPING.length + REQUEST_SCHEMA_MAPPING.length;

@@ -3,7 +3,7 @@
 Audience: Maintainers of the shared package.
 Status: active.
 Applies to: `@tpfwb/shared`.
-Last verified: 2026-12-12 (rebrand); 2026-12-10 (the system text catalogue copy in `check:schemas`, `generate:texts`); 2026-12-07.
+Last verified: 2026-12-23 (style child-flag parity reads the full install seed); 2026-12-15 (permission check in `check:schemas`, loop table in the coverage scope, condition evaluator removed); 2026-12-12 (rebrand); 2026-12-10 (the system text catalogue copy in `check:schemas`, `generate:texts`); 2026-12-07.
 Source of truth: `package.json` scripts, `vitest.config.ts`, `scripts/check-schema-parity.mjs`, and `scripts/generate-system-texts.mjs`.
 
 ## Commands
@@ -13,8 +13,9 @@ Source of truth: `package.json` scripts, `vitest.config.ts`, `scripts/check-sche
 | `npm test` | Run the Vitest suite (`vitest run --passWithNoTests`). |
 | `npm run test:changed` | Run only tests affected by changed files. |
 | `npm run test:coverage` | Run the suite with the blocking coverage gate. |
-| `npm run check:schemas` | Run `scripts/check-schema-parity.mjs` (TS-mirror + style child-flag parity), then `scripts/generate-system-texts.mjs --check` (the system text catalogue copy). |
+| `npm run check:schemas` | Run `scripts/check-schema-parity.mjs` (TS-mirror, style child-flag and sync tag parity), then `scripts/generate-system-texts.mjs --check` (the system text catalogue copy) and `scripts/generate-permissions.mjs --check` (the permission names). |
 | `npm run generate:texts` | Rewrite `src/texts/systemTexts.generated.ts` from the backend catalogue. |
+| `npm run generate:permissions` | Rewrite `src/types/permissions.generated.ts` from the backend permission catalogue. |
 | `npm run test:release` | Full gate: `headers:check`, `typecheck`, `check:schemas`, `test:coverage`, `build`. |
 
 ## Coverage gate (blocking)
@@ -25,13 +26,13 @@ Source of truth: `package.json` scripts, `vitest.config.ts`, `scripts/check-sche
 - Thresholds: `>= 60%` lines, functions, statements, and branches.
 - Scope (`include`): the deterministic, framework-free runtime helpers both clients consume:
   - `src/interpolation/**/*.ts`
-  - `src/condition/**/*.ts`
   - `src/assets/**/*.ts`
   - `src/cms-classes/classify.ts`
   - `src/utils/transformPageData.ts`
   - `src/api/rateLimit.ts`
   - `src/api/formListErrors.ts` (recognizes the 409 `stale_version`, the 422 `restore_blocked`, the 422 `invalid_form_data` and any list or write refusal by `data.reason`)
   - `src/content/optionLabels.ts` (the option catalogue `[{ value, label? }]` helpers)
+  - `src/content/loopTable.ts` (the loop table parser and writer)
   - `src/texts/**/*.ts` (the text key encoder and `resolveSystemText`; `src/texts/__tests__/textKey.test.ts` runs the cases of the backend file `tests/fixtures/text-store/key-encoding.json` from the sibling backend checkout, the file `TextKeyTest` reads, so the two encoders cannot drift; without that checkout the cases of the file are skipped and the inline cases still run)
   - `src/sync/**/*.ts` (the change message parser and the tag pattern)
   - `src/content/formListState.ts` (the URL grammar of entry lists and data views; its tests reuse the vectors of the backend `FormListUrlStateParserTest`, so a drift between the server parser and the client helper fails here)
@@ -45,11 +46,11 @@ Every helper in the `include` list is imported by a test in this repo. When you 
 
 It also checks style child-flag parity (F539) against the sibling backend checkout:
 
-- For every `BASE_STYLE_REGISTRY` style with `canHaveChildren: false` that appears in `db/seed/styles.sql`, the seed must set `can_have_children = 0` and list no rows for that style in `db/seed/rel_styles_allowed_relationships.sql`.
+- `db/seed/styles.sql` is the full catalogue of a fresh install. A `BASE_STYLE_REGISTRY` style missing from that seed is drift.
+- For every `BASE_STYLE_REGISTRY` style with `canHaveChildren: false`, the seed must set `can_have_children = 0` and list no rows for that style in `db/seed/rel_styles_allowed_relationships.sql`.
 - A violation prints a `DRIFT:` line that names the style and exits non-zero.
 - A seed row the check cannot read (a line that starts with `(` but does not match the INSERT row shape, including the last row that ends in `);`) prints an `ERROR:` line and fails the check; it never passes on input it skipped.
-- Seed style names still written in pre-kebab camelCase are compared after the same rename map as backend migration `Version20260618120000`.
-- Registry styles that are not in the seed file (added by later migrations) are `SKIP`, not drift. Seed styles absent from the registry are drift. Plugin styles live outside `BASE_STYLE_REGISTRY` and are not checked.
+- Seed styles absent from the registry are drift. Plugin styles live outside `BASE_STYLE_REGISTRY` and are not checked.
 
 ## System text catalogue copy
 

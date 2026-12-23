@@ -66,8 +66,10 @@ export interface IFormListFilesCell {
 /** A cell as the server sends it: text, a number, nothing, or a file/image cell. */
 export type TFormListCellValue = string | number | null | IFormListFilesCell;
 
-/** Author text in the visitor's language. `add` and `confirm_delete` exist on `entry-form-list` only. */
-export type TFormListLabels = Partial<Record<'add' | 'empty' | 'search' | 'confirm_delete', string>>;
+/** Author text in the visitor's language. `add` and `confirm_delete` exist on `entry-form-list` only; `not_found` and `export` on styles that offer them. */
+export type TFormListLabels = Partial<
+    Record<'add' | 'empty' | 'search' | 'confirm_delete' | 'not_found' | 'export', string>
+>;
 
 export interface IFormListInfo {
     section_id: number;
@@ -76,6 +78,11 @@ export interface IFormListInfo {
     key: string;
     style: TFormListStyleName;
     layout: TFormListLayout;
+    /**
+     * `list` shows many records; `record` shows one entry from the page address
+     * (`data-view` only; other styles always send `list`).
+     */
+    view_mode: 'list' | 'record';
     form_presentation: TFormListPresentation;
     /**
      * The section that creates and edits records.
@@ -136,7 +143,7 @@ export interface IFormListServedState {
     sort: IFormListSort[];
     /** Control id to the control's raw value. */
     filters: Record<string, string>;
-    record: number | null;
+    record: string | null;
     mode: TFormListMode | null;
     /** The URL parameters (`news.page`, `news.q`, ...) that express this state; build links from them. */
     query: Record<string, string>;
@@ -155,6 +162,10 @@ export interface IFormListCapabilities {
     history: boolean;
     /** Labels and confirmations; a row's `quick_actions` say which of them apply to it. */
     quick_actions: IFormListQuickActionInfo[];
+    /** True when the style offers CSV export and the visitor may use it. */
+    export: boolean;
+    /** True when the style offers a language preview control. */
+    language_preview: boolean;
 }
 
 /** What the visitor may do with one record. These are rendering hints; the server re-checks on every write. */
@@ -169,7 +180,7 @@ export interface IFormListRecordAccess {
 }
 
 export interface IFormListRow extends IFormListRecordAccess {
-    record_id: number;
+    record_id: string;
     entry_date: string;
     /** Send back as `expected_version` when changing the record. */
     version: number;
@@ -182,6 +193,8 @@ export interface IFormListRow extends IFormListRecordAccess {
     page_ref?: string | null;
     /** Exactly the configured columns, by field. */
     values: Record<string, TFormListCellValue>;
+    /** Labels of option fields in the visitor's language, by field; draw these instead of `values` when present (D339). */
+    labels: Record<string, string>;
     /**
      * Only with the `custom` layout: the author's row template rendered for this record, in the
      * shape of page sections (tokens, translations and conditions already resolved). Render them
@@ -192,7 +205,7 @@ export interface IFormListRow extends IFormListRecordAccess {
 
 /** The record that is open (view or edit). */
 export interface IFormListSelected extends IFormListRecordAccess {
-    record_id: number;
+    record_id: string;
     mode: TFormListOpenMode;
     entry_date: string;
     /** Send back as `expected_version` when saving, deleting, running an action or restoring. */
@@ -205,6 +218,8 @@ export interface IFormListSelected extends IFormListRecordAccess {
     /** Page version at submit (C15). Null when unknown. */
     page_ref?: string | null;
     values: Record<string, TFormListCellValue>;
+    /** Labels of option fields in the visitor's language, by field; draw these instead of `values` when present (D339). */
+    labels: Record<string, string>;
     /** The prefill the inline form receives on a page load; null when the caller cannot edit the record. */
     form_values: Record<string, unknown> | unknown[] | null;
 }
@@ -266,7 +281,7 @@ export type IFormListStateResponse = IBaseApiResponse<IFormListState>;
  */
 export interface IFormStaleVersionData {
     reason: 'stale_version';
-    record_id: number;
+    record_id: string;
     expected_version: number;
     current_version: number;
 }
@@ -280,7 +295,7 @@ export interface IFormListQuickActionRequest extends IFormEffectiveContext {
 }
 
 export interface IFormListQuickActionData {
-    record_id: number;
+    record_id: string;
     /** The record's version after the action. */
     version: number;
     action: string;
@@ -290,7 +305,14 @@ export type IFormListQuickActionResponse = IBaseApiResponse<IFormListQuickAction
 
 // -- history -------------------------------------------------------------------------
 
+/** Public list history actor (3h.1): a name and whether it is the caller. No user id. */
 export interface IFormListActor {
+    name: string | null;
+    is_self: boolean;
+}
+
+/** Admin record history actor: today's keys, including the integer user id. */
+export interface IAdminFormListActor {
     id: number;
     name: string | null;
 }
@@ -305,9 +327,8 @@ export interface IFormListRevision {
     /** Who wrote it (C2); independent of CMS impersonation. */
     actor_kind?: TRevisionActorKind;
     actor: IFormListActor | null;
-    impersonated_by: IFormListActor | null;
-    /** Scheduled job that wrote this revision, when the door is `job`. */
-    job_id?: number | null;
+    /** Public history never names an impersonator. */
+    impersonated_by: null;
     restored_from_version: number | null;
     /** The number of fields the revision changed. */
     changed_fields: number;
@@ -357,6 +378,9 @@ export interface IFormListValueChange extends IFormListChangeBase {
     kind: 'value';
     before: string | null;
     after: string | null;
+    /** Label of an option value in the visitor's language; absent for other fields and in the admin history (D341). */
+    before_label?: string;
+    after_label?: string;
 }
 
 export interface IFormListFileChange extends IFormListChangeBase {
@@ -378,6 +402,8 @@ export interface IFormListStateField {
     language_id: number;
     kind: 'value' | 'file';
     value: string | null;
+    /** Label of an option value in the visitor's language; absent for other fields and in the admin history (D341). */
+    value_label?: string;
     files: IFormListHistoricalFile[];
 }
 
@@ -442,6 +468,9 @@ export interface IFormListRestoreChange {
     kind: 'value' | 'file';
     before: string | null;
     after: string | null;
+    /** Label of an option value in the visitor's language; absent for other fields and in the admin history (D341). */
+    before_label?: string;
+    after_label?: string;
     before_files?: IFormListHistoricalFile[];
     after_files?: IFormListHistoricalFile[];
 }
@@ -464,7 +493,7 @@ export interface IFormListRestoreRequest extends IFormEffectiveContext {
 export interface IFormListRestorePreview {
     dry_run: true;
     restorable: boolean;
-    record_id: number;
+    record_id: string;
     from_version: number;
     current_version: number;
     changes: IFormListRestoreChange[];
@@ -473,7 +502,7 @@ export interface IFormListRestorePreview {
 
 export interface IFormListRestoreResult {
     dry_run: false;
-    record_id: number;
+    record_id: string;
     restored_from_version: number;
     /** The record's version after the restore (unchanged when nothing differed). */
     version: number;
@@ -484,7 +513,7 @@ export type TFormListRestoreData = IFormListRestorePreview | IFormListRestoreRes
 /** `data` of the 422 envelope a restore that cannot be applied whole answers with. Nothing was applied. */
 export interface IFormListRestoreBlockedData {
     reason: 'restore_blocked';
-    record_id: number;
+    record_id: string;
     from_version: number;
     blockers: IFormListRestoreBlocker[];
 }
@@ -496,6 +525,61 @@ export type IFormListRestoreResponse = IBaseApiResponse<TFormListRestoreData>;
 
 // -- admin data-browser history (same payloads, no page_id) -------------------------
 
+/** One admin revision: today's keys, including `job_id` and integer actor ids. */
+export interface IAdminFormListRevision {
+    version: number;
+    created_at: string;
+    operation: TDataRevisionOperation;
+    source: TDataRevisionSource;
+    actor_kind?: TRevisionActorKind;
+    actor: IAdminFormListActor | null;
+    impersonated_by: IAdminFormListActor | null;
+    job_id?: number | null;
+    restored_from_version: number | null;
+    changed_fields: number;
+    is_checkpoint: boolean;
+    content_ref?: string | null;
+    page_ref?: string | null;
+    random_seed?: string | null;
+}
+
+export interface IAdminDataRecordHistoryData {
+    items: IAdminFormListRevision[];
+    total: number;
+    page: number;
+    page_size: number;
+    current_version: number;
+}
+
+export interface IAdminDataRecordVersionData {
+    revision: {
+        revision: IAdminFormListRevision;
+        changes: TFormListChange[];
+    };
+    state: IFormListVersionData['state'];
+}
+
+export type IAdminDataRecordCompareData = IFormListCompareData;
+
+export interface IAdminDataRecordRestorePreview {
+    dry_run: true;
+    restorable: boolean;
+    record_id: number;
+    from_version: number;
+    current_version: number;
+    changes: IFormListRestoreChange[];
+    blockers: IFormListRestoreBlocker[];
+}
+
+export interface IAdminDataRecordRestoreResult {
+    dry_run: false;
+    record_id: number;
+    restored_from_version: number;
+    version: number;
+}
+
+export type TAdminDataRecordRestoreData = IAdminDataRecordRestorePreview | IAdminDataRecordRestoreResult;
+
 /** Restore body for the data browser (contract 6); no page context. */
 export interface IAdminDataRecordRestoreRequest {
     version: number;
@@ -504,7 +588,7 @@ export interface IAdminDataRecordRestoreRequest {
     dry_run?: boolean;
 }
 
-export type IAdminDataRecordHistoryResponse = IFormListHistoryResponse;
-export type IAdminDataRecordVersionResponse = IFormListVersionResponse;
-export type IAdminDataRecordCompareResponse = IFormListCompareResponse;
-export type IAdminDataRecordRestoreResponse = IFormListRestoreResponse;
+export type IAdminDataRecordHistoryResponse = IBaseApiResponse<IAdminDataRecordHistoryData>;
+export type IAdminDataRecordVersionResponse = IBaseApiResponse<IAdminDataRecordVersionData>;
+export type IAdminDataRecordCompareResponse = IBaseApiResponse<IAdminDataRecordCompareData>;
+export type IAdminDataRecordRestoreResponse = IBaseApiResponse<TAdminDataRecordRestoreData>;

@@ -3,7 +3,7 @@
 Audience: Maintainers of the shared package.
 Status: active.
 Applies to: `@tpfwb/shared`.
-Last verified: 2026-12-12.
+Last verified: 2026-12-22 (0.1.9: texts for empty style fields); 2026-12-22 (0.1.8: history option labels, visitor history and account texts); 2026-12-19 (0.1.6: `can_edit`, user-data dates, `label_logout`); 2026-12-18 (0.1.5: preview rows, activity pagination, `activity_settings`).
 Source of truth: `package.json` (`version`, `scripts`, `publishConfig`), `.github/workflows/publish.yml`, `LICENSE`, `header.txt`, and `license-check-and-add-config.json`.
 
 `@tpfwb/shared` is published to npm under public access. The `@tpfwb/shared` semver is the anchor for typed contracts across frontend/mobile (see the backend `docs/developer/cross-repo-compatibility-matrix.md`). Registry pairing of core ↔ frontend ↔ mobile-preview uses each repo's `release-manifest.json` `supports.*` ranges — not shared SemVer alone.
@@ -12,9 +12,9 @@ Source of truth: `package.json` (`version`, `scripts`, `publishConfig`), `.githu
 
 | Package | Version |
 | --- | --- |
-| `@tpfwb/shared` | `0.1.0` (first TPF Workbench release; plugin API `0.1.0`) |
+| `@tpfwb/shared` | `0.1.9` (texts for style fields left empty; since 0.1.8 optional history `before_label`, `after_label`, `value_label`; visitor history, account-menu and plural texts; plugin API `0.1.0`; mobile renderer `0.6.0`) |
 
-Consumers pin `@tpfwb/shared@0.1.0` after gate G1 of task `2026-12-09-tpfwb-rebrand`. Until that version is on npm, verify against the local packed artifact described in [Verify an unreleased build in the consumers](#verify-an-unreleased-build-in-the-consumers-local-packed-artifact).
+Consumers move their pin to `@tpfwb/shared@0.1.9` once it is published (review round 2 of task `2026-12-21-pre-release-cleanup`; until then they pin `0.1.8`) and run `npm run brand:sync` after a version with a new icon. Until that version is on npm, verify against the local packed artifact described in [Verify an unreleased build in the consumers](#verify-an-unreleased-build-in-the-consumers-local-packed-artifact).
 
 ## Versioning policy
 

@@ -91,8 +91,12 @@ export const PLUGIN_API_VERSION = '0.1.0' as const;
  * adapters, C35). A plugin that relies on `page` or `ui` declares `>=0.5.0`; one
  * that declares an older floor feature-detects both, because an app before
  * 0.5.0 passes neither.
+ *
+ * `0.6.0` (task `2026-12-16-pre-release-architecture`): a page section may carry
+ * `track_clicks` when click tracking is on for the caller. A plugin that reads
+ * it declares `>=0.6.0`.
  */
-export const MOBILE_RENDERER_VERSION = '0.5.0' as const;
+export const MOBILE_RENDERER_VERSION = '0.6.0' as const;
 
 export interface ISemver {
     major: number;
