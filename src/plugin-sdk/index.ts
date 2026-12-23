@@ -15,6 +15,8 @@ SPDX-License-Identifier: MPL-2.0
  * before allowing the plugin to load.
  */
 
+export { PUBLIC_ID_PATTERN, isPublicId } from '../utils/publicId';
+
 export {
     PLUGIN_API_VERSION,
     MOBILE_RENDERER_VERSION,
