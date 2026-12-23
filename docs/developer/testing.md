@@ -3,7 +3,7 @@
 Audience: Maintainers of the shared package.
 Status: active.
 Applies to: `@tpfwb/shared`.
-Last verified: 2026-12-23 (package-audit action and exceptions file); 2026-12-23 (`typecheck` covers test files; style child-flag parity reads the full install seed); 2026-12-15 (permission check in `check:schemas`, loop table in the coverage scope, condition evaluator removed); 2026-12-12 (rebrand); 2026-12-10 (the system text catalogue copy in `check:schemas`, `generate:texts`); 2026-12-07.
+Last verified: 2026-12-23 (`typecheck` covers test files; package-audit action and exceptions file; style child-flag parity reads the full install seed); 2026-12-15 (permission check in `check:schemas`, loop table in the coverage scope, condition evaluator removed); 2026-12-12 (rebrand); 2026-12-10 (the system text catalogue copy in `check:schemas`, `generate:texts`); 2026-12-07.
 Source of truth: `package.json` scripts, `vitest.config.ts`, `scripts/check-schema-parity.mjs`, and `scripts/generate-system-texts.mjs`.
 
 ## Commands
