@@ -22,7 +22,6 @@ export {
     isPluginApiCompatible,
     isMobileRendererCompatible,
     assertCmsCompatibility,
-    assertPluginVersionSemantics,
     parseSemver,
     compareSemver,
     satisfiesSemverRange,

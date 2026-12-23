@@ -319,16 +319,6 @@ This project is multi-repository. The AI agent must always obey the `AGENTS.md` 
 
 Do not invent client-side enum string unions for values that live in the central `lookups` table. The SDK exposes `useLookupGroup(typeCode)` and `getLookupGroupSync(typeCode)` so plugin components branch on lookup codes rather than hardcoded strings.
 
-### Plugin version semantics
-
-The SDK ships helpers that codify the rule:
-
-- **patch** (`1.0.0 → 1.0.1`) — code change without DB change. No migration.
-- **minor** (`1.0.x → 1.1.0`) — always carries a DB change.
-- **major** (`1.x → 2.0`) — breaking change.
-
-`assertPluginVersionSemantics(prev, next, hasMigration)` is exposed for CI and the host installer.
-
 ### Version bump synchronization (bump it EVERYWHERE, in one change)
 
 A version bump is a SINGLE atomic change. When you publish a new `@tpfwb/shared`, update — in the same change — `package.json` `version`, the root `version` in `package-lock.json`, and `CHANGELOG.md`. When the change touches the mobile renderer contract, also bump `MOBILE_RENDERER_VERSION` in `src/plugin-sdk/version.ts` (consumers pin it: the mobile app and plugins assert against this exact value, so a stale constant breaks their CI). A JSON-Schema/type change is at least a **minor** bump (see "Schemas mirror, not duplicate"). Never bump one location and leave another stale — grep the old version to confirm.
