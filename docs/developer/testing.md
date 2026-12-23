@@ -3,7 +3,7 @@
 Audience: Maintainers of the shared package.
 Status: active.
 Applies to: `@tpfwb/shared`.
-Last verified: 2026-12-15 (permission check in `check:schemas`, loop table in the coverage scope, condition evaluator removed); 2026-12-12 (rebrand); 2026-12-10 (the system text catalogue copy in `check:schemas`, `generate:texts`); 2026-12-07.
+Last verified: 2026-12-23 (style child-flag parity reads the full install seed); 2026-12-15 (permission check in `check:schemas`, loop table in the coverage scope, condition evaluator removed); 2026-12-12 (rebrand); 2026-12-10 (the system text catalogue copy in `check:schemas`, `generate:texts`); 2026-12-07.
 Source of truth: `package.json` scripts, `vitest.config.ts`, `scripts/check-schema-parity.mjs`, and `scripts/generate-system-texts.mjs`.
 
 ## Commands
@@ -46,11 +46,11 @@ Every helper in the `include` list is imported by a test in this repo. When you 
 
 It also checks style child-flag parity (F539) against the sibling backend checkout:
 
-- For every `BASE_STYLE_REGISTRY` style with `canHaveChildren: false` that appears in `db/seed/styles.sql`, the seed must set `can_have_children = 0` and list no rows for that style in `db/seed/rel_styles_allowed_relationships.sql`.
+- `db/seed/styles.sql` is the full catalogue of a fresh install. A `BASE_STYLE_REGISTRY` style missing from that seed is drift.
+- For every `BASE_STYLE_REGISTRY` style with `canHaveChildren: false`, the seed must set `can_have_children = 0` and list no rows for that style in `db/seed/rel_styles_allowed_relationships.sql`.
 - A violation prints a `DRIFT:` line that names the style and exits non-zero.
 - A seed row the check cannot read (a line that starts with `(` but does not match the INSERT row shape, including the last row that ends in `);`) prints an `ERROR:` line and fails the check; it never passes on input it skipped.
-- Seed style names still written in pre-kebab camelCase are compared after the same rename map as backend migration `Version20260618120000`.
-- Registry styles that are not in the seed file (added by later migrations) are `SKIP`, not drift. Seed styles absent from the registry are drift. Plugin styles live outside `BASE_STYLE_REGISTRY` and are not checked.
+- Seed styles absent from the registry are drift. Plugin styles live outside `BASE_STYLE_REGISTRY` and are not checked.
 
 ## System text catalogue copy
 

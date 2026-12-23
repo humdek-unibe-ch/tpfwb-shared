@@ -20,8 +20,8 @@ SPDX-License-Identifier: MPL-2.0
  *      the previous raw token scan missed).
  *   2. Presence — every required field name of the mapped schema object
  *      must appear as a live token in the comment-stripped TS source.
- *   3. Style child-flag parity (F539) — every `BASE_STYLE_REGISTRY` style with
- *      `canHaveChildren: false` that appears in `db/seed/styles.sql` must have
+ *   3. Style child-flag parity (F539) — every `BASE_STYLE_REGISTRY` style is in
+ *      `db/seed/styles.sql`; a style with `canHaveChildren: false` has
  *      `can_have_children = 0` and no `rel_styles_allowed_relationships` rows.
  *
  * What this check DELIBERATELY does NOT do (documented limitation): it is
@@ -986,9 +986,9 @@ async function checkRequestSchemas() {
 }
 
 /**
- * F539: registry canHaveChildren:false ↔ seed can_have_children=0 and no
- * allowed-children rows. Plugin styles are outside BASE_STYLE_REGISTRY and are
- * not checked here.
+ * F539: every BASE_STYLE_REGISTRY style is in the seed; canHaveChildren:false
+ * ↔ seed can_have_children=0 and no allowed-children rows. Plugin styles are
+ * outside BASE_STYLE_REGISTRY and are not checked here.
  */
 async function checkStyleChildFlags() {
     if (!existsSync(BACKEND_STYLES_SEED) || !existsSync(BACKEND_STYLE_RELATIONSHIPS_SEED)) {

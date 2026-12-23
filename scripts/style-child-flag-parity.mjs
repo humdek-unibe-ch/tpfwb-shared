@@ -7,55 +7,14 @@ SPDX-License-Identifier: MPL-2.0
  * Child-flag parity between `@tpfwb/shared` BASE_STYLE_REGISTRY and the
  * backend seed (`db/seed/styles.sql` + `rel_styles_allowed_relationships.sql`).
  *
- * For every core registry style with `canHaveChildren: false` that also appears
- * in the seed, the seed must set `can_have_children = 0` and list no allowed
- * children. Seed style names still written in pre-kebab camelCase are normalised
- * with the same map as backend migration `Version20260618120000`.
+ * The seed is the full catalogue of a fresh install. For every core registry
+ * style with `canHaveChildren: false`, the seed must set `can_have_children = 0`
+ * and list no allowed children. Every registry style missing from the seed is
+ * DRIFT. After release 0.1.0 later migrations may add styles; this branch then
+ * needs a list of those styles.
  *
- * Registry styles that are not in the seed file (added by later migrations) are
- * reported as SKIP, not DRIFT — the seed is the initial load only. Seed styles
- * whose normalised name is absent from the registry are DRIFT.
+ * Seed styles whose name is absent from the registry are DRIFT.
  */
-
-/**
- * camelCase → kebab-case renames applied after the seed is loaded
- * (`Version20260618120000`). Keep in lockstep with that migration.
- */
-export const SEED_STYLE_NAME_RENAMES = {
-    resetPassword: 'reset-password',
-    twoFactorAuth: 'two-factor-auth',
-    noAccess: 'no-access',
-    notFound: 'not-found',
-    entryList: 'entry-list',
-    entryRecord: 'entry-record',
-    entryRecordDelete: 'entry-record-delete',
-    showUserInput: 'show-user-input',
-    refContainer: 'ref-container',
-    dataContainer: 'data-container',
-};
-
-/**
- * Styles removed from BASE_STYLE_REGISTRY in this package (0.1.2) that may still
- * appear in the backend seed until the backend migration of the same task deletes them.
- * They are not drift against the shared registry.
- */
-export const RETIRED_SEED_STYLE_NAMES = new Set([
-    'entry-list',
-    'entry-record',
-    'entry-record-delete',
-    'entry-record-form',
-    'entry-table',
-    'data-container',
-    'show-user-input',
-]);
-
-/**
- * @param {string} name
- * @returns {string}
- */
-export function normalizeSeedStyleName(name) {
-    return SEED_STYLE_NAME_RENAMES[name] ?? name;
-}
 
 /**
  * Parse `BASE_STYLE_REGISTRY` entries from the TypeScript source.
@@ -126,7 +85,7 @@ export function parseBaseStyleRegistry(source) {
 }
 
 /** Matches one INSERT value row ending in `),`, `);` or bare `)`. */
-const STYLES_ROW_RE = /^\((\d+),\s*'([^']+)',\s*\d+,\s*'.*',\s*([01])\)[;,]?$/;
+const STYLES_ROW_RE = /^\((\d+),\s*'([^']+)',\s*\d+,\s*\d+,\s*'.*',\s*([01])\)[;,]?$/;
 const RELATIONSHIPS_ROW_RE = /^\((\d+),\s*\d+\)[;,]?$/;
 
 /**
@@ -158,11 +117,11 @@ function collectUnparsableSeedRows(sql, rowRe, fileLabel) {
  * Parse seed `styles.sql` INSERT rows.
  *
  * @param {string} sql
- * @returns {Map<string, { id: number, canHaveChildren: number, seedName: string }>}
- *   keyed by normalised (kebab) style name
+ * @returns {Map<string, { id: number, canHaveChildren: number }>}
+ *   keyed by the seed name
  */
 export function parseStylesSeed(sql) {
-    /** @type {Map<string, { id: number, canHaveChildren: number, seedName: string }>} */
+    /** @type {Map<string, { id: number, canHaveChildren: number }>} */
     const styles = new Map();
     // Seed files are one INSERT row per line (see styles.sql header).
     for (const raw of sql.split(/\r?\n/)) {
@@ -172,10 +131,9 @@ export function parseStylesSeed(sql) {
             continue;
         }
         const id = Number(match[1]);
-        const seedName = match[2];
+        const name = match[2];
         const canHaveChildren = Number(match[3]);
-        const name = normalizeSeedStyleName(seedName);
-        styles.set(name, { id, canHaveChildren, seedName });
+        styles.set(name, { id, canHaveChildren });
     }
     return styles;
 }
@@ -234,20 +192,24 @@ export function checkChildFlagParity(registry, stylesSql, relationshipsSql) {
     }
 
     for (const [name, canHaveChildren] of registryMap) {
-        if (canHaveChildren) {
-            continue;
-        }
         const seed = seedStyles.get(name);
         if (!seed) {
+            // Every registry style missing from the seed is drift. After
+            // release 0.1.0 later migrations may add styles; this branch then
+            // needs a list of those styles.
+            drift = true;
             lines.push(
-                `SKIP:  style child-flag "${name}" - registry has canHaveChildren:false but the style is absent from db/seed/styles.sql (added by later migrations).`,
+                `DRIFT: style child-flag "${name}" - in BASE_STYLE_REGISTRY but absent from db/seed/styles.sql.`,
             );
+            continue;
+        }
+        if (canHaveChildren) {
             continue;
         }
         if (seed.canHaveChildren !== 0) {
             drift = true;
             lines.push(
-                `DRIFT: style child-flag "${name}" - registry canHaveChildren:false but seed can_have_children=${seed.canHaveChildren} (seed name "${seed.seedName}").`,
+                `DRIFT: style child-flag "${name}" - registry canHaveChildren:false but seed can_have_children=${seed.canHaveChildren}.`,
             );
             continue;
         }
@@ -263,17 +225,11 @@ export function checkChildFlagParity(registry, stylesSql, relationshipsSql) {
         );
     }
 
-    for (const [name, seed] of seedStyles) {
+    for (const [name] of seedStyles) {
         if (!registryMap.has(name)) {
-            if (RETIRED_SEED_STYLE_NAMES.has(name)) {
-                lines.push(
-                    `SKIP:  style child-flag "${name}" - present in seed (as "${seed.seedName}") but retired from BASE_STYLE_REGISTRY (pending backend removal).`,
-                );
-                continue;
-            }
             drift = true;
             lines.push(
-                `DRIFT: style child-flag "${name}" - present in seed (as "${seed.seedName}") but absent from BASE_STYLE_REGISTRY.`,
+                `DRIFT: style child-flag "${name}" - present in seed but absent from BASE_STYLE_REGISTRY.`,
             );
         }
     }
