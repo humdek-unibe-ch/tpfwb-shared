@@ -30,7 +30,7 @@ import type {
     IFormListRestoreBlocker,
     IFormStaleVersionData,
 } from '../types/api/form-lists';
-import type { IFormInputError, IFormInvalidData, TFormInputRule } from '../types/api/forms';
+import type { IFormInputError, IFormInvalidData, IFormRecordExistsData, TFormInputRule } from '../types/api/forms';
 import { isPublicId } from '../utils/publicId';
 
 interface IListErrorShape {
@@ -74,6 +74,20 @@ export function getFormStaleVersion(error: unknown): IFormStaleVersionData | nul
     }
 
     return { reason: 'stale_version', record_id: recordId, expected_version: expected, current_version: current };
+}
+
+/** The 409 of a one-record form that already has a record of the owner, else `null`. */
+export function getFormRecordExists(error: unknown): IFormRecordExistsData | null {
+    const found = envelope(error);
+    if (found === null || found.status !== 409 || found.data.reason !== 'record_exists') {
+        return null;
+    }
+    const { record_id: recordId, version } = found.data;
+    if (typeof recordId !== 'string' || !isPublicId(recordId) || typeof version !== 'number') {
+        return null;
+    }
+
+    return { reason: 'record_exists', record_id: recordId, version };
 }
 
 /** The 422 of a restore that cannot be applied whole, else `null`. */

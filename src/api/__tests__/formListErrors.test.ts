@@ -7,6 +7,7 @@ import {
     getFormInvalidData,
     getFormListFailure,
     getFormListRestoreBlocked,
+    getFormRecordExists,
     getFormStaleVersion,
 } from '../formListErrors';
 
@@ -31,6 +32,24 @@ describe('getFormStaleVersion', () => {
         expect(getFormStaleVersion(refused(409, [stale]))).toBeNull();
         expect(getFormStaleVersion(new Error('Network Error'))).toBeNull();
         expect(getFormStaleVersion(undefined)).toBeNull();
+    });
+});
+
+describe('getFormRecordExists', () => {
+    const exists = { reason: 'record_exists' as const, record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19', version: 1 };
+
+    it('reads the 409 of a second create of a one-record form', () => {
+        expect(getFormRecordExists(refused(409, exists))).toEqual(exists);
+    });
+
+    it('ignores other statuses, other reasons and incomplete payloads', () => {
+        expect(getFormRecordExists(refused(422, exists))).toBeNull();
+        expect(getFormRecordExists(refused(409, { ...exists, reason: 'something_else' }))).toBeNull();
+        expect(getFormRecordExists(refused(409, { reason: 'record_exists', record_id: '3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19' }))).toBeNull();
+        expect(getFormRecordExists(refused(409, { ...exists, version: '1' }))).toBeNull();
+        expect(getFormRecordExists(refused(409, null))).toBeNull();
+        expect(getFormRecordExists(new Error('Network Error'))).toBeNull();
+        expect(getFormRecordExists(undefined)).toBeNull();
     });
 });
 

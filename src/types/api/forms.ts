@@ -52,6 +52,12 @@ export interface IFormSubmitRequest extends IFormEffectiveContext {
      * Stored as `prompt_ref` only when the caller is a recipient of that job.
      */
     prompt?: string;
+    /**
+     * Optional id of this opened form (UUID v4, lower case). A repeat of a stored
+     * key by the same owner in the same form returns the stored record and writes
+     * nothing. Multipart sends it as text.
+     */
+    submission_key?: string;
 }
 
 export interface IFormUpdateRequest extends IFormEffectiveContext {
@@ -170,7 +176,10 @@ export type TFormWriteRefusalReason =
     | 'operation_disabled'
     | 'history_disabled'
     | 'unknown_action'
-    | 'action_not_available';
+    | 'action_not_available'
+    | 'record_exists'
+    | 'submission_key_used'
+    | 'submission_in_progress';
 
 /**
  * Data returned by a successful POST form submit. Mirrors the backend contract
@@ -183,6 +192,15 @@ export interface IFormSubmitData {
     submitted_at: string;
     user_authenticated: boolean;
     /** The record's version after the submit (1 for a new record). */
+    version: number;
+    /** True when this answer is the record a previous submit with the same submission key already stored. */
+    repeated: boolean;
+}
+
+/** `data` of a 409 `record_exists` refusal: the one-record form already has a live record of the owner. */
+export interface IFormRecordExistsData {
+    reason: 'record_exists';
+    record_id: string;
     version: number;
 }
 
