@@ -3,7 +3,7 @@
 Audience: Maintainers of the shared package.
 Status: active.
 Applies to: `@tpfwb/shared`.
-Last verified: 2026-12-23 (`typecheck` covers test files; style child-flag parity reads the full install seed); 2026-12-15 (permission check in `check:schemas`, loop table in the coverage scope, condition evaluator removed); 2026-12-12 (rebrand); 2026-12-10 (the system text catalogue copy in `check:schemas`, `generate:texts`); 2026-12-07.
+Last verified: 2026-12-23 (package-audit action and exceptions file); 2026-12-23 (`typecheck` covers test files; style child-flag parity reads the full install seed); 2026-12-15 (permission check in `check:schemas`, loop table in the coverage scope, condition evaluator removed); 2026-12-12 (rebrand); 2026-12-10 (the system text catalogue copy in `check:schemas`, `generate:texts`); 2026-12-07.
 Source of truth: `package.json` scripts, `vitest.config.ts`, `scripts/check-schema-parity.mjs`, and `scripts/generate-system-texts.mjs`.
 
 ## Commands
@@ -62,3 +62,11 @@ It also checks style child-flag parity (F539) against the sibling backend checko
 - `scripts/__tests__/generate-system-texts.test.ts` proves the three cases on a copy of the catalogue, one default changed for the stale case.
 
 `npm run typecheck` runs `tsc --noEmit` (`tsconfig.json`, tests excluded) and then `tsc -p tsconfig.eslint.json --noEmit`. The second program includes `src/**/*.ts`, so the typed examples in `src/types/api/__tests__/textStoreShapes.test.ts` must match their types.
+
+## Package audit
+
+`.github/actions/package-audit` is the composite action that fails on a high or critical hole in a shipped package (D373). Inputs: `manager` (`npm` or `composer`, required), `directory` (default `.`), `exceptions` (default `.github/audit-exceptions.json`, relative to the repository root). The script is `.github/actions/package-audit/package-audit.mjs`.
+
+An exceptions file is a JSON array of `{ "id": "GHSA-…", "package": "name", "reason": "text", "until": "YYYY-MM-DD" }`. A missing file is an empty list. An entry without a reason or a date exits 2. An exception covers an advisory when `id` and `package` match and `until` is today or later (UTC). An unused exception prints `remove or renew: <id>` and does not fail. An expired exception fails.
+
+Local run: `node .github/actions/package-audit/package-audit.mjs --manager npm --directory .`.
