@@ -27,4 +27,6 @@ export * from './sync';
 export * from './texts';
 export * from './utils';
 export { PUBLIC_ID_PATTERN, isPublicId } from './utils/publicId';
+export { activeCueText, parseWebVtt } from './utils/webVtt';
+export type { IWebVttCue } from './utils/webVtt';
 export * from './brand';

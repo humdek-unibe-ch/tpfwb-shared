@@ -40,6 +40,11 @@ export interface IPageSectionWithFields extends IBasePageSection {
     data_config: string | number | null;
     section_data: unknown[];
     fields: Record<string, IContentField<unknown>>;
+    /**
+     * Sent only when the author marked the section and click tracking is on
+     * for the caller (3h.6). Same type as `IBaseStyle.track_clicks`.
+     */
+    track_clicks?: boolean;
     children: IPageSectionWithFields[];
     /** Present when an enabled plugin's style resolver ran for this section. */
     plugin?: IPageSectionPluginData;

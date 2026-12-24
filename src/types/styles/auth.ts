@@ -182,7 +182,6 @@ export interface IProfileStyle extends IStyleWithSpacing {
     profile_password_reset_placeholder_new?: IContentField<string>;
     profile_password_reset_placeholder_confirm?: IContentField<string>;
     profile_password_reset_button?: IContentField<string>;
-    profile_password_reset_success?: IContentField<string>;
     profile_password_reset_error_current_required?: IContentField<string>;
     profile_password_reset_error_current_wrong?: IContentField<string>;
     profile_password_reset_error_new_required?: IContentField<string>;

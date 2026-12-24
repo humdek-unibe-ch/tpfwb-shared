@@ -2,8 +2,8 @@
 
 Audience: Developers consuming the shared package.
 Status: active.
-Applies to: `@tpfwb/shared` 0.1.9.
-Last verified: 2026-12-22 (optional history `before_label`, `after_label`, `value_label`; `IFormListRow.labels` and `IFormListSelected.labels` from 0.1.7); 2026-12-19 (`IPageContent.can_edit`, `IUserData` dates, `IProfileStyle.label_logout`); 2026-12-18 (preview rows, activity pagination, history kind `activity_settings`); 2026-12-18 (own id is the public id, D329); 2026-12-17 (public ids, structured data config, push, activity, one stream, history kinds, `isPublicId`, `REALTIME_EVENTS`, `IHostRealtime`); 2026-12-15 (generated permissions, true auth types, sync tag `attention`, list/loop contract, old record styles removed); 2026-12-14 (brand icon files and exports, D297); 2026-12-12 (rebrand to TPF Workbench / `@tpfwb/shared` 0.1.0, plugin API 0.1.0, `BRAND`); 2026-12-10 (text store: system text catalogue and `resolveSystemText`, text and bundle API types, `meta.message_key`, sync tag `texts`, all Translations kinds, `IMobileHostServices.text`); 2026-12-09 (text store slice: option catalogue items carry `label`, the key encoder in `src/texts/`, `IPageField.translatable`, the language-independent sentinel removed, the Translations kind `section`); 2026-12-04 (SH1 leftover cleanup; manifest `security.requestHeaders`); 2026-12-03 (mobile version check nested `texts`, translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
+Applies to: `@tpfwb/shared` 0.1.11.
+Last verified: 2026-12-23 (`parseWebVtt`, `activeCueText`, `IWebVttCue`, `captions_src` and `transcript`); 2026-12-23 (`plugin-sdk` exports `isPublicId` and `PUBLIC_ID_PATTERN`; `IPageSectionWithFields.track_clicks`; removed fields-map label helpers, `profile_password_reset_success` and `assertPluginVersionSemantics`); 2026-12-22 (optional history `before_label`, `after_label`, `value_label`; `IFormListRow.labels` and `IFormListSelected.labels` from 0.1.7); 2026-12-19 (`IPageContent.can_edit`, `IUserData` dates, `IProfileStyle.label_logout`); 2026-12-18 (preview rows, activity pagination, history kind `activity_settings`); 2026-12-18 (own id is the public id, D329); 2026-12-17 (public ids, structured data config, push, activity, one stream, history kinds, `isPublicId`, `REALTIME_EVENTS`, `IHostRealtime`); 2026-12-15 (generated permissions, true auth types, sync tag `attention`, list/loop contract, old record styles removed); 2026-12-14 (brand icon files and exports, D297); 2026-12-12 (rebrand to TPF Workbench / `@tpfwb/shared` 0.1.0, plugin API 0.1.0, `BRAND`); 2026-12-10 (text store: system text catalogue and `resolveSystemText`, text and bundle API types, `meta.message_key`, sync tag `texts`, all Translations kinds, `IMobileHostServices.text`); 2026-12-09 (text store slice: option catalogue items carry `label`, the key encoder in `src/texts/`, `IPageField.translatable`, the language-independent sentinel removed, the Translations kind `section`); 2026-12-04 (SH1 leftover cleanup; manifest `security.requestHeaders`); 2026-12-03 (mobile version check nested `texts`, translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
 Source of truth: `package.json` `exports`, `src/index.ts`, and the modules under `src/`.
 
 `@tpfwb/shared` is the single source of truth shared by `tpfwb-frontend` and `tpfwb-mobile` for CMS/page/style types, API contracts, theme tokens, and small runtime helpers that mirror backend behavior.
@@ -39,7 +39,7 @@ Resolve with `require.resolve('@tpfwb/shared/brand/icon.svg')` (and the same for
 | Path | Purpose |
 | --- | --- |
 | `src/types/styles/` | Per-style interfaces (layout, typography, interactive, form, auth, media). |
-| `src/types/pages.ts` | CMS page structures such as `IPageContent`, `IPageItem`, and section field models. |
+| `src/types/pages.ts` | CMS page structures such as `IPageContent`, `IPageItem`, and section field models. `IPageSectionWithFields.track_clicks` is the same optional boolean as `IBaseStyle.track_clicks`. |
 | `src/types/auth.ts` | User/auth payloads (`IUserData`, `IUserRole`, `IUserGroup`, `IUserTimezone`, `IUserLanguage`, `IJwtPayload`) and re-export of generated permission constants. `IUserData.id` and `IJwtPayload.sub` are the signed-in person's public id (UUID v4 string), never the internal number. `IUserData.created_at` is when the account was created (UTC ISO 8601 with `Z`); `IUserData.last_login` is the last completed sign-in in the same form, or `null` when there was none. |
 | `src/types/permissions.generated.ts` | Generated `PERMISSIONS` / `TPermission` from the backend permission catalogue. Refresh with `npm run generate:permissions`; `check:schemas` fails when stale. |
 | `src/types/api/` | Request/response DTOs and envelope types for auth (`ILoginUser` (`id` is the person's public id, UUID v4), `ILoginSuccessData`, `ILogin2faRequired`, device and logout bodies), pages, forms, lists (`form-lists.ts`), language endpoints; structured `data_config` (`data-config.ts`); Firebase push (`push.ts`); activity (`activity.ts`); admin CMS preferences, groups and users (`admin.ts`); page version comparison (`page-versions.ts`); public plugin manifest (`public-plugins.ts`); the text store answers (`texts.ts`) and the 3.0 bundles (`bundles.ts`) (see "Text store"). |
@@ -53,7 +53,7 @@ Resolve with `require.resolve('@tpfwb/shared/brand/icon.svg')` (and the same for
 | `src/cms-classes/` | Tailwind class allow-list, remap table, and classifier. |
 | `src/assets/` | `resolveAssetUrl()` for absolute and relative asset paths. |
 | `src/sync/` | Live-sync contract: change message, tags, page `sync` block, `REALTIME_EVENTS` and event payloads (`events.ts`), `pageFromPayload` / `IPagePayload`, page lock status, helpers (see "Live sync"). |
-| `src/utils/` | Shared helpers such as spacing parsing, page-data transformation, and `isPublicId` / `PUBLIC_ID_PATTERN`. |
+| `src/utils/` | Shared helpers such as spacing parsing, page-data transformation, `isPublicId` / `PUBLIC_ID_PATTERN`, and the WebVTT reader. |
 | `src/plugin-sdk/` | Plugin runtime-shim specifier contract. |
 | `src/testing/` | Shared test helpers. |
 
@@ -154,7 +154,16 @@ A public history version, a comparison and a restore preview keep the stored opt
 
 ## Public ids
 
-A public id is a lowercase UUID v4. `isPublicId(value)` and `PUBLIC_ID_PATTERN` live in `src/utils/publicId.ts` and are exported from the package root. Clients use them before putting an id into a path or body. The server is the authority.
+A public id is a lowercase UUID v4. `isPublicId(value)` and `PUBLIC_ID_PATTERN` live in `src/utils/publicId.ts` and are exported from the package root and from `@tpfwb/shared/plugin-sdk`. Clients use them before putting an id into a path or body. The server is the authority.
+
+## Captions and transcripts
+
+`IVideoStyle.captions_src` is the address of one WebVTT file in the language spoken in the video. `IVideoStyle.transcript` and `IAudioStyle.transcript` are translated rich text (HTML): sanitize them before drawing.
+
+`src/utils/webVtt.ts` is exported from the package root for a player that draws no captions itself:
+
+- `parseWebVtt(source: string): IWebVttCue[]` returns the cues ordered by start, `[]` for anything that does not start with `WEBVTT`. `IWebVttCue` is `{ start, end, text }`, times in seconds. Tags are removed, `&amp;`, `&lt;`, `&gt;` and `&nbsp;` decoded, cue settings ignored, and `NOTE`, `STYLE`, `REGION` and unreadable blocks skipped.
+- `activeCueText(cues: readonly IWebVttCue[], seconds: number): string` returns the text on screen at that second (`start <= seconds < end`), overlapping cues one per line, `''` for none.
 
 ## Structured data config, push, activity
 
@@ -263,7 +272,7 @@ This contract guarantees `react`, `@mantine/core`, `@tanstack/react-query`, and 
 
 ## Plugin SDK: what a style receives and the host limits
 
-`@tpfwb/shared/plugin-sdk` also carries the contract between the hosts and plugin style components. `PLUGIN_API_VERSION` (the web and backend plugin API, `0.1.0`; includes manifest `texts[]` (`IPluginManifestText`), `settings[].translatable` and `audience`, `IPluginApi.text(key, params?)`, routes with `permissions` only, and `security.requestHeaders`) and `MOBILE_RENDERER_VERSION` (the mobile renderer contract, `0.6.0`: section `track_clicks`, plus the typed `page` and `host.ui` of `0.5.0`) are separate axes.
+`@tpfwb/shared/plugin-sdk` exports `PUBLIC_ID_PATTERN` and `isPublicId`. It also carries the contract between the hosts and plugin style components. `PLUGIN_API_VERSION` (the web and backend plugin API, `0.1.0`; includes manifest `texts[]` (`IPluginManifestText`), `settings[].translatable` and `audience`, `IPluginApi.text(key, params?)`, routes with `permissions` only, and `security.requestHeaders`) and `MOBILE_RENDERER_VERSION` (the mobile renderer contract, `0.6.0`: section `track_clicks`, plus the typed `page` and `host.ui` of `0.5.0`) are separate axes.
 
 - `IPluginStylePage` is the typed `page` both hosts pass to a plugin style: `id`, `languageId`, `locale` (the language code, `de-CH`, null while unknown), `colorScheme` (`TPluginColorScheme`: `'light'` or `'dark'`), `preview` and `routeParams`.
 - `IPluginStyleProps` are the web style props (they include `page` and `pageModal`). `IMobilePluginStyleProps` are the mobile style props: `section`, `values` (the core styles' map, not part of the plugin API) and `page`.

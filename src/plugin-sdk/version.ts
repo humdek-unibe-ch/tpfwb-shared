@@ -263,7 +263,7 @@ export function assertPluginApiVersion(required: string): void {
             if (error instanceof Error && error.message.startsWith('[plugin-sdk] incompatible')) {
                 throw error;
             }
-            throw new Error(`[plugin-sdk] invalid pluginApiVersion '${required}'.`);
+            throw new Error(`[plugin-sdk] invalid pluginApiVersion '${required}'.`, { cause: error });
         }
     }
     throw new Error(
@@ -303,59 +303,3 @@ export function assertCmsCompatibility(cmsVersion: string, range: string): void 
     }
 }
 
-/**
- * Enforce the plugin version-semantics rule:
- *   - patch (1.0.0 -> 1.0.1) -- no DB change, no migration shipped.
- *   - minor (1.0.x -> 1.1.0) -- always carries a DB change/migration.
- *   - major (1.x   -> 2.x)   -- breaking change.
- *
- * The host installer + plugin CI call this with the lock-file `version`
- * and the candidate `version` to verify that what is being shipped
- * matches the semver bump.
- */
-export function assertPluginVersionSemantics(
-    prevVersion: string | undefined,
-    nextVersion: string,
-    options: { hasMigration: boolean },
-): void {
-    const next = parseSemver(nextVersion);
-
-    if (!prevVersion) {
-        // first install — any version, but if hasMigration=false and
-        // it claims to be 0.0.x we cannot really verify the rule.
-        return;
-    }
-
-    const prev = parseSemver(prevVersion);
-
-    const bumpedMajor = next.major > prev.major;
-    const bumpedMinor = next.minor > prev.minor && next.major === prev.major;
-    const bumpedPatch = next.patch > prev.patch && next.minor === prev.minor && next.major === prev.major;
-
-    if (bumpedMajor) {
-        // breaking — migration optional but allowed.
-        return;
-    }
-    if (bumpedMinor) {
-        if (!options.hasMigration) {
-            throw new Error(
-                `[plugin-sdk] plugin minor bump (${prevVersion} -> ${nextVersion}) must ship a DB migration.`,
-            );
-        }
-        return;
-    }
-    if (bumpedPatch) {
-        if (options.hasMigration) {
-            throw new Error(
-                `[plugin-sdk] plugin patch bump (${prevVersion} -> ${nextVersion}) must not ship a DB migration.`,
-            );
-        }
-        return;
-    }
-
-    if (compareSemver(nextVersion, prevVersion) <= 0) {
-        throw new Error(
-            `[plugin-sdk] plugin version did not increase: prev '${prevVersion}', next '${nextVersion}'.`,
-        );
-    }
-}

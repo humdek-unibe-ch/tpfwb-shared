@@ -108,9 +108,9 @@ describe('style child-flag parity (F539)', () => {
     it('passes when canHaveChildren:false styles are seeded as leaf styles', () => {
         const result = checkChildFlagParity(registry, cleanStylesSql, cleanRelationshipsSql);
         expect(result.drift).toBe(false);
-        expect(result.lines.some((line) => line.startsWith('DRIFT:'))).toBe(false);
-        expect(result.lines.some((line) => /OK:.*style child-flag "link"/.test(line))).toBe(true);
-        expect(result.lines.some((line) => /OK:.*style child-flag "radio"/.test(line))).toBe(true);
+        expect(result.lines.some((line: string) => line.startsWith('DRIFT:'))).toBe(false);
+        expect(result.lines.some((line: string) => /OK:.*style child-flag "link"/.test(line))).toBe(true);
+        expect(result.lines.some((line: string) => /OK:.*style child-flag "radio"/.test(line))).toBe(true);
     });
 
     it('fails and names the style when link is seeded with can_have_children=1', () => {
@@ -120,7 +120,7 @@ describe('style child-flag parity (F539)', () => {
         );
         const result = checkChildFlagParity(registry, violatingStylesSql, cleanRelationshipsSql);
         expect(result.drift).toBe(true);
-        expect(result.lines.some((line) =>
+        expect(result.lines.some((line: string) =>
             line.startsWith('DRIFT:') && line.includes('"link"') && line.includes('can_have_children=1'),
         )).toBe(true);
     });
@@ -133,7 +133,7 @@ describe('style child-flag parity (F539)', () => {
         ].join('\n');
         const result = checkChildFlagParity(registry, cleanStylesSql, violatingRelationshipsSql);
         expect(result.drift).toBe(true);
-        expect(result.lines.some((line) =>
+        expect(result.lines.some((line: string) =>
             line.startsWith('DRIFT:') && line.includes('"link"') && line.includes('allowed children'),
         )).toBe(true);
     });
@@ -148,7 +148,7 @@ describe('style child-flag parity (F539)', () => {
         ].join('\n');
         const result = checkChildFlagParity(registry, violatingStylesSql, cleanRelationshipsSql);
         expect(result.drift).toBe(true);
-        expect(result.lines.some((line) =>
+        expect(result.lines.some((line: string) =>
             line.startsWith('DRIFT:') && line.includes('"link"') && line.includes('can_have_children=1'),
         )).toBe(true);
     });
@@ -161,7 +161,7 @@ describe('style child-flag parity (F539)', () => {
         ].join('\n');
         const result = checkChildFlagParity(registry, cleanStylesSql, violatingRelationshipsSql);
         expect(result.drift).toBe(true);
-        expect(result.lines.some((line) =>
+        expect(result.lines.some((line: string) =>
             line.startsWith('DRIFT:') && line.includes('"link"') && line.includes('allowed children'),
         )).toBe(true);
     });
@@ -177,7 +177,7 @@ describe('style child-flag parity (F539)', () => {
         ].join('\n');
         const result = checkChildFlagParity(registry, malformedStylesSql, cleanRelationshipsSql);
         expect(result.drift).toBe(true);
-        expect(result.lines.some((line) =>
+        expect(result.lines.some((line: string) =>
             line.startsWith('ERROR:') && line.includes('unparsable row') && line.includes('(not-a-row);'),
         )).toBe(true);
     });
@@ -191,7 +191,7 @@ describe('style child-flag parity (F539)', () => {
         ].join('\n');
         const result = checkChildFlagParity(registry, stylesSqlWithoutRadio, cleanRelationshipsSql);
         expect(result.drift).toBe(true);
-        expect(result.lines.some((line) =>
+        expect(result.lines.some((line: string) =>
             line.startsWith('DRIFT:') && line.includes('"radio"') && line.includes('absent from db/seed/styles.sql'),
         )).toBe(true);
     });

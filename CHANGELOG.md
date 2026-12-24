@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: the action `package-audit` fails when the audit itself did not run (registry not reachable, no lockfile); it passed before
+- `package-audit` fails a pull request on a high or critical hole in a shipped package; updates arrive as one pull request a week (D373)
+
+## 0.1.11 - 2026-12-23
+
+- Packages raised to the newest versions our lint tools accept. TypeScript is `6.0.3` (`typescript-eslint` 8.77.0 accepts only `<6.1.0`).
+- `npm run typecheck` type-checks test files as well as the package (`tsc --noEmit` and `tsc -p tsconfig.eslint.json --noEmit`).
+- `IPageSectionWithFields.track_clicks` matches `IBaseStyle.track_clicks`.
+- `@tpfwb/shared/plugin-sdk` exports `PUBLIC_ID_PATTERN` and `isPublicId`.
+- Removed: the fields-map label helpers, `profile_password_reset_success`, and `assertPluginVersionSemantics`.
+- Composite action `.github/actions/package-audit` fails a pull request on a high or critical hole in a shipped package, unless an exception with a reason and an end date covers it.
+- GitHub Actions in this repository are pinned to a commit.
+- `IVideoStyle.captions_src` (one WebVTT file), `IVideoStyle.transcript` and `IAudioStyle.transcript` (translated rich text). `parseWebVtt`, `activeCueText` and `IWebVttCue` read a captions file for a player that draws none itself (F423).
+- New system text keys: `web.a11y.skip_to_content`, `web.media.transcript`, `web.media.captions`, `mobile.media.transcript`. Removed system text keys: the `web.entry_table_style.*` and `mobile.entry_table.*` keys no client reads (F690).
+
 ## 0.1.10 - 2026-12-22
 
 - Form submit takes optional `submission_key`; the success answer carries `repeated`. `getFormRecordExists` reads the `409 record_exists` of a one-record form (contract C1, F754).

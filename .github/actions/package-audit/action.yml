@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+# SPDX-License-Identifier: MPL-2.0
+#
+# Composite action: fail on a high or critical hole in a shipped package (D373).
+
+name: package-audit
+description: Fail when npm or Composer reports a high or critical advisory that is not listed as an exception.
+
+inputs:
+  manager:
+    description: npm or composer
+    required: true
+  directory:
+    description: Folder that holds the lockfile, relative to the repository root
+    required: false
+    default: '.'
+  exceptions:
+    description: Exceptions file, relative to the repository root
+    required: false
+    default: .github/audit-exceptions.json
+
+runs:
+  using: composite
+  steps:
+    - name: Audit shipped packages
+      shell: bash
+      run: node "${{ github.action_path }}/package-audit.mjs" --manager "${{ inputs.manager }}" --directory "${{ inputs.directory }}" --exceptions "${{ github.workspace }}/${{ inputs.exceptions }}"

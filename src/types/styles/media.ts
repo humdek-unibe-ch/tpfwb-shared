@@ -29,6 +29,10 @@ export interface IVideoStyle extends IStyleWithSpacing {
     video_src?: IContentField<string>;
     /** Poster image shown before playback. */
     poster_src?: IContentField<string>;
+    /** One WebVTT file in the language spoken in the video. */
+    captions_src?: IContentField<string>;
+    /** What is said and shown: rich text (HTML), sanitize it before drawing. */
+    transcript?: IContentField<string>;
     /** Cross-platform playback toggles ('0' | '1'). */
     has_controls?: IContentField<string>;
     media_loop?: IContentField<string>;
@@ -40,6 +44,8 @@ export interface IAudioStyle extends IStyleWithSpacing {
     style_name: 'audio';
     alt?: IContentField<string>;
     sources?: IContentField<unknown[]>;
+    /** What is said: rich text (HTML), sanitize it before drawing. */
+    transcript?: IContentField<string>;
     /** Cross-platform playback toggles ('0' | '1'). */
     has_controls?: IContentField<string>;
     media_loop?: IContentField<string>;

@@ -17,9 +17,9 @@ interface IRawPage {
     url?: string | null;
     id_parent_page?: number | null;
     parent_page_id?: number | null;
-    is_headless?: number | boolean | null;
-    is_system?: number | boolean | null;
-    is_open_access?: number | boolean | null;
+    is_headless?: number | boolean | string | null;
+    is_system?: number | boolean | string | null;
+    is_open_access?: number | boolean | string | null;
     title?: string | null;
     description?: string | null;
     icon?: string | null;

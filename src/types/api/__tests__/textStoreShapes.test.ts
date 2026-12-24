@@ -6,7 +6,7 @@
  * The text store answers (task `2026-12-04-text-store`, brief 3.3 and `contract.md`) as typed constants.
  *
  * The assignments are the test: a member the types do not have, or a wrong type, fails `tsc -p tsconfig.eslint.json`
- * (`npm run typecheck` leaves test files out). The `expect` lines keep the examples honest at run time too. The
+ * (`npm run typecheck` runs that program after `tsc --noEmit`). The `expect` lines keep the examples honest at run time too. The
  * examples' `meta: {}` is written out with `version` and `timestamp`, which every answer carries.
  */
 import { describe, expect, it } from 'vitest';
@@ -165,18 +165,18 @@ const adminSystemTexts: ISystemTextsAdminResponse = {
             format: 'text',
             placeholders: [],
             required_placeholders: [],
-            values: [{ language_id: 2, locale: 'de-CH', value: 'Eintrag hinzufügen', source: 'shipped', override: null }],
+            values: [{ language_id: 2, locale: 'de-CH', value: 'Eintrag hinzufügen', source: 'shipped', override: null, override_hash: '' }],
         },
     ],
 };
 
-const saveSystemTexts: ISystemTextsSaveRequest = { entries: [{ key: 'web.form_list.add', language_id: 2, content: null }] };
+const saveSystemTexts: ISystemTextsSaveRequest = { entries: [{ key: 'web.form_list.add', language_id: 2, content: null, seen_hash: '' }] };
 
 const globals: IGlobalTextsResponse = {
-    entries: [{ key: 'brand', texts: [{ language_id: 1, locale: 'de-CH', content: 'Marke' }] }],
+    entries: [{ key: 'brand', texts: [{ language_id: 1, locale: 'de-CH', content: 'Marke', content_hash: 'aa' }] }],
 };
 
-const saveGlobals: IGlobalTextsSaveRequest = { entries: [{ key: 'brand', language_id: 1, content: 'Marke' }] };
+const saveGlobals: IGlobalTextsSaveRequest = { entries: [{ key: 'brand', language_id: 1, content: 'Marke', seen_hash: 'aa' }] };
 
 const kinds: TTranslationKind[] = [
     'action',

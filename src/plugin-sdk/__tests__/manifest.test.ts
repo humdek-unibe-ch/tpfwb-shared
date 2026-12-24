@@ -29,11 +29,11 @@ describe('IPluginManifestApiRoute', () => {
     });
 
     it('refuses the removed route permission string at the type level (P3-A2)', () => {
-        // @ts-expect-error route shorthand `permission` was removed in plugin API 0.5.0
         const route: IPluginManifestApiRoute = {
             name: 'surveyjs_admin_list',
             path: '/cms-api/v1/plugins/tpfwb-pl-survey_js/surveys',
             methods: ['GET'],
+            // @ts-expect-error route shorthand `permission` was removed in plugin API 0.5.0
             permission: 'surveyjs.surveys.manage',
         };
         expect(route.name).toBe('surveyjs_admin_list');

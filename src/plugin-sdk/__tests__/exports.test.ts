@@ -14,6 +14,15 @@ import * as inlineFormat from '../../content/inlineFormat';
 import * as sdk from '../index';
 import type { IInlineNode } from '../index';
 
+describe('plugin-sdk public ids', () => {
+    it('exports PUBLIC_ID_PATTERN and isPublicId', () => {
+        expect(sdk.isPublicId).toBeTypeOf('function');
+        expect(sdk.PUBLIC_ID_PATTERN).toBeInstanceOf(RegExp);
+        expect(sdk.isPublicId('3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19')).toBe(true);
+        expect(sdk.isPublicId('12')).toBe(false);
+    });
+});
+
 describe('plugin-sdk text helpers for native mobile plugin text', () => {
     it('re-exports the same parseInlineRich and stripHtmlToText as src/content/inlineFormat', () => {
         expect(sdk.parseInlineRich).toBe(inlineFormat.parseInlineRich);
