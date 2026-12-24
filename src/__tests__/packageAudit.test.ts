@@ -165,6 +165,32 @@ describe('package-audit', () => {
         expect(result.status).toBe(1);
     });
 
+    it.each([
+        ['npm', { message: 'connect ECONNREFUSED', error: { summary: '', detail: '' } }],
+        ['npm', { error: { code: 'ENOLOCK', summary: 'This command requires an existing lockfile.' } }],
+        ['composer', { message: 'failed' }],
+    ])('an audit that did not run is refused (%s)', (manager, answer) => {
+        const report = writeTemp('failed.json', JSON.stringify(answer));
+        const exceptions = writeTemp('exceptions.json', '[]');
+        const result = runAudit([
+            '--manager', manager,
+            '--directory', '.',
+            '--exceptions', exceptions,
+            '--report', report,
+        ]);
+        expect(result.status).toBe(2);
+        expect(result.output).toContain(`${manager} audit did not run`);
+    });
+
+    it('a report without holes passes', () => {
+        const exceptions = writeTemp('exceptions.json', '[]');
+        for (const [manager, answer] of [['npm', { vulnerabilities: {} }], ['composer', { advisories: [] }]] as const) {
+            const report = writeTemp('clean.json', JSON.stringify(answer));
+            const result = runAudit(['--manager', manager, '--directory', '.', '--exceptions', exceptions, '--report', report]);
+            expect(result.status, manager).toBe(0);
+        }
+    });
+
     it('an answer that is no JSON is refused', () => {
         const report = writeTemp('npm.txt', 'npm error');
         const exceptions = writeTemp('exceptions.json', '[]');

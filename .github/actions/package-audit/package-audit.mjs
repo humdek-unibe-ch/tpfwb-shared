@@ -12,7 +12,7 @@
  *   node package-audit.mjs --manager npm --directory . --exceptions <file> [--report <saved audit json>]
  *   node package-audit.mjs --manager composer --directory . --exceptions <file>
  *
- * Exit codes: 0 none open and none expired, 1 open advisory or expired exception, 2 usage, I/O or not JSON.
+ * Exit codes: 0 none open and none expired, 1 open advisory or expired exception, 2 usage, I/O, not JSON or an audit that did not run.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -199,6 +199,17 @@ function parseJson(text, source) {
     }
 }
 
+/**
+ * A failed audit also answers JSON (npm: `{ "error": … }` when the registry or the lockfile is missing), without the
+ * list of holes. Reading that as "no holes" would turn the gate green without a check.
+ */
+function requireAuditResult(report, manager) {
+    const list = manager === 'composer' ? report?.advisories : report?.vulnerabilities;
+    if (report?.error || !list || typeof list !== 'object') {
+        failUsage(`${manager} audit did not run: ${JSON.stringify(report).slice(0, 300)}`);
+    }
+}
+
 function runAudit(manager, directory) {
     const isWin = process.platform === 'win32';
     const command = manager === 'composer'
@@ -236,6 +247,7 @@ function main() {
         ? (existsSync(reportFile) ? readFileSync(reportFile, 'utf8') : failUsage(`report file not found: ${reportFile}`))
         : runAudit(manager, directory);
     const report = parseJson(raw, reportFile ?? `${manager} audit`);
+    requireAuditResult(report, manager);
     const collected = manager === 'composer' ? collectComposer(report) : collectNpm(report);
     const high = uniqueHigh(collected);
     const exceptions = loadExceptions(exceptionsFile);

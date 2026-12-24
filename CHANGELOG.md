@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: the action `package-audit` fails when the audit itself did not run (registry not reachable, no lockfile); it passed before
+- `package-audit` fails a pull request on a high or critical hole in a shipped package; updates arrive as one pull request a week (D373)
+
 ## 0.1.11 - 2026-12-23
 
 - Packages raised to the newest versions our lint tools accept. TypeScript is `6.0.3` (`typescript-eslint` 8.77.0 accepts only `<6.1.0`).
