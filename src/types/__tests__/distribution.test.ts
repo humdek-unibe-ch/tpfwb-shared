@@ -157,8 +157,8 @@ describe('distribution contracts compile and are usable', () => {
                     tpfwb: '>=0.1.0 <0.2.0',
                     runtime: {
                         mysql: { supportedVersions: '8.x', recommendedImage: 'mysql:8.4' },
-                        redis: { supportedVersions: '7.x', recommendedImage: 'redis:7.2' },
-                        mercure: { supportedVersions: '0.x', recommendedImage: 'dunglas/mercure:0.18' },
+                        redis: { supportedVersions: '>=8 <9', recommendedImage: 'redis:8.8' },
+                        mercure: { supportedVersions: '>=1.1 <2', recommendedImage: 'dunglas/mercure:v1.1.9' },
                     },
                 },
             ],

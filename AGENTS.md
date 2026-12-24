@@ -19,7 +19,7 @@ This repository is not a backend application. It does not contain controllers, e
 - Node.js `>=18`
 - `tsup` for CJS, ESM, and declaration builds
 - Vitest is configured; runtime-helper + testing-kit tests live under `src/**/__tests__/`
-- ESLint 9 flat config (`eslint.config.mjs`) with `typescript-eslint` (type-aware) + `eslint-plugin-unused-imports`; type-aware linting uses the lint-only `tsconfig.eslint.json`
+- ESLint 10 flat config (`eslint.config.mjs`) with `typescript-eslint` (type-aware) + `eslint-plugin-unused-imports`; type-aware linting uses the lint-only `tsconfig.eslint.json`
 - License headers are managed with `license-check-and-add`
 - Package output is generated into `dist/`
 
@@ -134,7 +134,7 @@ This package is the typed anchor for the cross-repo navigation contract (backend
 - `npm run typecheck` currently passes and should be run for all changes.
 - `npm run test` runs Vitest; the runtime-helper tests (`replaceCalcedValues`, `resolveAssetUrl`, `classifyClass`/`classifyClassString`, `transformPageData`) and the testing-kit stability test pass.
 - Add Vitest tests for changed runtime helpers such as interpolation, asset URL handling, class classification, spacing, and page transforms.
-- `npm run lint` runs the ESLint 9 flat config (`eslint.config.mjs`) and currently passes with zero errors/warnings (`--max-warnings=0`); `npm run lint:fix` applies the safe auto-fixes. Lint is a required gate — see "Linting & Quality Gates".
+- `npm run lint` runs the ESLint 10 flat config (`eslint.config.mjs`) and currently passes with zero errors/warnings (`--max-warnings=0`); `npm run lint:fix` applies the safe auto-fixes. Lint is a required gate — see "Linting & Quality Gates".
 - `npm run headers:check` currently passes (all source carries the SPDX header).
 - `npm run test` now passes both with and without a sibling `tpfwb-manager` checkout. The cross-repo `distribution.test.ts` parity check (`describe.runIf(hasManager)`) was previously red against the manager `instance-manifest.json` fixture because the shared `distribution.ts` type did not model the manifest's `backupSchedule` key; the type now mirrors the manager's authoritative contract (`BackupSchedulePolicy` + `BackupRetentionPolicy`, plus the optional `envOverrides`), so the parity test is green. Both additions are optional fields — additive and non-breaking to the published type. Keep this type in sync with `tpfwb-manager/packages/schemas/src/types.ts` when the manifest contract changes.
 - Run `npm run build` when required by the quality gates, but do not edit or commit generated `dist` output unless the task explicitly requires it.
@@ -225,7 +225,7 @@ Linting and package quality checks are **mandatory** whenever code is changed. T
 - `npm run build`: build CJS, ESM, and declaration files into `dist`.
 - `npm run dev`: run `tsup` in watch mode.
 - `npm run test`: run Vitest.
-- `npm run lint`: run ESLint 9 (type-aware flat config).
+- `npm run lint`: run ESLint 10 (type-aware flat config).
 - `npm run lint:fix`: run ESLint with `--fix` (applies only the safe, behavior-preserving auto-fixes).
 - `npm run headers:add`: add SPDX headers.
 - `npm run headers:check`: check SPDX headers.
