@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.12 - 2026-12-28
 
+- `IUserData.display` (`IDisplaySettings`): how a person wants the screens to look, kept in the account: light, dark or auto, and for the admin the menu layout, colour, collapsed menu and shade (`IAdminLook`, `TColorSchemeChoice`, `TAdminLayout`, `TAdminAccent`). Endpoint `USER.UPDATE_DISPLAY_SETTINGS`, body `IDisplaySettingsPatch` (D399, D401).
 - Fixed: the action `package-audit` fails when the audit itself did not run (registry not reachable, no lockfile); it passed before
 - `package-audit` fails a pull request on a high or critical hole in a shipped package; updates arrive as one pull request a week (D373)
 

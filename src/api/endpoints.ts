@@ -31,6 +31,7 @@ export const ENDPOINTS = {
         UPDATE_PASSWORD: `${API_VERSION_PREFIX}/auth/user/password`,
         UPDATE_TIMEZONE: `${API_VERSION_PREFIX}/auth/user/timezone`,
         UPDATE_COMMUNICATION_PREFERENCES: `${API_VERSION_PREFIX}/auth/user/communication-preferences`,
+        UPDATE_DISPLAY_SETTINGS: `${API_VERSION_PREFIX}/auth/user/display-settings`,
         DELETE_ACCOUNT: `${API_VERSION_PREFIX}/auth/user/account`,
         VALIDATE_TOKEN: (token: string): string =>
             `${API_VERSION_PREFIX}/validate/${encodeURIComponent(token)}`,

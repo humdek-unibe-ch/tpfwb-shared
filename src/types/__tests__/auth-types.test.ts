@@ -55,6 +55,10 @@ describe('auth types', () => {
                 choice: 'opt_in',
                 share: null,
             },
+            display: {
+                color_scheme: null,
+                admin: { layout: 'rail', accent: 'ink', menu_collapsed: false, shade_branch: false },
+            },
         };
 
         expectTypeOf(user.roles[0].is_superuser).toEqualTypeOf<boolean>();

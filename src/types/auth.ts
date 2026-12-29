@@ -82,6 +82,7 @@ export interface IUserData {
     permissions: string[];
     groups: IUserGroup[];
     activity: IUserActivity;
+    display: IDisplaySettings;
 }
 
 /**
@@ -93,6 +94,37 @@ export interface IUserActivity {
     kinds: { page_view: boolean; click: boolean };
     choice: 'none' | 'opt_in' | 'opt_out';
     share: boolean | null;
+}
+
+/** Light, dark, or as the computer is set (D401). */
+export type TColorSchemeChoice = 'light' | 'dark' | 'auto';
+
+/** Menu layout of the admin: icon bar, one menu, two levels (D397). */
+export type TAdminLayout = 'rail' | 'one' | 'two';
+
+/** Colour theme of the admin (D396). */
+export type TAdminAccent = 'ink' | 'indigo' | 'teal';
+
+/** How the person wants the admin to look. */
+export interface IAdminLook {
+    layout: TAdminLayout;
+    accent: TAdminAccent;
+    menu_collapsed: boolean;
+    shade_branch: boolean;
+}
+
+/** How the person wants the screens to look, kept in the account (D399, D401). It gives no right. */
+export interface IDisplaySettings {
+    /** For admin and website; `null` when the person never chose. */
+    color_scheme: TColorSchemeChoice | null;
+    /** Present for everybody, participants too. */
+    admin: IAdminLook;
+}
+
+/** Body of `PUT /auth/user/display-settings`: at least one part; what is not sent stays. */
+export interface IDisplaySettingsPatch {
+    color_scheme?: TColorSchemeChoice;
+    admin?: Partial<IAdminLook>;
 }
 
 /** JWT claims: the token holds only the person's public id (plus standard iat/exp). */
